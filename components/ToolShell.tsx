@@ -20,22 +20,24 @@ export function ToolShell({
   const base = locale.startsWith('zh') ? '/zh' : '';
 
   return (
-    <div className="page">
-      <div className="tool-head">
-        <span className="tool-icon" style={{ background: cat?.color ?? 'var(--yellow)' }}>
-          <Icon name={cat?.icon ?? 'wrench'} size={20} strokeWidth={2.2} />
-        </span>
-        <div style={{ minWidth: 0 }}>
-          <div className="row" style={{ gap: 8 }}>
-            <Link className="label" href={`${base}/${tool.category}/`}>{cat?.name[L2(locale)]}</Link>
-            <span className="badge">{t.tool.local}</span>
+    <div className="page page--tool">
+      <div className="tool-hero">
+        <div className="tool-head">
+          <span className="tool-icon" style={{ background: cat?.color ?? 'var(--yellow)' }}>
+            <Icon name={cat?.icon ?? 'wrench'} size={20} strokeWidth={2.2} />
+          </span>
+          <div style={{ minWidth: 0 }}>
+            <div className="row" style={{ gap: 8 }}>
+              <Link className="label" href={`${base}/${tool.category}/`}>{cat?.name[L2(locale)]}</Link>
+              <span className="badge">{t.tool.local}</span>
+            </div>
+            <h1>{tool.title[L2(locale)]}</h1>
+            <p className="sub">{tool.desc[L2(locale)]}</p>
           </div>
-          <h1>{tool.title[L2(locale)]}</h1>
-          <p className="sub">{tool.desc[L2(locale)]}</p>
-        </div>
-        <div className="actions">
-          <button className="btn" type="button"><Icon name="star" size={14} />{t.tool.favorite}</button>
-          <Link className="btn" href={`${base}/`}><Icon name="back" size={14} />{t.tool.back}</Link>
+          <div className="actions">
+            <button className="btn" type="button"><Icon name="star" size={14} />{t.tool.favorite}</button>
+            <Link className="btn" href={`${base}/`}><Icon name="back" size={14} />{t.tool.back}</Link>
+          </div>
         </div>
       </div>
 
@@ -47,7 +49,7 @@ export function ToolShell({
             <h2 style={{ fontSize: 16 }}>{t.tool.related}</h2>
             <Link href={`${base}/${tool.category}/`}>{t.home.allLink} →</Link>
           </div>
-          <div className="tool-grid">
+          <div className="tool-grid related-grid">
             {related.map((item) => (
               <Link key={item.id} className="card press tool-card" href={`${base}/tools/${item.id}/`}>
                 <span className="tc-top">

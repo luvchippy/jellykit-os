@@ -111,7 +111,9 @@ export function ShellClient({
                   href={`${base}/${cat.id}/`}
                   style={{ display: 'flex', alignItems: 'center', gap: 9, flex: 1, minWidth: 0, height: '100%' }}
                 >
-                  <span className="dot" style={{ background: cat.color }} />
+                  <span className="dot" style={{ background: cat.color }}>
+                    <Icon name={cat.icon} size={11} strokeWidth={2.6} />
+                  </span>
                   <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                     {cat.name[L2(locale)]}
                   </span>

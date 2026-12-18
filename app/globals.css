@@ -20,18 +20,21 @@
   --active: #1b3bd61a;
   --edge: #0c1a3d1f;
   --edge-strong: #0c1a3d38;
-  --blue: #a9b5ef;
-  --coral: #9db4f5;
-  --acid: #bcd0fb;
-  --yellow: #d3e0fb;
-  --lavender: #b9c8f7;
-  --pink: #a6c0f2;
-  --mint: #86b6ef;
-  --orange: #6f9ee8;
-  --cyan: #9fd0f2;
-  --magenta: #8fb2f0;
-  --tan: #b3c6ee;
-  --rose: #7fa6e6;
+  /* The reference site codes each category with its own hue. The blue
+     rebuild keeps every hue inside the cool sector so the palette still
+     reads as one family, but the tiles stay tellable apart. */
+  --blue: #5f7fe8;
+  --coral: #4aa3ea;
+  --acid: #22b8ab;
+  --yellow: #c3d0ff;
+  --lavender: #7c5cf0;
+  --pink: #b571e8;
+  --mint: #2b8fb0;
+  --orange: #25597e;
+  --cyan: #5ecddf;
+  --magenta: #4e30a6;
+  --tan: #93a2bf;
+  --rose: #3a4fa0;
   --accent: #1b3bd6;
   --accent-fg: #ffffff;
   --success: #12804a;
@@ -76,18 +79,18 @@ html[data-theme='dark'] {
   --sh-xl: 0 4px 10px #00000073, 0 22px 48px #00000080;
   --accent: #8ea2ff;
   --accent-fg: #08122b;
-  --blue: #7f8fd0;
-  --coral: #7e93d6;
-  --acid: #93a9e0;
-  --yellow: #a9bce8;
-  --lavender: #8f9fd6;
-  --pink: #869ad4;
-  --mint: #6b8fd6;
-  --orange: #5b7ecb;
-  --cyan: #7ea6d8;
-  --magenta: #7b93d2;
-  --tan: #8d9fcb;
-  --rose: #6484c4;
+  --blue: #6f8ef0;
+  --coral: #5aa9ee;
+  --acid: #3fc6ba;
+  --yellow: #b9c7f7;
+  --lavender: #8a6cf6;
+  --pink: #c07ff0;
+  --mint: #3ea0c2;
+  --orange: #3f7099;
+  --cyan: #6fd4e4;
+  --magenta: #6344c0;
+  --tan: #9aa8c8;
+  --rose: #4a60b8;
 }
 
 * { box-sizing: border-box; }
@@ -198,7 +201,7 @@ input, textarea, select { font: inherit; color: inherit; }
   flex: 0 0 var(--sidebar-width);
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, #edf3ff 0%, #e4ecfc 100%);
+  background: linear-gradient(180deg, #f4f7ff 0%, #e9effc 100%);
   border-inline-end: 1px solid var(--edge);
 }
 .side-head {
@@ -284,7 +287,16 @@ kbd {
   font-weight: 700;
 }
 .side-cat:hover { background: var(--hover); }
-.side-cat .dot { width: 11px; height: 11px; border-radius: 3px; border: 1px solid var(--edge-strong); }
+.side-cat .dot {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1px solid var(--edge-strong);
+  display: grid;
+  place-items: center;
+  color: #0c1a3d;
+  flex: none;
+}
 .side-cat .count { margin-inline-start: auto; font-family: var(--font-mono); font-size: 11px; opacity: .7; }
 .side-cat .chev { width: 26px; display: grid; place-items: center; opacity: .55; }
 .side-foot { border-top: 1px solid var(--edge); padding: 10px 12px; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -358,11 +370,15 @@ kbd {
   font-weight: 900;
 }
 .hero-title mark {
-  background: var(--accent);
-  color: #111;
-  padding: 0 .08em;
-  border-radius: 3px;
-  box-decoration-break: clone;
+  /* v8: gradient text instead of a highlighter block — the block read as a
+     hand-drawn marker smear at display sizes. */
+  background: linear-gradient(96deg, #1b2fc4 0%, #2b47dd 46%, #5b73e8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #1b3bd6;
+  padding: 0;
+  box-decoration-break: clip;
 }
 .hero-sub { margin: 14px 0 0; max-width: 46ch; font-size: 15px; color: var(--ink-2); }
 .hero-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
@@ -380,10 +396,10 @@ kbd {
   height: 52px;
   display: grid;
   place-items: center;
-  border: 2px solid var(--edge-strong);
+  border: 2px solid #2c4bdb;
   border-radius: var(--r);
-  background: var(--yellow);
-  color: #111;
+  background: linear-gradient(135deg, #3b56e0 0%, #8ea2ff 100%);
+  color: #ffffff;
   font-size: 30px;
   font-weight: 800;
   line-height: 1;
@@ -519,8 +535,8 @@ kbd {
   transition: background .15s ease, border-color .15s ease;
 }
 .dropzone[data-dragging='true'] { border-color: var(--accent); background: var(--surface); }
-.dropzone .big { font-size: 15px; font-weight: 800; }
-.dropzone .small { margin-top: 4px; font-size: 12.5px; color: var(--ink-3); }
+.dropzone .big { font-size: 15.5px; font-weight: 900; letter-spacing: -.01em; }
+.dropzone .small { margin-top: 5px; font-size: 12.5px; font-weight: 600; letter-spacing: .01em; color: var(--ink-3); }
 
 .stub { padding: 26px; text-align: center; }
 .stub h2 { margin: 0 0 6px; font-size: 17px; font-weight: 900; }
@@ -532,7 +548,7 @@ kbd {
 /* right-rail cards on the home page */
 .rail-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; }
 .rail-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.rail-stat { border: 1px solid var(--edge); border-radius: var(--r); padding: 8px 10px; background: #ffffff; }
+.rail-stat { border: 1px solid var(--edge); border-radius: var(--r); padding: 8px 10px; background: #ffffff; color: var(--ink); }
 .rail-stat b { display: block; font-size: 20px; font-weight: 900; letter-spacing: -.03em; }
 .rail-stat span { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-3); }
 .quick-list { display: flex; flex-direction: column; gap: 2px; }
@@ -540,13 +556,21 @@ kbd {
 .quick-row:hover { background: var(--hover); }
 .quick-row .dot { width: 8px; height: 8px; border-radius: 2px; border: 1px solid var(--edge-strong); }
 .quick-row .cat { margin-inline-start: auto; font-family: var(--font-mono); font-size: 10px; color: var(--ink-3); }
-.hero-panel { border-radius: var(--r-lg); padding: 18px; color: #fff; background: linear-gradient(135deg, #1b3bd6 0%, #3d5be8 55%, #8ea2ff 100%); box-shadow: var(--sh-lg); }
+.hero-panel { border-radius: var(--r-lg); padding: 18px; color: var(--ink); background: #ffffff; border: 2px solid transparent; background-image: linear-gradient(#fff, #fff), linear-gradient(135deg, #1b3bd6 0%, #8ea2ff 100%); background-origin: border-box; background-clip: padding-box, border-box; box-shadow: var(--sh-lg); }
 .hero-panel h3 { margin: 0 0 6px; font-size: 15px; font-weight: 900; }
 .hero-panel p { margin: 0; font-size: 12.5px; opacity: .9; }
 
 /* brand accents on tool pages */
 .tool-icon { background: linear-gradient(135deg, #4a63e6 0%, #8ea2ff 100%) !important; color: #ffffff !important; border-color: #6f86ee !important; box-shadow: var(--sh); }
-.tool-panel { border-top: 3px solid var(--accent); }
+.tool-panel { border-top: 0; padding-top: 21px; }
+.tool-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+  background: linear-gradient(90deg, #1b3bd6 0%, #4a63e6 50%, #8ea2ff 100%);
+}
 .tool-panel-head .badge { background: #e3eaff; border-color: #b9c8f7; color: #1b3bd6; }
 .input:focus, .textarea:focus, .select:focus { box-shadow: 0 0 0 3px #8ea2ff4d; }
 .local-badge { background: #dbe7ff; border-color: #8ea2ff; color: #1b3bd6; }
@@ -556,8 +580,8 @@ kbd {
 .card, .card-flat { border-color: #cfd9f7; }
 .card:hover { border-color: #8ea2ff; }
 .chip { background: #e8eeff; border-color: #bccbf7; color: #2b3d75; }
-.side-link[data-active="true"] { background: #1b3bd6; }
-.side-cat .dot { box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px #8ea2ff66; }
+.side-link[data-active="true"] { background: linear-gradient(135deg, #1b3bd6 0%, #4a63e6 60%, #8ea2ff 100%); color: #ffffff; }
+.side-cat .dot { box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px #8ea2ff33; }
 .rail-stat { border-color: #cfd9f7; background: #f7faff; }
 .btn:hover:not(:disabled) { border-color: #8ea2ff; }
 .input, .textarea, .select { border-color: #c6d1f2; }
@@ -565,3 +589,145 @@ kbd {
 .notice { background: #eef3ff; border-color: #cfd9f7; }
 .palette-item[data-active="true"] { background: #e8eeff; }
 .tool-card .swatch { border-color: #8ea2ff99; }
+
+/* ---------------------------------------------------------------
+   v8 — brand chrome on the tool workspace
+   Tool pages carried almost none of the brand ramp (0.7-0.9% of the
+   viewport); these rules put the ramp on structural chrome instead of
+   flooding the working area with colour.
+   --------------------------------------------------------------- */
+.tool-hero {
+  position: relative;
+  padding: 18px 18px 16px;
+  border: 1px solid #cfd9f7;
+  border-radius: var(--r-lg);
+  background: radial-gradient(115% 150% at 0% 0%, #dbe5ff 0%, #eef4ff 38%, #ffffff 80%);
+  box-shadow: var(--sh-sm);
+  overflow: hidden;
+}
+.tool-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 9px;
+  background: linear-gradient(90deg, #1b3bd6 0%, #4a63e6 44%, #8ea2ff 100%);
+}
+.tool-hero .tool-head { position: relative; padding-top: 6px; }
+.tool-hero .tool-head h1 { color: #0b1a3f; }
+.tool-hero .tool-head .sub { color: #33446e; }
+.tool-hero .tool-head .label {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #3b56e0 0%, #8ea2ff 100%);
+  color: #ffffff;
+  letter-spacing: .07em;
+  box-shadow: inset 0 1px 0 #ffffff59;
+}
+.tool-hero .tool-head .label:hover { filter: brightness(1.05); }
+.tool-hero .tool-head .actions .btn { border-color: #c6d1f2; }
+.tool-hero .tool-head .actions .btn:hover:not(:disabled) { border-color: #8ea2ff; color: #1b3bd6; }
+
+/* the primary action carries the whole ramp, so the light end shows up */
+.btn-primary {
+  background: linear-gradient(118deg, #1b3bd6 0%, #4a63e6 52%, #8ea2ff 100%);
+  border-color: #2c4bdb;
+  color: #ffffff;
+}
+.btn-primary:hover:not(:disabled) { border-color: #8ea2ff; filter: brightness(1.04); }
+
+/* ramp divider between the workspace and the related tools */
+.page--tool .rail-head {
+  margin: 24px 0 12px;
+  padding-top: 16px;
+  border-top: 6px solid transparent;
+  border-image: linear-gradient(90deg, #1b3bd6 0%, #4a63e6 46%, #8ea2ff 100%) 1;
+}
+.page--tool .rail-head a { color: #3a4e86; }
+
+/* related tool cards: one gradient marker (the icon tile) is enough; the
+   3px bar on top was invisible at a glance and only added noise. */
+.related-grid .tool-card .swatch {
+  background: linear-gradient(135deg, #4a63e6 0%, #8ea2ff 100%) !important;
+  border-color: #6f86ee !important;
+  color: #ffffff !important;
+}
+
+/* workspace surfaces pick up the brand tint */
+.dropzone {
+  background: linear-gradient(180deg, #f1f6ff 0%, #ffffff 100%);
+  border-color: #7f97dd;
+}
+.preview {
+  border-color: #cfd9f7;
+  background: repeating-conic-gradient(#dbe5fb 0% 25%, #fafcff 0% 50%) 50% / 18px 18px;
+}
+.tool-panel .field > span { color: #233a6b; }
+.tool-panel .label { color: #4a5f96; }
+
+/* ---------------------------------------------------------------
+   v8 — dark theme twins
+   Every light rule above hardcodes a tint, so each one needs a dark
+   counterpart; without them the theme toggle painted white blocks
+   and invisible text on navy.
+   --------------------------------------------------------------- */
+html[data-theme='dark'] .card,
+html[data-theme='dark'] .card-flat { border-color: #8ea2ff33; }
+html[data-theme='dark'] .chip { background: #16223f; border-color: #8ea2ff44; color: #cfd9f7; }
+html[data-theme='dark'] .rail-stat { border-color: #8ea2ff33; background: #101a34; }
+html[data-theme='dark'] .notice { background: #101a34; border-color: #8ea2ff33; }
+html[data-theme='dark'] .palette-item[data-active='true'] { background: #1b2751; }
+html[data-theme='dark'] .local-badge { background: #16223f; border-color: #8ea2ff; color: #b9c8f7; }
+html[data-theme='dark'] .local-badge i { background: #8ea2ff; }
+html[data-theme='dark'] .tool-panel-head .badge { background: #16223f; border-color: #8ea2ff44; color: #b9c8f7; }
+html[data-theme='dark'] .input,
+html[data-theme='dark'] .textarea,
+html[data-theme='dark'] .select { border-color: #8ea2ff33; }
+html[data-theme='dark'] .hero-panel {
+  background-image: linear-gradient(#101a35, #101a35), linear-gradient(135deg, #1b3bd6 0%, #8ea2ff 100%);
+  color: #e4ebff;
+}
+html[data-theme='dark'] .tool-hero {
+  background: radial-gradient(115% 150% at 0% 0%, #1b2750 0%, #131c38 42%, #101a35 85%);
+  border-color: #8ea2ff33;
+}
+html[data-theme='dark'] .tool-hero .tool-head h1 { color: #e9eeff; }
+html[data-theme='dark'] .tool-hero .tool-head .sub { color: #b3c1e4; }
+html[data-theme='dark'] .tool-hero .tool-head .actions .btn { background: #0f1830; border-color: #8ea2ff3d; }
+html[data-theme='dark'] .tool-hero .tool-head .actions .btn:hover:not(:disabled) { border-color: #8ea2ff; color: #8ea2ff; }
+html[data-theme='dark'] .tool-panel .field > span { color: #c2cfef; }
+html[data-theme='dark'] .tool-panel .label { color: #9db2e8; }
+html[data-theme='dark'] .dropzone { background: linear-gradient(180deg, #101a34 0%, #0d1630 100%); border-color: #8ea2ff55; }
+html[data-theme='dark'] .preview {
+  border-color: #8ea2ff33;
+  background: repeating-conic-gradient(#16223f 0% 25%, #0d1630 0% 50%) 50% / 18px 18px;
+}
+html[data-theme='dark'] .related-grid .tool-card .swatch { border-color: #8ea2ff66 !important; }
+html[data-theme='dark'] .page--tool .rail-head a { color: #9db2e8; }
+html[data-theme='dark'] .btn-primary {
+  background: linear-gradient(118deg, #2f4bd8 0%, #4a63e6 55%, #8ea2ff 100%);
+  border-color: #8ea2ff66;
+  color: #f4f7ff;
+}
+
+/* dark shell: the sidebar gradient and the body wash are hardcoded light,
+   which left a bright panel next to the navy workspace */
+html[data-theme='dark'] body { background: var(--paper); }
+html[data-theme='dark'] .sidebar {
+  background: linear-gradient(180deg, #101a35 0%, #0b1224 100%);
+  border-inline-end-color: #ffffff14;
+}
+html[data-theme='dark'] .side-link { color: #c2cfef; }
+html[data-theme='dark'] .side-link[data-active='true'] {
+  background: linear-gradient(135deg, #2f4bd8 0%, #4a63e6 60%, #8ea2ff 100%);
+  color: #ffffff;
+}
+html[data-theme='dark'] .side-cat { color: #b6c4e6; }
+html[data-theme='dark'] .side-cat .dot { box-shadow: 0 0 0 2px #101a35, 0 0 0 3px #8ea2ff33; }
+html[data-theme='dark'] .side-link .count,
+html[data-theme='dark'] .side-cat .count { color: #9db2e8; opacity: 1; }
+html[data-theme='dark'] .side-foot a { color: #93a4cc; }
+html[data-theme='dark'] .topbar .crumb { color: #9db2e8; }
+html[data-theme='dark'] .locale-btn { background: #101a35; border-color: #8ea2ff33; color: #cfd9f7; }
+html[data-theme='dark'] .icon-btn { color: #c2cfef; }
+html[data-theme='dark'] .kbd,
+html[data-theme='dark'] kbd { background: #16223f; border-color: #8ea2ff33; color: #b6c4e6; }

@@ -61,9 +61,9 @@ export function HomePageView({ locale }: { locale: Locale }) {
                 : 'Static export, every byte processed in the browser. Deploys to Cloudflare Pages in one click.'}
             </p>
             <div className="rail-stats" style={{ marginTop: 12 }}>
-              <div className="rail-stat" style={{ color: '#0c1a3d' }}><b>{TOOLS.length}</b><span>tools</span></div>
-              <div className="rail-stat" style={{ color: '#0c1a3d' }}><b>{CATEGORIES.length}</b><span>categories</span></div>
-              <div className="rail-stat" style={{ color: '#0c1a3d' }}><b>23</b><span>locales</span></div>
+              <div className="rail-stat"><b>{TOOLS.length}</b><span>tools</span></div>
+              <div className="rail-stat"><b>{CATEGORIES.length}</b><span>categories</span></div>
+              <div className="rail-stat"><b>23</b><span>locales</span></div>
             </div>
           </div>
 
