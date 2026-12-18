@@ -87,14 +87,14 @@ export function HomePageView({ locale }: { locale: Locale }) {
             </div>
           </div>
 
+          <PrefsRail locale={locale} kind="recent" />
+          <PrefsRail locale={locale} kind="favorites" />
+
           <div className="card sponsor">
             <h3>{t.sponsor.title}</h3>
             <p>{t.sponsor.sub}</p>
             <div className="sponsor-slot">{t.sponsor.cta}</div>
           </div>
-
-          <PrefsRail locale={locale} kind="recent" />
-          <PrefsRail locale={locale} kind="favorites" />
         </div>
       </div>
 
