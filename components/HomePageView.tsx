@@ -16,7 +16,7 @@ export function HomePageView({ locale }: { locale: Locale }) {
 
   const featuredIds = ['image-compress', 'pdf-merge', 'json-formatter', 'base64', 'qr-generator', 'hash-generator', 'image-watermark', 'csv-to-json'];
   const featured = featuredIds.map((id) => TOOLS.find((x) => x.id === id)).filter(Boolean) as typeof TOOLS;
-  const quick = TOOLS.slice(0, 10);
+  const quick = TOOLS.slice(0, 6);
 
   return (
     <div className="page">
@@ -33,7 +33,7 @@ export function HomePageView({ locale }: { locale: Locale }) {
             <a className="btn btn-primary btn-lg" href="https://buymeacoffee.com/" target="_blank" rel="noreferrer">
               {t.hero.support}
             </a>
-            <a className="btn btn-lg" href="mailto:hello@example.com">{t.hero.contact}</a>
+            <a className="btn btn-lg" href="mailto:zht93060@gmail.com">{t.hero.contact}</a>
           </div>
 
           <div className="drop-card">
@@ -48,7 +48,12 @@ export function HomePageView({ locale }: { locale: Locale }) {
                 {t.drop.choose}
                 <input type="file" className="sr-only" multiple />
               </label>
-              <span className="hint">· {t.drop.hint}</span>
+              <span className="hint">{t.drop.paste} ⌘V</span>
+            </div>
+            <div className="privacy-row">
+              <i />
+              <strong>{t.drop.hint}</strong>
+              <span>· {t.home2.privacy}</span>
             </div>
           </div>
         </div>
@@ -89,11 +94,6 @@ export function HomePageView({ locale }: { locale: Locale }) {
 
           <PrefsCard locale={locale} />
 
-          <div className="card sponsor">
-            <h3>{t.sponsor.title}</h3>
-            <p>{t.sponsor.sub}</p>
-            <div className="sponsor-slot">{t.sponsor.cta}</div>
-          </div>
         </div>
       </div>
 

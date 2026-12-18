@@ -64,6 +64,23 @@ const en = {
     chips: ['Image', 'PDF', 'CSV', 'JSON', 'ZIP', 'Text', 'Audio', 'Video', 'SVG', 'Font'],
   },
   home: { categories: 'Categories', popular: 'Popular right now', all: 'All tools', allLink: 'View all' },
+  localeMenu: { search: 'Search languages…', empty: 'No language matches.' },
+  localPop: {
+    title: 'Everything runs in this browser',
+    body: 'No upload, no account, no server. Open a tool, use it, close the tab.',
+    points: [
+      'Files are opened with the browser File API and are never posted anywhere',
+      'Images, PDFs and archives are processed locally with Canvas, WebAssembly and Web Workers',
+      'Once a page has loaded it keeps working offline',
+      'No server keeps a copy - only your own preferences stay on this device',
+    ],
+    foot: 'Check it yourself: open DevTools → Network, then run any tool.',
+  },
+  home2: { privacy: 'No upload · no account · works offline' },
+  recommended: {
+    title: 'Recommended',
+    sub: 'A few tools that show what the site can do.',
+  },
   sponsor: {
     title: 'Sponsor slot',
     sub: 'Reach developers and designers who work in the browser every day.',
@@ -112,6 +129,23 @@ const zh: Messages = {
     chips: ['图片', 'PDF', 'CSV', 'JSON', 'ZIP', '文本', '音频', '视频', 'SVG', '字体'],
   },
   home: { categories: '工具分类', popular: '热门工具', all: '全部工具', allLink: '查看全部' },
+  localeMenu: { search: '搜索语言…', empty: '没有匹配的语言。' },
+  localPop: {
+    title: '全部处理都在这个浏览器里',
+    body: '不上传、不注册、没有服务器。打开工具，用完，关掉页面就行。',
+    points: [
+      '文件用浏览器 File API 读取，不会被发送到任何地方',
+      '图片、PDF、压缩包由 Canvas / WebAssembly / Web Worker 在本地处理',
+      '页面加载过一次之后，断网也能接着用',
+      '服务器不保存任何东西，只有你自己的偏好留在这台设备上',
+    ],
+    foot: '可以自己验证：打开开发者工具 → 网络，随便跑一个工具看看。',
+  },
+  home2: { privacy: '不上传 · 免注册 · 可离线' },
+  recommended: {
+    title: '推荐工具',
+    sub: '挑几个最能体现本站能力的工具，直接试。',
+  },
   sponsor: { title: '赞助位', sub: '触达每天都在浏览器里干活的开发者与设计师。', cta: '想要这个位置？在 X 找我' },
   tool: {
     favorite: '收藏工具',

@@ -7,6 +7,8 @@ import { CATEGORIES } from '@/lib/categories';
 import { DICT, L2, isRtl, localeMeta, type Locale } from '@/lib/i18n';
 import { Icon } from './icons';
 import { Palette } from './Palette';
+import { LocaleMenu } from './LocaleMenu';
+import { LocalBadge } from './LocalBadge';
 import { registerServiceWorker } from '@/lib/sw';
 
 function useCounts() {
@@ -60,8 +62,6 @@ export function ShellClient({
     setTheme(next);
   };
 
-  const otherLocale: Locale = locale === 'en' ? 'zh' : 'en';
-  const localeHref = locale === 'en' ? '/zh/' : '/';
   const base = locale === 'en' ? '' : '/' + locale;
 
   return (
@@ -126,7 +126,7 @@ export function ShellClient({
         </div>
 
         <div className="side-foot">
-          <Link href={home}>{t.footer.contact}</Link>
+          <a href="mailto:zht93060@gmail.com">{t.footer.contact}</a>
           <Link href={home}>{t.footer.privacy}</Link>
           <Link href={home}>{t.footer.settings}</Link>
         </div>
@@ -136,11 +136,21 @@ export function ShellClient({
         <header className="topbar">
           <span className="crumb">{crumb}</span>
           <span className="spacer" />
-          <Link className="locale-btn" href={localeHref}>
-            <Icon name="languages" size={14} />
-            <span>{t.localeSwitch}</span>
-          </Link>
-          <span className="local-badge"><i />{t.localBadge}</span>
+          <LocaleMenu
+            current={locale}
+            label={localeMeta(locale).label}
+            searchLabel={t.localeMenu.search}
+            emptyLabel={t.localeMenu.empty}
+          />
+          <LocalBadge
+            copy={{
+              label: t.localBadge,
+              title: t.localPop.title,
+              body: t.localPop.body,
+              points: t.localPop.points,
+              foot: t.localPop.foot,
+            }}
+          />
           <button className="icon-btn" onClick={toggleTheme} aria-label={t.themeToggle} type="button">
             <Icon name={theme === 'light' ? 'moon' : 'sun'} size={17} />
           </button>

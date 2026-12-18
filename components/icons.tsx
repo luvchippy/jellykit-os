@@ -2,7 +2,7 @@
 import {
   Image as ImageIcon, FileText, Database, Code2, Type, Palette, Briefcase, Share2,
   ShieldCheck, Folder, Wrench, Play, Search, Clock, Star, House, PanelLeftClose,
-  Sun, Moon, ChevronRight, ArrowLeft, Download, Trash2, Copy, X, Languages,
+  Sun, Moon, ChevronRight, ArrowLeft, Download, Trash2, Copy, X, Languages, Check,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -33,6 +33,7 @@ const MAP: Record<string, LucideIcon> = {
   copy: Copy,
   close: X,
   languages: Languages,
+  check: Check,
 };
 
 export function Icon({ name, size = 16, strokeWidth = 2 }: { name: string; size?: number; strokeWidth?: number }) {
