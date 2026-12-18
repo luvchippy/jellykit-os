@@ -94,7 +94,7 @@ html[data-theme='dark'] {
 html, body { height: 100%; }
 body {
   margin: 0;
-  background: var(--paper);
+  background: linear-gradient(180deg, #e7eeff 0%, var(--paper) 320px, var(--paper) 100%);
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 15px;
@@ -151,7 +151,7 @@ input, textarea, select { font: inherit; color: inherit; }
 .btn:hover:not(:disabled) { box-shadow: var(--sh); transform: translateY(-1px); }
 .btn:active:not(:disabled) { box-shadow: var(--sh-sm); transform: translateY(0); }
 .btn:disabled { opacity: .4; cursor: not-allowed; }
-.btn-primary { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn-lg { height: 46px; padding: 0 20px; font-size: 15px; font-weight: 800; }
 
 .label {
@@ -198,7 +198,7 @@ input, textarea, select { font: inherit; color: inherit; }
   flex: 0 0 var(--sidebar-width);
   display: flex;
   flex-direction: column;
-  background: var(--paper-2);
+  background: linear-gradient(180deg, #e2ebff 0%, var(--paper-2) 100%);
   border-inline-end: 1px solid var(--edge);
 }
 .side-head {
@@ -358,7 +358,7 @@ kbd {
   font-weight: 900;
 }
 .hero-title mark {
-  background: var(--yellow);
+  background: var(--accent);
   color: #111;
   padding: 0 .08em;
   border-radius: 3px;
