@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { DICT, L2, type Locale } from '@/lib/i18n';
+import { DICT, L2, LOCALES, type Locale } from '@/lib/i18n';
 import { TOOLS } from '@/lib/registry';
 import { CATEGORIES } from '@/lib/categories';
 import { ToolCard } from './ToolCard';
@@ -7,7 +7,7 @@ import { Icon } from './icons';
 import { PrefsCard } from './ToolPrefs';
 
 export function HomePageView({ locale }: { locale: Locale }) {
-  const t = DICT[L2(locale)] ?? DICT.en;
+  const t = DICT[locale] ?? DICT.en;
   const base = locale === 'en' ? '' : '/' + locale;
   const zh = locale.startsWith('zh');
 
@@ -60,7 +60,7 @@ export function HomePageView({ locale }: { locale: Locale }) {
 
         <div style={{ display: 'grid', gap: 14, alignContent: 'start' }}>
           <div className="hero-panel">
-            <h3>{zh ? '548 个工具 · 23 种语言 · 0 上传' : '548 tools · 23 languages · 0 uploads'}</h3>
+            <h3>{zh ? `548 个工具 · ${LOCALES.length} 种语言 · 0 上传` : `548 tools · ${LOCALES.length} languages · 0 uploads`}</h3>
             <p>
               {zh
                 ? '纯静态导出，浏览器内完成全部处理。可一键部署到 Cloudflare Pages。'
@@ -69,7 +69,7 @@ export function HomePageView({ locale }: { locale: Locale }) {
             <div className="rail-stats" style={{ marginTop: 12 }}>
               <div className="rail-stat"><b>{TOOLS.length}</b><span>tools</span></div>
               <div className="rail-stat"><b>{CATEGORIES.length}</b><span>categories</span></div>
-              <div className="rail-stat"><b>23</b><span>locales</span></div>
+              <div className="rail-stat"><b>{LOCALES.length}</b><span>locales</span></div>
             </div>
           </div>
 

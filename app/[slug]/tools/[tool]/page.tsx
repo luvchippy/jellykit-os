@@ -6,8 +6,8 @@ import { TOOLS, TOOL_MAP } from '@/lib/registry';
 
 export const dynamicParams = false;
 
-/** Only the locales with a full translation get per-tool pages; the rest share the catalogue UI. */
-const localeParams = ['zh'];
+/** Every maintained locale gets its own tool pages, so switching language keeps the page. */
+const localeParams = ['zh', 'ja', 'ko', 'ru'];
 
 export function generateStaticParams() {
   return localeParams.flatMap((code) => TOOLS.map((tool) => ({ slug: code, tool: tool.id })));

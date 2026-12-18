@@ -30,7 +30,7 @@ export function ShellClient({
   home: string;
   children: React.ReactNode;
 }) {
-  const t = (DICT[L2(locale)] ?? DICT.en);
+  const t = (DICT[locale] ?? DICT.en);
   const counts = useCounts();
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');

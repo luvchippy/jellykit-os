@@ -16,7 +16,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string 
   const tool = TOOL_MAP.get(slug);
   if (!tool) notFound();
   const locale = asLocale('en');
-  const t = (DICT[L2(locale)] ?? DICT.en);
+  const t = (DICT[locale] ?? DICT.en);
   const related = TOOLS.filter((x) => x.category === tool!.category && x.id !== tool!.id).slice(0, 4);
 
   return (

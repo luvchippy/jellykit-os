@@ -20,7 +20,7 @@ for (const code of locales) {
   if (code === 'en') continue;
   urls.add('/' + code + '/');
   for (const cat of cats) urls.add('/' + code + '/' + cat + '/');
-  if (code === 'zh') for (const id of ids) urls.add('/' + code + '/tools/' + id + '/');
+  for (const id of ids) urls.add('/' + code + '/tools/' + id + '/');
 }
 
 const list = [...urls];

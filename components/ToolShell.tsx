@@ -16,7 +16,7 @@ export function ToolShell({
   children: React.ReactNode;
   related: Tool[];
 }) {
-  const t = (DICT[L2(locale)] ?? DICT.en);
+  const t = (DICT[locale] ?? DICT.en);
   const cat = CATEGORY_MAP.get(tool.category);
   const base = locale.startsWith('zh') ? '/zh' : '';
 

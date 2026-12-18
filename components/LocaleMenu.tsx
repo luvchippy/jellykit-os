@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { LOCALES, LOCALE_CODES, type Locale } from '@/lib/i18n';
-import { TOOL_MAP } from '@/lib/registry';
 import { Icon } from './icons';
 
 const LOCALE_KEY = 'jk-locale';
@@ -13,8 +12,6 @@ const LOCALE_KEY = 'jk-locale';
  * switching rewrites the current path into the target locale so the whole
  * site (not just the home page) stays in that language afterwards.
  *
- * Tool pages only exist for en and zh - the other locales fall back to the
- * tool's category page instead of a 404.
  */
 export function localizePath(pathname: string, code: string): string {
   const segments = pathname.split('/').filter(Boolean);
@@ -26,11 +23,6 @@ export function localizePath(pathname: string, code: string): string {
   const prefix = code === 'en' ? '' : '/' + code;
   if (rest.length === 0) return prefix + '/';
   if (rest[0] === 'tools' && rest[1]) {
-    if (code !== 'en' && code !== 'zh') {
-      const category = TOOL_MAP.get(rest[1])?.category;
-      if (category) return `/${code}/${category}/`;
-      return `/${code}/`;
-    }
     return `${prefix}/tools/${rest[1]}/`;
   }
   return `${prefix}/${rest.join('/')}/`;

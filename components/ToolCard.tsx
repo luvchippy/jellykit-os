@@ -6,7 +6,7 @@ import { Icon } from './icons';
 
 export function ToolCard({ tool, locale, compact }: { tool: Tool; locale: Locale; compact?: boolean }) {
   const cat = CATEGORY_MAP.get(tool.category);
-  const t = (DICT[L2(locale)] ?? DICT.en);
+  const t = (DICT[locale] ?? DICT.en);
   return (
     <Link className="card press tool-card" href={`${locale.startsWith('zh') ? '/zh' : ''}/tools/${tool.id}/`}>
       <span className="tc-top">

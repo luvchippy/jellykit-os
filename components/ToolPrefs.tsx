@@ -27,7 +27,7 @@ export function usePrefs(): Prefs {
 }
 
 export function FavouriteButton({ id, locale }: { id: string; locale: Locale }) {
-  const t = DICT[L2(locale)] ?? DICT.en;
+  const t = DICT[locale] ?? DICT.en;
   const prefs = usePrefs();
   const on = prefs.favorites.includes(id);
   return (
@@ -59,7 +59,7 @@ export function RecentRecorder({ id }: { id: string }) {
  * Rendered only after mount, so static HTML stays identical.
  */
 export function PrefsCard({ locale }: { locale: Locale }) {
-  const t = DICT[L2(locale)] ?? DICT.en;
+  const t = DICT[locale] ?? DICT.en;
   const prefs = usePrefs();
   const base = locale === 'en' ? '' : '/' + locale;
   const recent = prefs.recent.map((id) => TOOL_MAP.get(id)).filter((tool) => tool !== undefined);

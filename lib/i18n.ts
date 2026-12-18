@@ -7,31 +7,13 @@ export interface LocaleMeta {
   dir: 'ltr' | 'rtl';
 }
 
-/** 23 UI languages. English is served from the site root, the rest from /<code>/. */
+/** Five maintained UI languages. English is served from the root, the rest from /<code>/. */
 export const LOCALES: LocaleMeta[] = [
   { code: 'en', label: 'English', htmlLang: 'en', dir: 'ltr' },
   { code: 'zh', label: '简体中文', htmlLang: 'zh-CN', dir: 'ltr' },
   { code: 'ja', label: '日本語', htmlLang: 'ja', dir: 'ltr' },
   { code: 'ko', label: '한국어', htmlLang: 'ko', dir: 'ltr' },
-  { code: 'es', label: 'Español', htmlLang: 'es', dir: 'ltr' },
-  { code: 'pt', label: 'Português', htmlLang: 'pt', dir: 'ltr' },
-  { code: 'fr', label: 'Français', htmlLang: 'fr', dir: 'ltr' },
-  { code: 'de', label: 'Deutsch', htmlLang: 'de', dir: 'ltr' },
   { code: 'ru', label: 'Русский', htmlLang: 'ru', dir: 'ltr' },
-  { code: 'ar', label: 'العربية', htmlLang: 'ar', dir: 'rtl' },
-  { code: 'hi', label: 'हिन्दी', htmlLang: 'hi', dir: 'ltr' },
-  { code: 'bn', label: 'বাংলা', htmlLang: 'bn', dir: 'ltr' },
-  { code: 'ur', label: 'اردو', htmlLang: 'ur', dir: 'rtl' },
-  { code: 'id', label: 'Bahasa Indonesia', htmlLang: 'id', dir: 'ltr' },
-  { code: 'vi', label: 'Tiếng Việt', htmlLang: 'vi', dir: 'ltr' },
-  { code: 'th', label: 'ไทย', htmlLang: 'th', dir: 'ltr' },
-  { code: 'tr', label: 'Türkçe', htmlLang: 'tr', dir: 'ltr' },
-  { code: 'pl', label: 'Polski', htmlLang: 'pl', dir: 'ltr' },
-  { code: 'nl', label: 'Nederlands', htmlLang: 'nl', dir: 'ltr' },
-  { code: 'it', label: 'Italiano', htmlLang: 'it', dir: 'ltr' },
-  { code: 'sv', label: 'Svenska', htmlLang: 'sv', dir: 'ltr' },
-  { code: 'uk', label: 'Українська', htmlLang: 'uk', dir: 'ltr' },
-  { code: 'fa', label: 'فارسی', htmlLang: 'fa', dir: 'rtl' },
 ];
 
 export const LOCALE_CODES: string[] = LOCALES.map((l) => l.code);
@@ -103,6 +85,187 @@ const en = {
   footer: { contact: 'Contact', privacy: 'Privacy', settings: 'Settings', support: 'Support' },
 };
 
+
+const ja: Messages = {
+  brand: 'Jellykit',
+  nav: { home: 'ホーム', recent: '最近', favorites: 'お気に入り', tools: 'ツール' },
+  search: { placeholder: 'すべてのツールを検索…', empty: '一致するツールがありません。' },
+  localBadge: 'ローカル',
+  localeSwitch: '日本語',
+  themeToggle: 'テーマを切り替え',
+  hero: {
+    eyebrow: 'Jellykit OS · ブラウザで動作',
+    title1: '必要なものは、すべて。',
+    title2: 'ブラウザの中で。',
+    sub: '画像・PDF・データ・コード・ファイルのための無料ツール 548 個。処理はすべて端末上で行われ、ファイルは外部に出ません。登録もインストールも不要です。',
+    support: 'コーヒーをおごる',
+    contact: '連絡する',
+  },
+  drop: {
+    title: 'ファイルをドロップ',
+    sub: '種類は自動で判別します。',
+    choose: 'ファイルを選択',
+    paste: '貼り付け',
+    hint: 'ファイルは端末から出ません',
+    chips: ['画像', 'PDF', 'CSV', 'JSON', 'ZIP', 'テキスト', '音声', '動画', 'SVG', 'フォント'],
+  },
+  home: { categories: 'カテゴリ', popular: '人気のツール', all: 'すべてのツール', allLink: 'すべて見る' },
+  localeMenu: { search: '言語を検索…', empty: '一致する言語がありません。' },
+  localPop: {
+    title: 'すべてこのブラウザ内で処理します',
+    body: 'アップロードなし、アカウントなし、サーバーなし。ツールを開いて使ったら、タブを閉じるだけです。',
+    points: [
+      'ファイルはブラウザの File API で読み込まれ、どこにも送信されません',
+      '画像・PDF・アーカイブは Canvas / WebAssembly / Web Worker で端末内処理します',
+      '一度読み込めば、オフラインでも動きます',
+      'サーバーには何も残らず、設定だけがこの端末に保存されます',
+    ],
+    foot: '確認方法：開発者ツール → ネットワークを開いて、ツールを実行してみてください。',
+  },
+  home2: { privacy: 'アップロードなし · 登録不要 · オフライン対応' },
+  recommended: { title: 'おすすめ', sub: 'このサイトの実力がわかるツールをいくつか。' },
+  sponsor: {
+    title: 'スポンサー枠',
+    sub: '毎日ブラウザで作業する開発者・デザイナーに届きます。',
+    cta: 'この枠を希望しますか？X で連絡してください',
+  },
+  tool: {
+    favorite: 'お気に入りに追加',
+    favorited: 'お気に入り済み',
+    shortcut: 'Ctrl+Enter で実行',
+    back: 'ホームに戻る',
+    local: 'このブラウザ内で動作 - アップロードなし',
+    related: '関連ツール',
+    notFound: 'ツールが見つかりません',
+    stubTitle: 'まだ実装されていません',
+    stubBody: 'このカタログ項目は実在しますが、このビルドにはエンジンがありません。tools/ に ',
+    stubBodyEnd: '.tsx を追加し、tools/index.tsx に登録してください。',
+  },
+  notFound: { title: '404', body: 'そのページは存在しません。検索ボックスを使うか、ホームに戻ってください。', home: 'ホームに戻る' },
+  common: { copy: 'コピー', copied: 'コピーしました', download: 'ダウンロード', clear: 'クリア', working: '処理中…', close: '閉じる' },
+  footer: { contact: '連絡', privacy: 'プライバシー', settings: '設定', support: 'サポート' },
+};
+
+const ko: Messages = {
+  brand: 'Jellykit',
+  nav: { home: '홈', recent: '최근', favorites: '즐겨찾기', tools: '도구' },
+  search: { placeholder: '모든 도구 검색…', empty: '일치하는 도구가 없습니다.' },
+  localBadge: '로컬',
+  localeSwitch: '한국어',
+  themeToggle: '테마 전환',
+  hero: {
+    eyebrow: 'Jellykit OS · 브라우저에서 실행',
+    title1: '필요한 모든 것.',
+    title2: '브라우저 안에서.',
+    sub: '이미지, PDF, 데이터, 코드, 파일을 위한 무료 도구 548개. 모든 처리는 기기에서 이루어지고 파일은 외부로 나가지 않습니다. 가입도 설치도 필요 없습니다.',
+    support: '커피 한 잔 사주기',
+    contact: '문의하기',
+  },
+  drop: {
+    title: '파일을 끌어다 놓으세요',
+    sub: '무엇인지 자동으로 인식합니다.',
+    choose: '파일 선택',
+    paste: '붙여넣기',
+    hint: '파일은 기기를 떠나지 않습니다',
+    chips: ['이미지', 'PDF', 'CSV', 'JSON', 'ZIP', '텍스트', '오디오', '비디오', 'SVG', '폰트'],
+  },
+  home: { categories: '카테고리', popular: '인기 도구', all: '모든 도구', allLink: '전체 보기' },
+  localeMenu: { search: '언어 검색…', empty: '일치하는 언어가 없습니다.' },
+  localPop: {
+    title: '모든 처리는 이 브라우저에서',
+    body: '업로드 없음, 계정 없음, 서버 없음. 도구를 열어 쓰고 탭을 닫으면 끝입니다.',
+    points: [
+      '파일은 브라우저 File API 로 읽으며 어디에도 전송되지 않습니다',
+      '이미지, PDF, 압축 파일은 Canvas / WebAssembly / Web Worker 로 기기에서 처리합니다',
+      '한 번 로드된 페이지는 오프라인에서도 동작합니다',
+      '서버에는 아무것도 저장되지 않고, 설정만 이 기기에 남습니다',
+    ],
+    foot: '직접 확인해 보세요: 개발자 도구 → 네트워크를 열고 아무 도구나 실행하세요.',
+  },
+  home2: { privacy: '업로드 없음 · 가입 없음 · 오프라인 지원' },
+  recommended: { title: '추천 도구', sub: '이 사이트의 실력을 보여주는 도구 몇 가지.' },
+  sponsor: {
+    title: '스폰서 자리',
+    sub: '매일 브라우저에서 작업하는 개발자와 디자이너에게 닿습니다.',
+    cta: '이 자리를 원하시나요? X 로 연락하세요',
+  },
+  tool: {
+    favorite: '즐겨찾기 추가',
+    favorited: '즐겨찾기됨',
+    shortcut: 'Ctrl+Enter 로 실행',
+    back: '홈으로',
+    local: '이 브라우저에서 실행 - 업로드 없음',
+    related: '관련 도구',
+    notFound: '도구를 찾을 수 없습니다',
+    stubTitle: '아직 구현되지 않음',
+    stubBody: '카탈로그 항목은 실제이지만 이 빌드에는 엔진이 없습니다. tools/ 아래에 ',
+    stubBodyEnd: '.tsx 를 추가하고 tools/index.tsx 에 등록하세요.',
+  },
+  notFound: { title: '404', body: '해당 페이지가 없습니다. 검색하거나 홈으로 돌아가세요.', home: '홈으로' },
+  common: { copy: '복사', copied: '복사됨', download: '다운로드', clear: '지우기', working: '처리 중…', close: '닫기' },
+  footer: { contact: '문의', privacy: '개인정보', settings: '설정', support: '지원' },
+};
+
+const ru: Messages = {
+  brand: 'Jellykit',
+  nav: { home: 'Главная', recent: 'Недавние', favorites: 'Избранное', tools: 'Инструменты' },
+  search: { placeholder: 'Поиск по всем инструментам…', empty: 'Ничего не найдено.' },
+  localBadge: 'Локально',
+  localeSwitch: 'Русский',
+  themeToggle: 'Сменить тему',
+  hero: {
+    eyebrow: 'Jellykit OS · работает в браузере',
+    title1: 'Всё, что нужно.',
+    title2: 'Прямо в браузере.',
+    sub: '548 бесплатных инструментов для изображений, PDF, данных, кода и файлов. Всё обрабатывается на вашем устройстве, файлы никуда не отправляются. Без регистрации и установки.',
+    support: 'Угостить кофе',
+    contact: 'Связаться',
+  },
+  drop: {
+    title: 'Перетащите любой файл',
+    sub: 'Мы сами определим, что это.',
+    choose: 'Выбрать файлы',
+    paste: 'Вставить',
+    hint: 'Файлы не покидают устройство',
+    chips: ['Изображение', 'PDF', 'CSV', 'JSON', 'ZIP', 'Текст', 'Аудио', 'Видео', 'SVG', 'Шрифт'],
+  },
+  home: { categories: 'Категории', popular: 'Популярное', all: 'Все инструменты', allLink: 'Смотреть все' },
+  localeMenu: { search: 'Поиск языка…', empty: 'Язык не найден.' },
+  localPop: {
+    title: 'Всё выполняется в этом браузере',
+    body: 'Без загрузки, без аккаунта, без сервера. Откройте инструмент, воспользуйтесь им и закройте вкладку.',
+    points: [
+      'Файлы читаются через File API браузера и никуда не отправляются',
+      'Изображения, PDF и архивы обрабатываются локально: Canvas, WebAssembly, Web Workers',
+      'После загрузки страница работает и без сети',
+      'На сервере ничего не сохраняется — только ваши настройки на этом устройстве',
+    ],
+    foot: 'Проверьте сами: откройте DevTools → Network и запустите любой инструмент.',
+  },
+  home2: { privacy: 'Без загрузки · без аккаунта · работает офлайн' },
+  recommended: { title: 'Рекомендуем', sub: 'Несколько инструментов, показывающих возможности сайта.' },
+  sponsor: {
+    title: 'Место для спонсора',
+    sub: 'Охват разработчиков и дизайнеров, которые работают в браузере каждый день.',
+    cta: 'Хотите это место? Напишите мне в X',
+  },
+  tool: {
+    favorite: 'В избранное',
+    favorited: 'В избранном',
+    shortcut: 'Ctrl+Enter — запуск',
+    back: 'На главную',
+    local: 'Работает в этом браузере — без загрузки',
+    related: 'Похожие инструменты',
+    notFound: 'Инструмент не найден',
+    stubTitle: 'Пока не реализовано',
+    stubBody: 'Запись в каталоге настоящая, но в этой сборке нет движка. Добавьте ',
+    stubBodyEnd: '.tsx в tools/ и зарегистрируйте в tools/index.tsx.',
+  },
+  notFound: { title: '404', body: 'Такой страницы нет. Попробуйте поиск или вернитесь на главную.', home: 'На главную' },
+  common: { copy: 'Копировать', copied: 'Скопировано', download: 'Скачать', clear: 'Очистить', working: 'Обработка…', close: 'Закрыть' },
+  footer: { contact: 'Связаться', privacy: 'Приватность', settings: 'Настройки', support: 'Поддержка' },
+};
+
 export type Messages = typeof en;
 
 const zh: Messages = {
@@ -167,9 +330,9 @@ const zh: Messages = {
 export const DICT: Record<string, Messages> = {
   en,
   zh,
-  ja: en, ko: en, es: en, pt: en, fr: en, de: en, ru: en, ar: en, hi: en,
-  bn: en, ur: en, id: en, vi: en, th: en, tr: en, pl: en, nl: en, it: en,
-  sv: en, uk: en, fa: en,
+  ja,
+  ko,
+  ru,
 };
 
 export const t = (locale: string): Messages => DICT[locale] ?? en;

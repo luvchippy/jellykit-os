@@ -8,7 +8,7 @@ import { DICT, L2, type Locale } from '@/lib/i18n';
 import { Icon } from './icons';
 
 export function Palette({ locale, onClose }: { locale: Locale; onClose: () => void }) {
-  const t = (DICT[L2(locale)] ?? DICT.en);
+  const t = (DICT[locale] ?? DICT.en);
   const router = useRouter();
   const [q, setQ] = useState('');
   const [cursor, setCursor] = useState(0);
