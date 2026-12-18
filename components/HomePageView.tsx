@@ -6,14 +6,16 @@ import { ToolCard } from './ToolCard';
 import { Icon } from './icons';
 
 export function HomePageView({ locale }: { locale: Locale }) {
-  const t = (DICT[L2(locale)] ?? DICT.en);
-  const base = locale.startsWith('zh') ? '/zh' : '';
+  const t = DICT[L2(locale)] ?? DICT.en;
+  const base = locale === 'en' ? '' : '/' + locale;
+  const zh = locale.startsWith('zh');
 
   const counts: Record<string, number> = {};
   for (const tool of TOOLS) counts[tool.category] = (counts[tool.category] ?? 0) + 1;
 
   const featuredIds = ['image-compress', 'pdf-merge', 'json-formatter', 'base64', 'qr-generator', 'hash-generator', 'image-watermark', 'csv-to-json'];
   const featured = featuredIds.map((id) => TOOLS.find((x) => x.id === id)).filter(Boolean) as typeof TOOLS;
+  const quick = TOOLS.slice(0, 10);
 
   return (
     <div className="page">
@@ -50,23 +52,55 @@ export function HomePageView({ locale }: { locale: Locale }) {
           </div>
         </div>
 
-        <div className="card sponsor">
-          <h3>{t.sponsor.title}</h3>
-          <p>{t.sponsor.sub}</p>
-          <div className="sponsor-slot">{t.sponsor.cta}</div>
-          <div className="sponsor-slot" style={{ marginTop: 10 }}>
-            <strong>{TOOLS.length}</strong> {locale.startsWith('zh') ? '个工具 · 100% 本地' : 'tools · 100% local'}
+        <div style={{ display: 'grid', gap: 14, alignContent: 'start' }}>
+          <div className="hero-panel">
+            <h3>{zh ? '548 个工具 · 23 种语言 · 0 上传' : '548 tools · 23 languages · 0 uploads'}</h3>
+            <p>
+              {zh
+                ? '纯静态导出，浏览器内完成全部处理。可一键部署到 Cloudflare Pages。'
+                : 'Static export, every byte processed in the browser. Deploys to Cloudflare Pages in one click.'}
+            </p>
+            <div className="rail-stats" style={{ marginTop: 12 }}>
+              <div className="rail-stat" style={{ color: '#0c1a3d' }}><b>{TOOLS.length}</b><span>tools</span></div>
+              <div className="rail-stat" style={{ color: '#0c1a3d' }}><b>{CATEGORIES.length}</b><span>categories</span></div>
+              <div className="rail-stat" style={{ color: '#0c1a3d' }}><b>23</b><span>locales</span></div>
+            </div>
+          </div>
+
+          <div className="card rail-card">
+            <div className="row" style={{ justifyContent: 'space-between' }}>
+              <span className="label">{zh ? '常用工具' : 'Quick access'}</span>
+              <Link href={base + '/images/'} className="hint">{t.home.allLink} →</Link>
+            </div>
+            <div className="quick-list">
+              {quick.map((tool) => {
+                const cat = CATEGORIES.find((c) => c.id === tool.category);
+                return (
+                  <Link key={tool.id} className="quick-row" href={base + '/tools/' + tool.id + '/'}>
+                    <span className="dot" style={{ background: cat?.color }} />
+                    <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{tool.title[L2(locale)]}</span>
+                    <span className="cat">{cat?.name[L2(locale)]}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="card sponsor">
+            <h3>{t.sponsor.title}</h3>
+            <p>{t.sponsor.sub}</p>
+            <div className="sponsor-slot">{t.sponsor.cta}</div>
           </div>
         </div>
       </div>
 
       <div className="rail-head">
         <h2>{t.home.categories}</h2>
-        <Link href={`${base}/images/`}>{t.home.allLink} →</Link>
+        <Link href={base + '/images/'}>{t.home.allLink} →</Link>
       </div>
       <div className="cat-grid">
         {CATEGORIES.map((cat) => (
-          <Link className="card press cat-card" href={`${base}/${cat.id}/`} key={cat.id}>
+          <Link className="card press cat-card" href={base + '/' + cat.id + '/'} key={cat.id}>
             <span className="swatch" style={{ background: cat.color }}>
               <Icon name={cat.icon} size={15} strokeWidth={2.4} />
             </span>
@@ -78,7 +112,7 @@ export function HomePageView({ locale }: { locale: Locale }) {
 
       <div className="rail-head">
         <h2>{t.home.popular}</h2>
-        <Link href={`${base}/images/`}>{t.home.allLink} →</Link>
+        <Link href={base + '/images/'}>{t.home.allLink} →</Link>
       </div>
       <div className="tool-grid">
         {featured.map((tool) => <ToolCard key={tool.id} tool={tool} locale={locale} />)}
@@ -89,7 +123,7 @@ export function HomePageView({ locale }: { locale: Locale }) {
         <span className="hint">{TOOLS.length}</span>
       </div>
       <div className="tool-grid">
-        {TOOLS.slice(0, 24).map((tool) => <ToolCard key={tool.id} tool={tool} locale={locale} />)}
+        {TOOLS.slice(0, 36).map((tool) => <ToolCard key={tool.id} tool={tool} locale={locale} />)}
       </div>
     </div>
   );
