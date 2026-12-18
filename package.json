@@ -10,19 +10,25 @@
     "prebuild": "node scripts/copy-vendor.mjs"
   },
   "dependencies": {
-    "next": "15.1.6",
-    "react": "19.0.0",
-    "react-dom": "19.0.0",
+    "fflate": "^0.8.4",
+    "js-yaml": "^5.6.0",
+    "jsbarcode": "^3.12.3",
+    "jsqr": "^1.4.0",
     "lucide-react": "^0.475.0",
+    "marked": "^18.4.2",
+    "next": "15.1.6",
     "pdf-lib": "^1.17.1",
-    "qrcode": "^1.5.4"
+    "pdfjs-dist": "^6.5.438",
+    "qrcode": "^1.5.4",
+    "react": "19.0.0",
+    "react-dom": "19.0.0"
   },
   "devDependencies": {
-    "typescript": "^5.7.3",
     "@types/node": "^22.10.7",
+    "@types/qrcode": "^1.5.5",
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.4",
-    "@types/qrcode": "^1.5.5"
+    "typescript": "^5.7.3"
   },
   "description": "Open, self-hostable rebuild of jellykit.site: 548 browser tools, 23 locales, 100% client-side."
 }
