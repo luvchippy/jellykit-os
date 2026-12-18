@@ -4,6 +4,7 @@ import { TOOLS } from '@/lib/registry';
 import { CATEGORIES } from '@/lib/categories';
 import { ToolCard } from './ToolCard';
 import { Icon } from './icons';
+import { PrefsRail } from './ToolPrefs';
 
 export function HomePageView({ locale }: { locale: Locale }) {
   const t = DICT[L2(locale)] ?? DICT.en;
@@ -91,6 +92,9 @@ export function HomePageView({ locale }: { locale: Locale }) {
             <p>{t.sponsor.sub}</p>
             <div className="sponsor-slot">{t.sponsor.cta}</div>
           </div>
+
+          <PrefsRail locale={locale} kind="recent" />
+          <PrefsRail locale={locale} kind="favorites" />
         </div>
       </div>
 

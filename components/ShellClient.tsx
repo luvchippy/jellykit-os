@@ -93,10 +93,10 @@ export function ShellClient({
             <Link className="side-link" data-active="true" href={home}>
               <Icon name="house" size={17} /><span>{t.nav.home}</span>
             </Link>
-            <Link className="side-link" href={home}>
+            <Link className="side-link" href={`${home}#recent`}>
               <Icon name="clock" size={17} /><span>{t.nav.recent}</span>
             </Link>
-            <Link className="side-link" href={home}>
+            <Link className="side-link" href={`${home}#favorites`}>
               <Icon name="star" size={17} /><span>{t.nav.favorites}</span>
             </Link>
           </nav>

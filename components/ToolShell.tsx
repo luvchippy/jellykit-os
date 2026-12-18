@@ -3,6 +3,7 @@ import { CATEGORY_MAP } from '@/lib/categories';
 import { DICT, L2, type Locale } from '@/lib/i18n';
 import type { Tool } from '@/lib/registry';
 import { Icon } from './icons';
+import { FavouriteButton, RecentRecorder } from './ToolPrefs';
 
 export function ToolShell({
   tool,
@@ -21,6 +22,7 @@ export function ToolShell({
 
   return (
     <div className="page page--tool">
+      <RecentRecorder id={tool.id} />
       <div className="tool-hero">
         <div className="tool-head">
           <span className="tool-icon" style={{ background: cat?.color ?? 'var(--yellow)' }}>
@@ -35,7 +37,7 @@ export function ToolShell({
             <p className="sub">{tool.desc[L2(locale)]}</p>
           </div>
           <div className="actions">
-            <button className="btn" type="button"><Icon name="star" size={14} />{t.tool.favorite}</button>
+            <FavouriteButton id={tool.id} locale={locale} />
             <Link className="btn" href={`${base}/`}><Icon name="back" size={14} />{t.tool.back}</Link>
           </div>
         </div>

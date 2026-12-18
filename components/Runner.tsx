@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { downloadBlob } from '@/lib/format';
 import type { FieldDef, RunCtx, RunResult, Spec } from '@/lib/runner/types';
 import { DropZone } from './DropZone';
@@ -105,6 +105,27 @@ export function Runner({ spec, locale, id }: { spec: Spec; locale: Locale; id: s
     }
   };
 
+  const runRef = useRef(run);
+  runRef.current = run;
+
+  // Ctrl/Cmd+Enter runs the tool from anywhere on the page, including the
+  // result column, so the shortcut hint in the action row is not a lie.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
+        event.preventDefault();
+        void runRef.current();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const textStats = (value: string) => {
+    const words = value.trim() ? value.trim().split(/\s+/).length : 0;
+    return `${value.length} chars · ${words} words · ${value.split('\n').length} lines · ${new Blob([value]).size} B`;
+  };
+
   return (
     <div style={{ display: 'grid', gap: 14 }}>
       <div className="grid-2">
@@ -154,6 +175,7 @@ export function Runner({ spec, locale, id }: { spec: Spec; locale: Locale; id: s
             <button className="btn" type="button" onClick={() => { setResult(null); setError(''); }}>
               {zh ? '清除结果' : 'Clear result'}
             </button>
+            <span className="hint">{zh ? 'Ctrl+Enter 运行' : 'Ctrl+Enter runs'}</span>
             <span className="hint">{id}</span>
           </div>
           {error && <div className="notice" data-tone="error">{error}</div>}
@@ -166,6 +188,7 @@ export function Runner({ spec, locale, id }: { spec: Spec; locale: Locale; id: s
           {result?.text !== undefined && (
             <>
               <textarea className="textarea" rows={12} readOnly value={result.text} />
+              <span className="hint">{textStats(result.text)}</span>
               <div className="row">
                 <button className="btn" type="button" onClick={() => navigator.clipboard.writeText(result.text ?? '')}>
                   {zh ? '复制' : 'Copy'}

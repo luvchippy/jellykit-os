@@ -71,6 +71,8 @@ const en = {
   },
   tool: {
     favorite: 'Add to favorites',
+    favorited: 'In favorites',
+    shortcut: 'Ctrl+Enter runs',
     back: 'Back to home',
     local: 'Runs in this browser - nothing uploaded',
     related: 'Related tools',
@@ -113,6 +115,8 @@ const zh: Messages = {
   sponsor: { title: '赞助位', sub: '触达每天都在浏览器里干活的开发者与设计师。', cta: '想要这个位置？在 X 找我' },
   tool: {
     favorite: '收藏工具',
+    favorited: '已收藏',
+    shortcut: 'Ctrl+Enter 运行',
     back: '返回首页',
     local: '全程在本浏览器运行 - 不上传',
     related: '相关工具',
