@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { downloadBlob } from '@/lib/format';
 import type { FieldDef, RunCtx, RunResult, Spec } from '@/lib/runner/types';
 import { DropZone } from './DropZone';
+import { PdfPreview } from './PdfPreview';
 import type { Locale } from '@/lib/i18n';
 
 function Field({
@@ -122,6 +123,7 @@ export function Runner({ spec, locale, id }: { spec: Spec; locale: Locale; id: s
                 label={zh ? '拖入文件，或点击选择' : 'Drop files, or click to choose'}
                 onFiles={(picked) => setFiles(spec.input === 'file' ? [picked[0]] : [...files, ...picked])}
               />
+              {files[0] && (spec.accept ?? '').includes('pdf') && <PdfPreview file={files[0]} />}
               {files.length > 0 && (
                 <div style={{ display: 'grid', gap: 4 }}>
                   {files.map((f, i) => (

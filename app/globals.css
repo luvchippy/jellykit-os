@@ -94,7 +94,7 @@ html[data-theme='dark'] {
 html, body { height: 100%; }
 body {
   margin: 0;
-  background: linear-gradient(180deg, #e7eeff 0%, var(--paper) 320px, var(--paper) 100%);
+  background: linear-gradient(180deg, #eef3ff 0%, var(--paper) 260px, var(--paper) 100%);
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 15px;
@@ -198,7 +198,7 @@ input, textarea, select { font: inherit; color: inherit; }
   flex: 0 0 var(--sidebar-width);
   display: flex;
   flex-direction: column;
-  background: linear-gradient(180deg, #e2ebff 0%, var(--paper-2) 100%);
+  background: linear-gradient(180deg, #edf3ff 0%, #e4ecfc 100%);
   border-inline-end: 1px solid var(--edge);
 }
 .side-head {
@@ -545,9 +545,23 @@ kbd {
 .hero-panel p { margin: 0; font-size: 12.5px; opacity: .9; }
 
 /* brand accents on tool pages */
-.tool-icon { background: linear-gradient(135deg, #1b3bd6 0%, #8ea2ff 100%) !important; color: #ffffff !important; border-color: #1b3bd6 !important; box-shadow: var(--sh); }
+.tool-icon { background: linear-gradient(135deg, #4a63e6 0%, #8ea2ff 100%) !important; color: #ffffff !important; border-color: #6f86ee !important; box-shadow: var(--sh); }
 .tool-panel { border-top: 3px solid var(--accent); }
 .tool-panel-head .badge { background: #e3eaff; border-color: #b9c8f7; color: #1b3bd6; }
 .input:focus, .textarea:focus, .select:focus { box-shadow: 0 0 0 3px #8ea2ff4d; }
 .local-badge { background: #dbe7ff; border-color: #8ea2ff; color: #1b3bd6; }
 .local-badge i { background: #1b3bd6; }
+
+/* spread the light end of the brand ramp */
+.card, .card-flat { border-color: #cfd9f7; }
+.card:hover { border-color: #8ea2ff; }
+.chip { background: #e8eeff; border-color: #bccbf7; color: #2b3d75; }
+.side-link[data-active="true"] { background: #1b3bd6; }
+.side-cat .dot { box-shadow: 0 0 0 2px #ffffff, 0 0 0 3px #8ea2ff66; }
+.rail-stat { border-color: #cfd9f7; background: #f7faff; }
+.btn:hover:not(:disabled) { border-color: #8ea2ff; }
+.input, .textarea, .select { border-color: #c6d1f2; }
+.input:hover, .textarea:hover, .select:hover { border-color: #8ea2ff; }
+.notice { background: #eef3ff; border-color: #cfd9f7; }
+.palette-item[data-active="true"] { background: #e8eeff; }
+.tool-card .swatch { border-color: #8ea2ff99; }

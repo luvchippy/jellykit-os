@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { PDFDocument } from 'pdf-lib';
 import { DropZone } from '@/components/DropZone';
+import { PdfPreview } from '@/components/PdfPreview';
 import { downloadBlob, formatBytes } from '@/lib/format';
 import type { Locale } from '@/lib/i18n';
 
@@ -35,6 +36,8 @@ export function PdfMerge({ locale }: { locale: Locale }) {
   return (
     <div style={{ display: 'grid', gap: 14 }}>
       <DropZone accept="application/pdf" multiple label={zh ? '拖入 PDF 文件' : 'Drop PDF files'} hint={zh ? '按选择顺序合并' : 'Merged in the order you pick them'} onFiles={(f) => { setFiles((prev) => [...prev, ...f]); setResult(null); }} />
+
+      {files[0] && <PdfPreview file={files[0]} />}
 
       {files.length > 0 && (
         <div style={{ display: 'grid', gap: 6 }}>
