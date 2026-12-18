@@ -1,5 +1,5 @@
 {
-  "name": "jellykit-study",
+  "name": "jellykit-os",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -23,5 +23,6 @@
     "@types/react": "^19.0.8",
     "@types/react-dom": "^19.0.4",
     "@types/qrcode": "^1.5.5"
-  }
+  },
+  "description": "Open, self-hostable rebuild of jellykit.site: 548 browser tools, 23 locales, 100% client-side."
 }
