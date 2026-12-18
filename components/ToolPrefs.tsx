@@ -2,7 +2,6 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { CATEGORY_MAP } from '@/lib/categories';
 import { DICT, L2, type Locale } from '@/lib/i18n';
 import { EMPTY_PREFS, PREFS_EVENT, readPrefs, recordRecent, toggleFavorite, type Prefs } from '@/lib/prefs';
 import { TOOL_MAP } from '@/lib/registry';
@@ -53,34 +52,42 @@ export function RecentRecorder({ id }: { id: string }) {
   return null;
 }
 
-/** Home-page rail listing recent or favourite tools; hidden when empty. */
-export function PrefsRail({ locale, kind }: { locale: Locale; kind: 'recent' | 'favorites' }) {
+/**
+ * Home-page card listing recent and favourite tools as compact chips.
+ * Two quick-row rails pushed the favourites below the fold on a 1440x913
+ * viewport, so both lists share one card and wrap as chips instead.
+ * Rendered only after mount, so static HTML stays identical.
+ */
+export function PrefsCard({ locale }: { locale: Locale }) {
   const t = DICT[L2(locale)] ?? DICT.en;
   const prefs = usePrefs();
-  const ids = kind === 'recent' ? prefs.recent : prefs.favorites;
-  const tools = ids.map((id) => TOOL_MAP.get(id)).filter((tool) => tool !== undefined);
-  if (tools.length === 0) return null;
   const base = locale === 'en' ? '' : '/' + locale;
+  const recent = prefs.recent.map((id) => TOOL_MAP.get(id)).filter((tool) => tool !== undefined);
+  const favorites = prefs.favorites.map((id) => TOOL_MAP.get(id)).filter((tool) => tool !== undefined);
+  if (recent.length === 0 && favorites.length === 0) return null;
+
+  const chips = (list: typeof recent) =>
+    list.map((tool) => (
+      <Link key={tool.id} className="chip" href={`${base}/tools/${tool.id}/`}>
+        {tool.title[L2(locale)]}
+      </Link>
+    ));
 
   return (
-    <div className="card rail-card" id={kind}>
-      <div className="row" style={{ justifyContent: 'space-between' }}>
-        <span className="label">{kind === 'recent' ? t.nav.recent : t.nav.favorites}</span>
-        <span className="hint">{tools.length}</span>
+    <div className="card rail-card">
+      <div id="recent">
+        <div className="row" style={{ justifyContent: 'space-between' }}>
+          <span className="label">{t.nav.recent}</span>
+          <span className="hint">{recent.length}</span>
+        </div>
+        <div className="chips">{recent.length ? chips(recent) : <span className="hint">—</span>}</div>
       </div>
-      <div className="quick-list">
-        {tools.map((tool) => {
-          const cat = CATEGORY_MAP.get(tool.category);
-          return (
-            <Link key={tool.id} className="quick-row" href={`${base}/tools/${tool.id}/`}>
-              <span className="dot" style={{ background: cat?.color }} />
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {tool.title[L2(locale)]}
-              </span>
-              <span className="cat">{cat?.name[L2(locale)]}</span>
-            </Link>
-          );
-        })}
+      <div id="favorites">
+        <div className="row" style={{ justifyContent: 'space-between' }}>
+          <span className="label">{t.nav.favorites}</span>
+          <span className="hint">{favorites.length}</span>
+        </div>
+        <div className="chips">{favorites.length ? chips(favorites) : <span className="hint">—</span>}</div>
       </div>
     </div>
   );
