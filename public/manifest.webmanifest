@@ -1,0 +1,16 @@
+{
+  "name": "jellykit-os",
+  "short_name": "jellykit-os",
+  "description": "548 browser tools, everything processed locally.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f7fe",
+  "theme_color": "#1b3bd6",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

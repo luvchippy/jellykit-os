@@ -1,0 +1,26 @@
+import type { Spec } from '@/lib/runner/types';
+import * as Ids from '@/lib/ops/ids';
+import { f, fileSpec, textSpec } from './helpers';
+
+export const SECURITY_SPECS: Record<string, Spec> = {
+  'encrypt-text': textSpec('secret message', async (c) => ({ text: await Ids.aesEncrypt(c.text, String(c.opts.password ?? 'change-me')) }), [f.text('password', 'Passphrase', 'change-me')]),
+  'decrypt-text': textSpec('JK1:...', async (c) => { try { return { text: await Ids.aesDecrypt(c.text, String(c.opts.password ?? 'change-me')) }; } catch { return { text: 'Wrong passphrase or corrupt payload', tone: 'error' }; } }, [f.text('password', 'Passphrase', 'change-me')]),
+  'encrypt-file': fileSpec('*/*', async (c) => { const bytes = new Uint8Array(await c.files[0].arrayBuffer()); const b64 = btoa(String.fromCharCode(...bytes)); const encrypted = await Ids.aesEncrypt(b64, String(c.opts.password ?? 'change-me')); return { files: [{ name: c.files[0].name + '.jk1', blob: new Blob([encrypted], { type: 'text/plain' }) }] }; }, [f.text('password', 'Passphrase', 'change-me')]),
+  'decrypt-file': fileSpec('.jk1,text/plain', async (c) => { try { const b64 = await Ids.aesDecrypt(await c.files[0].text(), String(c.opts.password ?? 'change-me')); const bytes = Uint8Array.from(atob(b64), (ch) => ch.charCodeAt(0)); return { files: [{ name: c.files[0].name.replace(/\.jk1$/, ''), blob: new Blob([bytes as unknown as BlobPart]) }] }; } catch { return { text: 'Wrong passphrase or corrupt file', tone: 'error' }; } }, [f.text('password', 'Passphrase', 'change-me')]),
+  'file-hash': fileSpec('*/*', async (c) => { const hex = await Ids.sha(String(c.opts.algo ?? 'SHA-256'), await c.files[0].arrayBuffer()); return { text: hex }; }, [f.select('algo', 'Algorithm', [['SHA-256', 'SHA-256'], ['SHA-1', 'SHA-1'], ['SHA-512', 'SHA-512']])]),
+  'jwt-inspect': textSpec('eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIiwibmFtZSI6IkpvaG4ifQ.signature', (c) => ({ text: Ids.decodeJwt(c.text) })),
+  'passphrase-generator': textSpec('', (c) => ({ text: Array.from({ length: Number(c.opts.count ?? 5) }, () => Ids.passphrase(Number(c.opts.words ?? 4))).join('\n') }), [f.num('words', 'Words', 4, 2, 12), f.num('count', 'How many', 5, 1, 50)]),
+  'password-generator': textSpec('', (c) => ({ text: Array.from({ length: Number(c.opts.count ?? 5) }, () => Ids.password(Number(c.opts.length ?? 20), { lower: true, upper: true, digits: true, symbols: true })).join('\n') }), [f.num('length', 'Length', 20, 4, 128), f.num('count', 'How many', 5, 1, 100)]),
+  'pin-generator': textSpec('', (c) => ({ text: Array.from({ length: Number(c.opts.count ?? 5) }, () => Ids.randomString(Number(c.opts.length ?? 6), '0123456789')).join('\n') }), [f.num('length', 'Digits', 6, 3, 12), f.num('count', 'How many', 5, 1, 100)]),
+  'random-base64': textSpec('', (c) => ({ text: Array.from({ length: Number(c.opts.count ?? 5) }, () => Ids.randomBase64(Number(c.opts.bytes ?? 24))).join('\n') }), [f.num('bytes', 'Bytes', 24, 4, 128), f.num('count', 'How many', 5, 1, 100)]),
+  'random-hex': textSpec('', (c) => ({ text: Array.from({ length: Number(c.opts.count ?? 5) }, () => Ids.randomHex(Number(c.opts.bytes ?? 16))).join('\n') }), [f.num('bytes', 'Bytes', 16, 4, 128), f.num('count', 'How many', 5, 1, 100)]),
+  'random-string': textSpec('', (c) => ({ text: Array.from({ length: Number(c.opts.count ?? 5) }, () => Ids.randomString(Number(c.opts.length ?? 24), 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789')).join('\n') }), [f.num('length', 'Length', 24, 4, 128), f.num('count', 'How many', 5, 1, 100)]),
+  'secret-generator': textSpec('', (c) => ({ text: Array.from({ length: Number(c.opts.count ?? 3) }, () => Ids.randomBase64(Number(c.opts.bytes ?? 32))).join('\n') }), [f.num('bytes', 'Bytes', 32, 16, 128), f.num('count', 'How many', 3, 1, 20)]),
+  'key-pair-generator': textSpec('', async (c) => ({ text: await Ids.keyPair('rsa') })),
+  'rsa-key-generator': textSpec('', async (c) => ({ text: await Ids.keyPair('rsa') })),
+  'ssh-key-generator': textSpec('', async (c) => ({ text: await Ids.keyPair('ec'), note: 'EC P-256 key pair exported as PEM; for OpenSSH format run ssh-keygen locally.' })),
+  'totp-generator': textSpec('JBSWY3DPEHPK3PXP', async (c) => ({ text: 'TOTP: ' + (await Ids.totp(c.text)) + '\nValid for ' + (30 - (Math.floor(Date.now() / 1000) % 30)) + 's' })),
+  'text-redactor': textSpec('Contact me at ada@example.com or +1 555 123 4567', (c) => ({ text: c.text.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\+?\d[\d\s().-]{6,}\d/g, '[phone]').replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[ssn]') })),
+  'exif-viewer': fileSpec('image/*', async (c) => { const buf = new DataView(await c.files[0].arrayBuffer()); if (buf.getUint16(0) !== 0xffd8) return { text: 'Not a JPEG' }; return { text: 'JPEG ' + (c.files[0].size / 1024).toFixed(1) + ' KB\nEXIF blocks: ' + (await c.files[0].arrayBuffer()).byteLength }; }),
+  'exif-remover': fileSpec('image/*', async (c) => { const bitmap = await createImageBitmap(c.files[0]); const canvas = document.createElement('canvas'); canvas.width = bitmap.width; canvas.height = bitmap.height; canvas.getContext('2d')!.drawImage(bitmap, 0, 0); bitmap.close(); const blob = await new Promise<Blob>((r) => canvas.toBlob((b) => r(b!), 'image/png')); return { files: [{ name: 'clean.png', blob }] }; }),
+};

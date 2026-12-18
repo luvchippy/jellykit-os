@@ -1,0 +1,2 @@
+# trailing-slash canonicalisation is handled by the static export itself
+/index.html / 301

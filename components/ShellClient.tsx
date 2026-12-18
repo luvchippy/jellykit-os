@@ -1,0 +1,155 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useMemo, useState } from 'react';
+import { TOOLS } from '@/lib/registry';
+import { CATEGORIES } from '@/lib/categories';
+import { DICT, L2, isRtl, localeMeta, type Locale } from '@/lib/i18n';
+import { Icon } from './icons';
+import { Palette } from './Palette';
+import { registerServiceWorker } from '@/lib/sw';
+
+function useCounts() {
+  return useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const t of TOOLS) counts[t.category] = (counts[t.category] ?? 0) + 1;
+    return counts;
+  }, []);
+}
+
+export function ShellClient({
+  locale,
+  crumb,
+  home,
+  children,
+}: {
+  locale: Locale;
+  crumb: string;
+  home: string;
+  children: React.ReactNode;
+}) {
+  const t = (DICT[L2(locale)] ?? DICT.en);
+  const counts = useCounts();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+
+  useEffect(() => {
+    const current = (document.documentElement.dataset.theme as 'light' | 'dark') || 'light';
+    setTheme(current);
+    document.documentElement.lang = localeMeta(locale).htmlLang;
+    document.documentElement.dir = isRtl(locale) ? 'rtl' : 'ltr';
+    registerServiceWorker();
+  }, [L2(locale)]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((v) => !v);
+      }
+      if (e.key === 'Escape') setPaletteOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const toggleTheme = () => {
+    const next = theme === 'light' ? 'dark' : 'light';
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem('jk-theme', next);
+    setTheme(next);
+  };
+
+  const otherLocale: Locale = locale === 'en' ? 'zh' : 'en';
+  const localeHref = locale === 'en' ? '/zh/' : '/';
+  const base = locale === 'en' ? '' : '/' + locale;
+
+  return (
+    <div className="app">
+      <aside className="sidebar">
+        <div className="side-head">
+          <Link href={home} className="brand">
+            <span className="brand-mark" aria-hidden>
+              <i /><i /><i /><i />
+            </span>
+            <span className="brand-name">{t.brand}</span>
+          </Link>
+        </div>
+
+        <div className="side-search">
+          <span className="s-icon"><Icon name="search" size={15} /></span>
+          <input
+            readOnly
+            placeholder={t.search.placeholder}
+            aria-label={t.search.placeholder}
+            onClick={() => setPaletteOpen(true)}
+            onFocus={() => setPaletteOpen(true)}
+          />
+          <span className="s-kbd"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+        </div>
+
+        <div className="side-scroll">
+          <nav className="side-nav">
+            <Link className="side-link" data-active="true" href={home}>
+              <Icon name="house" size={17} /><span>{t.nav.home}</span>
+            </Link>
+            <Link className="side-link" href={home}>
+              <Icon name="clock" size={17} /><span>{t.nav.recent}</span>
+            </Link>
+            <Link className="side-link" href={home}>
+              <Icon name="star" size={17} /><span>{t.nav.favorites}</span>
+            </Link>
+          </nav>
+
+          <div className="label" style={{ margin: '18px 0 6px', padding: '0 8px' }}>
+            {t.nav.tools}
+          </div>
+          <div className="side-cats">
+            {CATEGORIES.map((cat) => (
+              <div className="side-cat" key={cat.id}>
+                <Link
+                  href={`${base}/${cat.id}/`}
+                  style={{ display: 'flex', alignItems: 'center', gap: 9, flex: 1, minWidth: 0, height: '100%' }}
+                >
+                  <span className="dot" style={{ background: cat.color }} />
+                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    {cat.name[L2(locale)]}
+                  </span>
+                  <span className="count">{counts[cat.id] ?? 0}</span>
+                </Link>
+                <span className="chev"><Icon name="chevron" size={13} /></span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="side-foot">
+          <Link href={home}>{t.footer.contact}</Link>
+          <Link href={home}>{t.footer.privacy}</Link>
+          <Link href={home}>{t.footer.settings}</Link>
+        </div>
+      </aside>
+
+      <div className="main">
+        <header className="topbar">
+          <span className="crumb">{crumb}</span>
+          <span className="spacer" />
+          <Link className="locale-btn" href={localeHref}>
+            <Icon name="languages" size={14} />
+            <span>{t.localeSwitch}</span>
+          </Link>
+          <span className="local-badge"><i />{t.localBadge}</span>
+          <button className="icon-btn" onClick={toggleTheme} aria-label={t.themeToggle} type="button">
+            <Icon name={theme === 'light' ? 'moon' : 'sun'} size={17} />
+          </button>
+        </header>
+
+        <div className="scroll">{children}</div>
+      </div>
+
+      {paletteOpen && (
+        <Palette locale={locale} onClose={() => setPaletteOpen(false)} />
+      )}
+    </div>
+  );
+}
