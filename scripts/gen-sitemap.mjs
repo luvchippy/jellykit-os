@@ -4,9 +4,10 @@
  * Static export cannot ship a runtime sitemap route, so we generate it after build.
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const origin = (process.env.SITE_ORIGIN || 'https://example.com').replace(/\/$/, '');
-const root = new URL('..', import.meta.url).pathname;
+const root = fileURLToPath(new URL('..', import.meta.url));
 const registry = readFileSync(root + 'lib/registry.ts', 'utf8');
 const ids = [...registry.matchAll(/t\("([a-z0-9-]+)"/g)].map((m) => m[1]);
 const cats = ['images', 'pdf', 'data', 'developer', 'text', 'design', 'business', 'social', 'security', 'files', 'utilities', 'media'];
@@ -14,11 +15,13 @@ const locales = [...readFileSync(root + 'lib/i18n.ts', 'utf8').matchAll(/\{ code
 
 const urls = new Set();
 urls.add('/');
+urls.add('/docs/');
 for (const cat of cats) urls.add('/' + cat + '/');
 for (const id of ids) urls.add('/tools/' + id + '/');
 for (const code of locales) {
   if (code === 'en') continue;
   urls.add('/' + code + '/');
+  urls.add('/' + code + '/docs/');
   for (const cat of cats) urls.add('/' + code + '/' + cat + '/');
   for (const id of ids) urls.add('/' + code + '/tools/' + id + '/');
 }

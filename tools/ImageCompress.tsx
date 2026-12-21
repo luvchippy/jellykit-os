@@ -86,13 +86,13 @@ export function ImageCompress({ locale }: { locale: Locale }) {
           <input type="range" min={20} max={100} value={quality} onChange={(e) => setQuality(Number(e.target.value))} />
         </div>
         <div className="field">
-          <span>{zh ? '最大边' : 'Max dimension'}</span>
+          <span>{zh ? '最长边（像素）' : 'Longest side (px)'}</span>
           <select className="select" value={maxDim} onChange={(e) => setMaxDim(Number(e.target.value))}>
             <option value={0}>{zh ? '原始尺寸' : 'Original'}</option>
             {[4096, 2560, 1920, 1280, 800].map((n) => <option key={n} value={n}>{n}px</option>)}
           </select>
         </div>
-        <p className="hint">{zh ? '重新编码会移除 EXIF（含 GPS）。' : 'Re-encoding strips EXIF, including GPS.'}</p>
+        <p className="hint">{zh ? '压缩后会丢掉照片里的拍摄地点等隐藏信息，等于顺手保护隐私。' : 'Compression also drops hidden photo data such as where it was taken — a free privacy win.'}</p>
         {busy && <p className="hint">{zh ? '处理中…' : 'Working…'}</p>}
       </div>
     </div>

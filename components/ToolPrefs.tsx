@@ -6,6 +6,7 @@ import { DICT, L2, type Locale } from '@/lib/i18n';
 import { EMPTY_PREFS, PREFS_EVENT, readPrefs, recordRecent, toggleFavorite, type Prefs } from '@/lib/prefs';
 import { TOOL_MAP } from '@/lib/registry';
 import { Icon } from './icons';
+import { FILES_EVENT, readRecentFiles, type RecentFile } from '@/lib/recent-files';
 
 /**
  * Reads localStorage after mount so the static HTML and the first client
@@ -58,37 +59,85 @@ export function RecentRecorder({ id }: { id: string }) {
  * viewport, so both lists share one card and wrap as chips instead.
  * Rendered only after mount, so static HTML stays identical.
  */
-export function PrefsCard({ locale }: { locale: Locale }) {
+export function PrefsCard({ locale, mode = 'both' }: { locale: Locale; mode?: 'both' | 'favorites' | 'recent' }) {
   const t = DICT[locale] ?? DICT.en;
   const prefs = usePrefs();
   const base = locale === 'en' ? '' : '/' + locale;
   const recent = prefs.recent.map((id) => TOOL_MAP.get(id)).filter((tool) => tool !== undefined);
   const favorites = prefs.favorites.map((id) => TOOL_MAP.get(id)).filter((tool) => tool !== undefined);
-  if (recent.length === 0 && favorites.length === 0) return null;
-
-  const chips = (list: typeof recent) =>
-    list.map((tool) => (
-      <Link key={tool.id} className="chip" href={`${base}/tools/${tool.id}/`}>
-        {tool.title[L2(locale)]}
-      </Link>
-    ));
-
+  const list = mode === 'favorites' ? favorites : mode === 'recent' ? recent : [...recent, ...favorites];
+  if (list.length === 0) return null;
   return (
-    <div className="card rail-card">
-      <div id="recent">
-        <div className="row" style={{ justifyContent: 'space-between' }}>
-          <span className="label">{t.nav.recent}</span>
-          <span className="hint">{recent.length}</span>
-        </div>
-        <div className="chips">{recent.length ? chips(recent) : <span className="hint">—</span>}</div>
+    <div className="chips">
+      {list.map((tool) => (
+        <Link key={tool.id} className="chip" href={`${base}/tools/${tool.id}/`}>
+          {tool.title[L2(locale)]}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+/** Home-page card: the files this browser has opened, with image thumbnails. */
+export function RecentFilesCard({ locale }: { locale: Locale }) {
+  const t = DICT[locale] ?? DICT.en;
+  const [files, setFiles] = useState<RecentFile[]>([]);
+  useEffect(() => {
+    const sync = () => setFiles(readRecentFiles());
+    sync();
+    window.addEventListener(FILES_EVENT, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(FILES_EVENT, sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
+  return (
+    <div className="rt-card" id="recent">
+      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
+        <h2 className="sh-title" style={{ fontSize: 24 }}>{t.h2.recentFiles}</h2>
+        <span className="hint">{files.length}</span>
       </div>
-      <div id="favorites">
-        <div className="row" style={{ justifyContent: 'space-between' }}>
-          <span className="label">{t.nav.favorites}</span>
-          <span className="hint">{favorites.length}</span>
+      <p className="sh-sub" style={{ margin: 0 }}>{t.h2.recentFilesSub}</p>
+      {files.length === 0 ? (
+        <div className="rt-empty"><span><b>{t.h2.recentEmpty}</b><br />{t.h2.recentFilesSub}</span></div>
+      ) : (
+        <div className="rt-files">
+          {files.map((f) => (
+            <span className="rt-file" key={f.name + f.at}>
+              {f.thumb ? <img src={f.thumb} alt="" /> : <Icon name="file-text" size={18} />}
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{f.name}</span>
+            </span>
+          ))}
         </div>
-        <div className="chips">{favorites.length ? chips(favorites) : <span className="hint">—</span>}</div>
+      )}
+    </div>
+  );
+}
+
+/** Home-page 'Your tools' card: pinned favourites, or an invitation when empty. */
+export function FavoritesCard({ locale }: { locale: Locale }) {
+  const t = DICT[locale] ?? DICT.en;
+  const [ready, setReady] = useState(false);
+  const prefs = usePrefs();
+  const base = locale === 'en' ? '' : '/' + locale;
+  const favorites = prefs.favorites.map((id) => TOOL_MAP.get(id)).filter((tool) => tool !== undefined);
+  useEffect(() => { setReady(true); }, []);
+  return (
+    <div className="rt-card" id="favorites">
+      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'baseline' }}>
+        <h2 className="sh-title" style={{ fontSize: 24 }}>{t.h2.yourTools}</h2>
+        <span className="hint">{favorites.length}</span>
       </div>
+      {!ready ? <div className="rt-empty" /> : favorites.length === 0 ? (
+        <div className="rt-empty"><span><b>{t.h2.yourEmpty}</b></span></div>
+      ) : (
+        <div className="chips">
+          {favorites.map((tool) => (
+            <Link key={tool.id} className="chip" href={`${base}/tools/${tool.id}/`}>{tool.title[L2(locale)]}</Link>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

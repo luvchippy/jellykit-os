@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { TOOLS } from '@/lib/registry';
-import { CATEGORY_MAP } from '@/lib/categories';
+import { CATEGORY_MAP, categoryName } from '@/lib/categories';
 import { DICT, L2, type Locale } from '@/lib/i18n';
 import { Icon } from './icons';
 
@@ -30,7 +30,7 @@ export function Palette({ locale, onClose }: { locale: Locale; onClose: () => vo
   useEffect(() => { setCursor(0); }, [q]);
 
   const go = (id: string) => {
-    router.push(`${locale.startsWith('zh') ? '/zh' : ''}/tools/${id}/`);
+    router.push(`${locale === 'en' ? '' : '/' + locale}/tools/${id}/`);
     onClose();
   };
 
@@ -69,7 +69,7 @@ export function Palette({ locale, onClose }: { locale: Locale; onClose: () => vo
                   <Icon name={cat?.icon ?? 'wrench'} size={12} strokeWidth={2.4} />
                 </span>
                 <span className="t">{tool.title[L2(locale)]}</span>
-                <span className="c" style={{ marginInlineStart: 'auto' }}>{cat?.name[L2(locale)]}</span>
+                <span className="c" style={{ marginInlineStart: 'auto' }}>{categoryName(cat!, locale)}</span>
               </button>
             );
           })}

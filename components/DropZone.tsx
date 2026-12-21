@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type DragEvent } from 'react';
+import { recordFiles } from '@/lib/recent-files';
 
 export function DropZone({
   accept,
@@ -21,7 +22,7 @@ export function DropZone({
     e.preventDefault();
     setDragging(false);
     const files = Array.from(e.dataTransfer.files ?? []);
-    if (files.length) onFiles(multiple ? files : [files[0]]);
+    if (files.length) { void recordFiles(multiple ? files : [files[0]]); onFiles(multiple ? files : [files[0]]); }
   };
 
   return (
@@ -38,6 +39,7 @@ export function DropZone({
     >
       <div className="big">{label}</div>
       {hint && <div className="small">{hint}</div>}
+      <div className="small dz-tap">{'Tap here to choose files'}</div>
       <input
         id="dz-input"
         type="file"
@@ -46,7 +48,7 @@ export function DropZone({
         className="sr-only"
         onChange={(e) => {
           const files = Array.from(e.target.files ?? []);
-          if (files.length) onFiles(files);
+          if (files.length) { void recordFiles(files); onFiles(files); }
           e.currentTarget.value = '';
         }}
       />

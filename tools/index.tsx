@@ -11,6 +11,7 @@ import { Runner } from '@/components/Runner';
 /** Hand-built showcase tools. */
 const MAP: Record<string, React.ComponentType<{ locale: Locale }>> = {
   'image-compress': dynamic(() => import('./ImageCompress').then((m) => m.ImageCompress)),
+  'photo-editor': dynamic(() => import('./PhotoEditor').then((m) => m.PhotoEditor)),
   'image-watermark': dynamic(() => import('./ImageWatermark').then((m) => m.ImageWatermark)),
   'pdf-merge': dynamic(() => import('./PdfMerge').then((m) => m.PdfMerge)),
   'json-formatter': dynamic(() => import('./JsonFormatter').then((m) => m.JsonFormatter)),

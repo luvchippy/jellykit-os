@@ -57,6 +57,13 @@ export function PdfMerge({ locale }: { locale: Locale }) {
         <button className="btn btn-primary" type="button" disabled={files.length < 2 || busy} onClick={merge}>
           {busy ? (zh ? '合并中…' : 'Merging…') : (zh ? '合并 PDF' : 'Merge PDFs')}
         </button>
+        {files.length < 2 && (
+          <span className="hint">
+            {files.length === 0
+              ? (zh ? '先在上面的框里选 2 个以上 PDF，按钮才会亮' : 'Pick 2 or more PDFs above and this button lights up')
+              : (zh ? '再选 1 个 PDF 就能合并（当前 1 个）' : 'Add one more PDF to merge (1 of 2)')}
+          </span>
+        )}
         {result && (
           <>
             <span className="hint">{result.pages} {zh ? '页' : 'pages'} · {formatBytes(result.size)}</span>

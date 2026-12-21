@@ -25,3 +25,19 @@ export async function copyText(text: string): Promise<boolean> {
     return false;
   }
 }
+
+/** Facade sentence appended to (almost) every catalogue description. Showing it on every card
+    makes every card read the same, so cards use the leading sentence only. */
+const BOILERPLATE = [
+  ' Free, no sign-up, runs in your browser, so your files never leave your device.',
+  ' Free, no sign-up, runs in your browser and nothing is sent to a server.',
+  ' 免费、无需注册，在浏览器中运行，文件不会离开你的设备。',
+  ' 免费、无需注册，在浏览器中运行，数据不会发送到服务器。',
+];
+
+export function shortDesc(desc: string): string {
+  for (const tail of BOILERPLATE) {
+    if (desc.endsWith(tail)) return desc.slice(0, -tail.length).trim();
+  }
+  return desc;
+}

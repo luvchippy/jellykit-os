@@ -1,7 +1,7 @@
 import Link from 'next/link';
-import { CATEGORY_MAP } from '@/lib/categories';
+import { CATEGORY_MAP, categoryName } from '@/lib/categories';
 import { DICT, L2, type Locale } from '@/lib/i18n';
-import type { Tool } from '@/lib/registry';
+import { TOOLS, type Tool } from '@/lib/registry';
 import { Icon } from './icons';
 import { FavouriteButton, RecentRecorder } from './ToolPrefs';
 
@@ -18,19 +18,20 @@ export function ToolShell({
 }) {
   const t = (DICT[locale] ?? DICT.en);
   const cat = CATEGORY_MAP.get(tool.category);
-  const base = locale.startsWith('zh') ? '/zh' : '';
+  const base = locale === 'en' ? '' : '/' + locale;
+  const sameCategory = TOOLS.filter((item) => item.category === tool.category && item.id !== tool.id).slice(0, 8);
 
   return (
     <div className="page page--tool">
       <RecentRecorder id={tool.id} />
       <div className="tool-hero">
         <div className="tool-head">
-          <span className="tool-icon" style={{ background: cat?.color ?? 'var(--yellow)' }}>
+          <span className="tool-icon" data-cat={tool.category} style={{ background: cat?.color ?? 'var(--yellow)' }}>
             <Icon name={cat?.icon ?? 'wrench'} size={20} strokeWidth={2.2} />
           </span>
           <div style={{ minWidth: 0 }}>
             <div className="row" style={{ gap: 8 }}>
-              <Link className="label" href={`${base}/${tool.category}/`}>{cat?.name[L2(locale)]}</Link>
+              <Link className="label" href={`${base}/${tool.category}/`}>{categoryName(cat!, locale)}</Link>
               <span className="badge">{t.tool.local}</span>
             </div>
             <h1>{tool.title[L2(locale)]}</h1>
@@ -45,6 +46,22 @@ export function ToolShell({
 
       <div className="card tool-panel">{children}</div>
 
+      {sameCategory.length > 0 && (
+        <div className="next-row">
+          <div className="row" style={{ justifyContent: 'space-between' }}>
+            <span className="label">{t.tool.sameCategory}</span>
+            <Link className="hint" href={`${base}/${tool.category}/`}>{t.home.allLink} →</Link>
+          </div>
+          <div className="chips" style={{ marginTop: 8 }}>
+            {sameCategory.map((item) => (
+              <Link key={item.id} className="chip" href={`${base}/tools/${item.id}/`}>
+                {item.title[L2(locale)]}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+
       {related.length > 0 && (
         <>
           <div className="rail-head">
@@ -55,7 +72,7 @@ export function ToolShell({
             {related.map((item) => (
               <Link key={item.id} className="card press tool-card" href={`${base}/tools/${item.id}/`}>
                 <span className="tc-top">
-                  <span className="swatch" style={{ background: cat?.color ?? 'var(--yellow)' }}>
+                  <span className="swatch" data-cat={item.category} style={{ background: cat?.color ?? 'var(--yellow)' }}>
                     <Icon name={cat?.icon ?? 'wrench'} size={13} strokeWidth={2.4} />
                   </span>
                   <span className="hint" style={{ marginInlineStart: 'auto' }}>{item.id}</span>

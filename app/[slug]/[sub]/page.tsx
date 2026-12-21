@@ -1,11 +1,11 @@
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
 import { ShellClient } from '@/components/ShellClient';
 import { CategoryPageView } from '@/components/CategoryPageView';
 import { ToolCard } from '@/components/ToolCard';
-import { CATEGORIES, CATEGORY_MAP } from '@/lib/categories';
+import { DocsView } from '@/components/DocsView';
+import { CATEGORIES, CATEGORY_MAP, categoryName } from '@/lib/categories';
 import { DICT, LOCALE_CODES, isLocale } from '@/lib/i18n';
-import { toolsByCategory, TOOL_MAP } from '@/lib/registry';
+import { TOOL_MAP } from '@/lib/registry';
 import type { CategoryId } from '@/lib/registry';
 
 export const dynamicParams = false;
@@ -17,6 +17,7 @@ export function generateStaticParams() {
   for (const code of localeParams) {
     for (const cat of CATEGORIES) params.push({ slug: code, sub: cat.id });
     params.push({ slug: code, sub: 'tools' });
+    params.push({ slug: code, sub: 'docs' });
   }
   return params;
 }
@@ -26,6 +27,14 @@ export default async function Page({ params }: { params: Promise<{ slug: string;
   if (!isLocale(slug) || slug === 'en') notFound();
   const locale = slug;
   const t = DICT[locale] ?? DICT.en;
+
+  if (sub === 'docs') {
+    return (
+      <ShellClient locale={locale} crumb={t.footer.docs} home={'/' + locale + '/'}>
+        <DocsView locale={locale} />
+      </ShellClient>
+    );
+  }
 
   if (sub === 'tools') {
     return (
@@ -45,7 +54,7 @@ export default async function Page({ params }: { params: Promise<{ slug: string;
   const meta = CATEGORY_MAP.get(sub as CategoryId);
   if (!meta) notFound();
   return (
-    <ShellClient locale={locale} crumb={meta!.name[locale === 'zh' ? 'zh' : 'en']} home={'/' + locale + '/'}>
+    <ShellClient locale={locale} crumb={categoryName(meta!, locale)} home={'/' + locale + '/'}>
       <CategoryPageView cat={sub as CategoryId} locale={locale} />
     </ShellClient>
   );

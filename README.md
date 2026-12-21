@@ -1,43 +1,64 @@
 # jellykit-os
 
-An **open, self-hostable rebuild** of [jellykit.site](https://jellykit.site) — 548 browser tools,
-rebuilt from the outside in: the design tokens, the catalogue, the per-tool URL structure and
-the "everything runs locally" architecture are reproduced, while every line of code here is new.
+An **open-source, self-hostable browser toolbox** — 548 tools for images, PDFs, data, code, text,
+design, business, social, security, files, utilities and media. Every tool runs **entirely in your
+browser**: no uploads, no accounts, no backend.
 
-- **548 tools** in the catalogue, **hundreds with a working engine** (images, PDF, CSV/JSON, text,
-  developer, security, files, media, social, design, business, utilities)
-- **23 languages** of UI routes (`/zh/`, `/ja/`, `/ar/` … with RTL support)
-- **100% client-side** — no API routes, no uploads, no accounts; verified with a network capture
-- **Static export** — deploys to Cloudflare Pages / any static host, no VPS
-- **Offline** — service worker + PWA manifest
-- **Blue theme** — the original warm-paper palette swapped for a `#1b3bd6` → `#8ea2ff` blue system
+> **v0.1 · 内测 0.1** — establishes the visual language (warm grey paper + warm blue accent, bright
+> category colours, rounder corners, dark theme) and the site's navigation model: collapsible
+> sidebar tool groups, a category hub with featured / popular / searchable-all sections, a
+> in-browser photo editor, and an in-site docs page.
+
+## Highlights
+
+- **548 tools** in the catalogue, hundreds with a working client-side engine
+- **Sidebar tree** — every top-level tool group expands to show its most used sub-tools
+- **Category hub** — representative-colour hero, Featured cards, Popular chips, and *All tools*
+  with search, sort and format filters
+- **Photo Editor** — crop, rotate/flip, filters, brightness/contrast/saturation/warmth/blur,
+  brush and text, undo/redo, export PNG or JPG, all in Canvas
+- **Five UI languages** — English, 简体中文, 日本語, 한국어, Русский (per-locale pages, missing strings fall back to English)
+- **100% client-side** — no API routes, no uploads, no accounts
+- **Static export** — deploys to Cloudflare Pages or any static host; no VPS
+- **Offline-ready** — service worker + web app manifest
+- **Docs** — `/docs/` (and `/<locale>/docs/`) explains the stack, deployment and licence
 
 ## Stack
 
 | Layer | Choice |
 | --- | --- |
-| Framework | Next.js 15 App Router, `output: 'export'` |
-| Styling | Hand-written CSS with the reference site's token vocabulary (no Tailwind runtime) |
+| Framework | Next.js 15 App Router, `output: 'export'`, React 19, TypeScript |
+| Styling | Hand-written CSS design tokens in `app/globals.css` (no Tailwind runtime) |
 | Tool engines | `lib/ops/*` pure functions + `lib/specs/*` declarative tool specs |
-| Heavy lifting | Canvas, WebCrypto, WebAudio, pdf-lib, PDF.js, fflate, jsQR, JsBarcode, qrcode |
-| i18n | `lib/i18n.ts`, 23 locales, English fallback |
-| Deploy | Cloudflare Pages (Git integration or `wrangler pages deploy`) |
+| Bespoke UIs | `tools/*.tsx` (dynamic imports, e.g. `PhotoEditor.tsx`) |
+| Heavy lifting | Canvas, WebCrypto, WebAudio, pdf-lib, PDF.js, fflate, jsQR, JsBarcode, qrcode, lucide-react |
+| i18n | `lib/i18n.ts`, `en / zh / ja / ko / ru` |
+| Deploy | Cloudflare Pages (`wrangler pages deploy out`) or any static host |
 
 ## Layout
 
 ```
 app/
   page.tsx                 English home (/)
+  docs/page.tsx            English docs (/docs/)
   [slug]/page.tsx          /<locale>/ and /<category>/
-  [slug]/[sub]/page.tsx    /<locale>/<category>/, /<locale>/tools/
+  [slug]/[sub]/page.tsx    /<locale>/<category>/, /<locale>/tools/, /<locale>/docs/
   [slug]/tools/[tool]/     /<locale>/tools/<id>/
   tools/[slug]/page.tsx    /tools/<id>/
+  not-found.tsx            404 with categories and popular tools
+components/
+  ShellClient.tsx          sidebar tree, topbar, palette, theme
+  CategoryPageView.tsx     category hub: hero / featured / popular / searchable all
+  HomePageView.tsx         landing page
+  DocsView.tsx             docs page content
+  ToolShell.tsx, ToolCard.tsx, Runner.tsx, DropZone.tsx, ...
 lib/
   registry.ts              548 catalogue entries (id, category, en/zh title + description)
+  categories.ts            category order, colours, icons, taglines, featured & popular ids
   specs/*.ts               declarative tool specs (input kind, fields, run())
   ops/*.ts                 engines: text, codec, json, csv, units, calc, date, color, css, net,
                            ids, image, pdf, archive, qr, audio, video, doc
-  i18n.ts                  23 locales + fallback
+  i18n.ts                  en / zh / ja / ko / ru dictionaries
 tools/                     hand-built showcase tools (dynamic imports)
 ```
 
@@ -58,16 +79,18 @@ Showcase tools with a bespoke UI go in `tools/` and get registered in `tools/ind
 ## Run locally
 
 ```bash
-npm install
+npm ci
 npm run dev        # http://localhost:3000
 npm run build      # static export → out/
 npm run gen:sitemap
 npx serve out      # or: python3 -m http.server -d out 4190
 ```
 
+Requires Node.js 22+.
+
 ## Deploy to Cloudflare Pages
 
-**Git integration (recommended, no VPS):**
+**Git integration:**
 
 1. Push this repository to GitHub.
 2. Cloudflare Dashboard → Workers & Pages → Create → Pages → **Connect to Git**.
@@ -79,21 +102,31 @@ npx serve out      # or: python3 -m http.server -d out 4190
 **CLI:**
 
 ```bash
-npx wrangler pages deploy out --project-name jellykit-os
+npm ci
+npm run build
+npm run gen:sitemap
+npx wrangler pages deploy out --project-name jellykit-os --branch main
 ```
 
-Static export means **no SSR, no API routes, no ISR** — which is exactly what keeps it deployable
-on a free static host and keeps every file on the visitor's device.
+Any static host works the same way — upload the `out/` directory.
 
-## Verified behaviour
+## Privacy
 
-- Uploading a 96 KB PNG to the image compressor produces **one `blob:` request and no upload**.
-- `/ar/` renders with `dir="rtl"` and `lang="ar"`.
-- `/vendor/pdfjs/pdf.worker.min.mjs` is self-hosted, so PDF rendering works offline.
-- `sw.js` registers in production and caches hashed assets cache-first.
+Files are read with the browser File API and processed with Canvas, WebAssembly and Web Workers.
+There is no backend. Only preferences (theme, language, recent and favourites) are stored in
+`localStorage`. Verify it yourself: open DevTools → Network and run any tool.
+
+## Licence
+
+MIT — free to fork, modify, self-host and contribute. See [LICENSE](./LICENSE).
 
 ## Attribution
 
-The visual language and information architecture are studied from jellykit.site (by Abhinav Jha).
-No source code was copied — the original site is closed and ships only minified client bundles.
-Catalogue titles/descriptions are factual metadata about public tool pages.
+The visual language and information architecture are studied from jellykit.site. No source code
+was copied — the original site is closed and ships only minified client bundles. Catalogue
+titles and descriptions are factual metadata about public tool pages.
+
+## Star
+
+If this project helps you, please give it a star on GitHub:
+https://github.com/luvchippy/jellykit-os
