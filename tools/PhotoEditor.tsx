@@ -1,9 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { uiText } from '@/lib/custom-i18n';
 import { downloadBlob } from '@/lib/format';
 import { DICT, type Locale } from '@/lib/i18n';
+import { wsCopy } from '@/lib/ws-copy';
 import { Icon } from '@/components/icons';
+import { WorkspaceActions, WorkspaceStatus, WsAside, WsPanel, WsSection } from '@/components/Workspace';
 
 type ToolKey = 'adjust' | 'filters' | 'draw' | 'crop' | 'transform';
 
@@ -33,6 +36,7 @@ const FILTERS: Filter[] = [
 export function PhotoEditor({ locale }: { locale: Locale }) {
   const t = (DICT[locale] ?? DICT.en) as { editor: Record<string, string>; common: Record<string, string> };
   const e = t.editor;
+  const c = wsCopy(locale);
   const zh = locale.startsWith('zh');
 
   const [img, setImg] = useState<HTMLImageElement | null>(null);
@@ -260,23 +264,24 @@ export function PhotoEditor({ locale }: { locale: Locale }) {
   const stageCursor = !img ? 'default' : tool === 'draw' || tool === 'crop' ? 'crosshair' : 'default';
 
   return (
-    <div className="pe">
-      {!img && (
-        <div
-          className="pe-empty"
-          role="button"
-          tabIndex={0}
-          onClick={() => fileRef.current?.click()}
-          onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); fileRef.current?.click(); } }}
-          onDragOver={(ev) => { ev.preventDefault(); ev.currentTarget.dataset.dragging = 'true'; }}
-          onDragLeave={(ev) => { ev.currentTarget.dataset.dragging = 'false'; }}
-          onDrop={(ev) => { ev.preventDefault(); ev.currentTarget.dataset.dragging = 'false'; const f = ev.dataTransfer.files?.[0]; if (f) loadFile(f); }}
-        >
-          <span className="pe-empty-icon"><Icon name="image" size={26} /></span>
-          <strong>{e.drop}</strong>
-          <span>{e.none}</span>
-        </div>
-      )}
+    <>
+      <WorkspaceActions>
+        {!img ? (
+          <button className="ws-act ws-act-primary" type="button" onClick={() => fileRef.current?.click()}><Icon name="image" size={14} />{uiText(locale, '选择照片', 'Choose a photo')}</button>
+        ) : (
+          <>
+            <button className="ws-act" type="button" onClick={() => fileRef.current?.click()}><Icon name="image" size={14} />{e.replace}</button>
+            <button className="ws-act" type="button" onClick={undo} disabled={!hist.length}>{e.undo}</button>
+            <button className="ws-act" type="button" onClick={redo} disabled={!future.length}>{e.redo}</button>
+            <button className="ws-act ws-act-copy" type="button" onClick={() => download('jpg')} disabled={busy}>JPG</button>
+            <button className="ws-act ws-act-primary" type="button" onClick={() => download('png')} disabled={busy}><Icon name="download" size={14} />{busy ? c.running : c.export}</button>
+          </>
+        )}
+      </WorkspaceActions>
+      <WorkspaceStatus>
+        <i className="ws-status-dot" data-tone={img ? 'ok' : undefined} aria-hidden />
+        {img ? `${imgName} · ${size.w}×${size.h}` : (uiText(locale, '选择一张图片开始编辑', 'Choose a photo to edit'))}
+      </WorkspaceStatus>
 
       <input
         ref={fileRef}
@@ -286,45 +291,74 @@ export function PhotoEditor({ locale }: { locale: Locale }) {
         onChange={(ev) => { const f = ev.target.files?.[0]; if (f) loadFile(f); ev.currentTarget.value = ''; }}
       />
 
-      {img && (
-        <div className="pe-shell">
-          <div className="pe-bar">
-            <div className="pe-bar-title">
-              <Icon name="image" size={16} />
-              <span>{imgName}</span>
-              <em>{size.w}×{size.h}</em>
-            </div>
-            <div className="pe-bar-actions">
-              <button className="btn" type="button" onClick={() => fileRef.current?.click()}><Icon name="image" size={14} />{e.replace}</button>
-              <button className="btn" type="button" onClick={undo} disabled={!hist.length}><Icon name="back" size={14} />{e.undo}</button>
-              <button className="btn" type="button" onClick={redo} disabled={!future.length}>{e.redo}</button>
-              <button className="btn" type="button" onClick={resetAll}>{e.reset}</button>
-            </div>
+      <div className="ws-main">
+        {!img ? (
+          <div className="ws-panes ws-panes--single">
+            <WsPanel className="ws-panel--upload" title={uiText(locale, '选择图片', 'Choose a photo')}>
+              <div className="ws-drop-body ws-drop-body--hero">
+                <div
+                  className="pe-empty ws-photo-empty"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => fileRef.current?.click()}
+                  onKeyDown={(ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); fileRef.current?.click(); } }}
+                  onDragOver={(ev) => { ev.preventDefault(); ev.currentTarget.dataset.dragging = 'true'; }}
+                  onDragLeave={(ev) => { ev.currentTarget.dataset.dragging = 'false'; }}
+                  onDrop={(ev) => { ev.preventDefault(); ev.currentTarget.dataset.dragging = 'false'; const f = ev.dataTransfer.files?.[0]; if (f) loadFile(f); }}
+                >
+                  <span className="pe-empty-icon"><Icon name="image" size={26} /></span>
+                  <strong>{e.drop}</strong>
+                  <span>{e.none}</span>
+                </div>
+              </div>
+            </WsPanel>
           </div>
-
-          <div className="pe-stage">
-            <canvas
-              ref={canvasRef}
-              className="pe-canvas"
-              style={{ cursor: stageCursor }}
-              onPointerDown={onPointerDown}
-              onPointerMove={onPointerMove}
-              onPointerUp={onPointerUp}
-              onPointerCancel={onPointerUp}
-            />
-            {tool === 'crop' && crop && canvasRef.current && (
-              <div className="pe-crop-box"
-                style={{
-                  left: (crop.x / canvasRef.current.width) * 100 + '%',
-                  top: (crop.y / canvasRef.current.height) * 100 + '%',
-                  width: (crop.w / canvasRef.current.width) * 100 + '%',
-                  height: (crop.h / canvasRef.current.height) * 100 + '%',
-                }}
-              />
-            )}
+        ) : (
+          <div className="ws-panes ws-panes--single">
+            <WsPanel title={uiText(locale, '画布', 'Canvas')} meta={`${size.w}×${size.h}`}>
+              <div className="pe-stage ws-photo-stage">
+                <canvas
+                  ref={canvasRef}
+                  className="pe-canvas"
+                  style={{ cursor: stageCursor }}
+                  onPointerDown={onPointerDown}
+                  onPointerMove={onPointerMove}
+                  onPointerUp={onPointerUp}
+                  onPointerCancel={onPointerUp}
+                />
+                {tool === 'crop' && crop && canvasRef.current && (
+                  <div className="pe-crop-box"
+                    style={{
+                      left: (crop.x / canvasRef.current.width) * 100 + '%',
+                      top: (crop.y / canvasRef.current.height) * 100 + '%',
+                      width: (crop.w / canvasRef.current.width) * 100 + '%',
+                      height: (crop.h / canvasRef.current.height) * 100 + '%',
+                    }}
+                  />
+                )}
+              </div>
+            </WsPanel>
           </div>
+        )}
+      </div>
 
-          <div className="pe-panel">
+      <WsAside label={uiText(locale, '编辑工具', 'Editing tools')}>
+        {!img ? (
+          <>
+            <WsSection title={uiText(locale, '开始编辑', 'Get started')}>
+              <p className="ws-aside-hint">{uiText(locale, '选择一张照片后，这里会出现调整、滤镜、涂鸦、裁剪和变换工具。所有处理都在本地完成。', 'Choose a photo and the adjust, filter, draw, crop and transform tools appear here. Everything is processed locally.')}</p>
+              <button className="btn btn-primary ws-btn-full" type="button" onClick={() => fileRef.current?.click()}><Icon name="image" size={14} />{uiText(locale, '选择照片', 'Choose a photo')}</button>
+            </WsSection>
+            <WsSection title={uiText(locale, '支持格式', 'Formats')}>
+              <p className="ws-aside-hint">JPEG · PNG · WebP · AVIF · GIF</p>
+            </WsSection>
+            <WsSection title={c.about}>
+              <dl className="ws-about"><div><dt>ID</dt><dd className="mono">photo-editor</dd></div><div><dt>{c.outputType}</dt><dd>PNG · JPG</dd></div></dl>
+            </WsSection>
+          </>
+        ) : (
+          <>
+          <WsSection title={uiText(locale, '工具', 'Tools')}>
             <div className="pe-tabs" role="tablist">
               {tabs.map((tab) => (
                 <button
@@ -340,7 +374,9 @@ export function PhotoEditor({ locale }: { locale: Locale }) {
                 </button>
               ))}
             </div>
+          </WsSection>
 
+          <WsSection title={tabs.find((tab) => tab.key === tool)?.label ?? (uiText(locale, '设置', 'Settings'))}>
             {tool === 'adjust' && (
               <div className="pe-controls">
                 <Range label={e.brightness} value={adjust.brightness} min={0} max={200} onChange={(v) => setAdjust({ ...adjust, brightness: v })} onCommit={pushHistory} />
@@ -413,20 +449,21 @@ export function PhotoEditor({ locale }: { locale: Locale }) {
                 </div>
               </div>
             )}
-          </div>
+          </WsSection>
 
-          <div className="pe-foot">
-            <button className="btn btn-primary" type="button" onClick={() => download('png')} disabled={busy}>
+          <WsSection title={c.actions}>
+            <button className="btn btn-primary ws-btn-full" type="button" onClick={() => download('png')} disabled={busy}>
               <Icon name="download" size={15} />{busy ? t.common.working : e.download}
             </button>
-            <button className="btn" type="button" onClick={() => download('jpg')} disabled={busy}>
+            <button className="btn ws-btn-full" type="button" onClick={() => download('jpg')} disabled={busy}>
               <Icon name="download" size={15} />{e.downloadJpg}
             </button>
-            <span className="hint" style={{ marginInlineStart: 'auto' }}>{zh ? '全部在本地处理 · 不上传' : 'Processed locally · nothing uploaded'}</span>
-          </div>
-        </div>
-      )}
-    </div>
+            <button className="btn ws-btn-full" type="button" onClick={resetAll}>{e.reset}</button>
+          </WsSection>
+          </>
+        )}
+        </WsAside>
+    </>
   );
 }
 

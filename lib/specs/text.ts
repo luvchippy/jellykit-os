@@ -36,7 +36,7 @@ export const TEXT_SPECS: Record<string, Spec> = {
   'shuffle-lines': textSpec('1\n2\n3\n4\n5', (c) => ({ text: T.shuffleLines(c.text) })),
   'slug-generator': textSpec('Hello World - 10 Tips!', (c) => ({ text: T.slugify(c.text) })),
   'extract-emails': textSpec('mail me at a@b.com or c@d.org', (c) => ({ text: T.extract(c.text, 'emails') })),
-  'extract-urls': textSpec('see https://a.com/x and http://b.io', (c) => ({ text: T.extract(c.text, 'urls') })),
+  'extract-urls': textSpec('see https://a.com/x and http://b.io', (c) => ({ text: T.extract(c.text, String(c.opts.kind ?? 'urls'), c.opts.unique !== false) }), [f.select('kind', 'Extract', [['urls', 'URLs'], ['emails', 'Emails'], ['hashtags', 'Hashtags'], ['mentions', 'Mentions'], ['numbers', 'Numbers'], ['phones', 'Phone numbers']]), f.check('unique', 'Unique only', true)]),
   'extract-hashtags': textSpec('#web #design hello #code', (c) => ({ text: T.extract(c.text, 'hashtags') })),
   'extract-mentions': textSpec('hi @alice and @bob.dev', (c) => ({ text: T.extract(c.text, 'mentions') })),
   'extract-numbers': textSpec('items 3 at 12.5 and -2', (c) => ({ text: T.extract(c.text, 'numbers') })),

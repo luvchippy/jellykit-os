@@ -5,7 +5,8 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { TOOLS, TOOL_MAP } from '@/lib/registry';
 import { CATEGORIES, categoryName } from '@/lib/categories';
-import { DICT, L2, isRtl, localeMeta, type Locale } from '@/lib/i18n';
+import { DICT, L2, isRtl, localeMeta, type Locale, localeBase } from '@/lib/i18n';
+import { toolTitle, toolDesc } from '@/lib/tool-i18n';
 import type { Tool } from '@/lib/registry';
 import { Icon } from './icons';
 import { Palette } from './Palette';
@@ -54,7 +55,7 @@ export function ShellClient({
   home: string;
   children: React.ReactNode;
 }) {
-  const t = (DICT[locale] ?? DICT.en);
+  const t = (DICT[locale] ?? DICT.zh);
   const counts = useCounts();
   const byCat = useToolsByCategory();
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -75,7 +76,7 @@ export function ShellClient({
     document.documentElement.lang = localeMeta(locale).htmlLang;
     document.documentElement.dir = isRtl(locale) ? 'rtl' : 'ltr';
     registerServiceWorker();
-  }, [L2(locale)]);
+  }, [locale]);
 
   // The submenu for the category you are on opens by itself, like a tree view.
   useEffect(() => {
@@ -103,11 +104,11 @@ export function ShellClient({
     setTheme(next);
   };
 
-  const base = locale === 'en' ? '' : '/' + locale;
+  const base = localeBase(locale);
   const catActive = activeCat && CATEGORIES.some((c) => c.id === activeCat) ? activeCat : null;
 
   return (
-    <div className="app">
+    <div className="app" data-tool={toolId ? 'true' : undefined}>
       <aside className="sidebar" data-open={navOpen}>
         <div className="side-head">
           <Link href={home} className="brand" onClick={() => setNavOpen(false)}>
@@ -202,7 +203,7 @@ export function ShellClient({
                           onClick={() => setNavOpen(false)}
                         >
                           <i data-cat={cat.id} style={{ background: cat.color }} />
-                          <span>{tool.title[L2(locale)]}</span>
+                          <span>{toolTitle(tool, locale)}</span>
                         </Link>
                       ))}
                       <Link

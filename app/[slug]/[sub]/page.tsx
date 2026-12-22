@@ -10,7 +10,7 @@ import type { CategoryId } from '@/lib/registry';
 
 export const dynamicParams = false;
 
-const localeParams = LOCALE_CODES.filter((code) => code !== 'en');
+const localeParams = LOCALE_CODES.filter((code) => code !== 'zh');
 
 export function generateStaticParams() {
   const params: { slug: string; sub: string }[] = [];
@@ -24,7 +24,7 @@ export function generateStaticParams() {
 
 export default async function Page({ params }: { params: Promise<{ slug: string; sub: string }> }) {
   const { slug, sub } = await params;
-  if (!isLocale(slug) || slug === 'en') notFound();
+  if (!isLocale(slug) || slug === 'zh') notFound();
   const locale = slug;
   const t = DICT[locale] ?? DICT.en;
 

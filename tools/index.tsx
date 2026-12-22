@@ -21,6 +21,10 @@ const MAP: Record<string, React.ComponentType<{ locale: Locale }>> = {
   'character-counter': dynamic(() => import('./CharacterCounter').then((m) => m.CharacterCounter)),
   'csv-to-json': dynamic(() => import('./CsvToJson').then((m) => m.CsvToJson)),
   'timestamp-converter': dynamic(() => import('./TimestampConverter').then((m) => m.TimestampConverter)),
+  'hot-platform-parser': dynamic(() => import('./HotPlatformParser').then((m) => m.HotPlatformParser)),
+  'jwt-studio': dynamic(() => import('./JwtStudio').then((m) => m.JwtStudio)),
+  'word-counter': dynamic(() => import('./WordCounter').then((m) => m.WordCounter)),
+  'markdown-editor': dynamic(() => import('./MarkdownEditor').then((m) => m.MarkdownEditor)),
 };
 
 /**

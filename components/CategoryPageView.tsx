@@ -4,7 +4,9 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { ToolCard } from '@/components/ToolCard';
 import { CATEGORY_MAP, categoryName, categoryTagline } from '@/lib/categories';
-import { DICT, L2 } from '@/lib/i18n';
+import { DICT, localeBase } from '@/lib/i18n';
+import { uiText } from '@/lib/custom-i18n';
+import { toolTitle, toolDesc } from '@/lib/tool-i18n';
 import { toolsByCategory, type Tool } from '@/lib/registry';
 import type { CategoryId } from '@/lib/registry';
 import { Icon } from './icons';
@@ -22,15 +24,16 @@ const FORMAT_TAGS: Record<string, RegExp> = {
   file: /zip|file|folder|archive/i,
 };
 
-const FORMAT_LABELS: Record<string, string> = {
-  image: 'Image',
-  pdf: 'PDF',
-  data: 'Data',
-  text: 'Text',
-  code: 'Code',
-  media: 'Media',
-  file: 'Files',
+const FORMAT_LABELS: Record<string, Record<string, string>> = {
+  image: { zh: '图片', en: 'Image', ja: '画像', ko: '이미지', ru: 'Изображения' },
+  pdf: { zh: 'PDF', en: 'PDF', ja: 'PDF', ko: 'PDF', ru: 'PDF' },
+  data: { zh: '数据', en: 'Data', ja: 'データ', ko: '데이터', ru: 'Данные' },
+  text: { zh: '文本', en: 'Text', ja: 'テキスト', ko: '텍스트', ru: 'Текст' },
+  code: { zh: '代码', en: 'Code', ja: 'コード', ko: '코드', ru: 'Код' },
+  media: { zh: '媒体', en: 'Media', ja: 'メディア', ko: '미디어', ru: 'Медиа' },
+  file: { zh: '文件', en: 'Files', ja: 'ファイル', ko: '파일', ru: 'Файлы' },
 };
+const formatLabel = (key: string, locale: string) => FORMAT_LABELS[key]?.[locale] ?? FORMAT_LABELS[key]?.en ?? key;
 
 function toolTags(tool: Tool): string[] {
   const hay = tool.id + ' ' + tool.title.en + ' ' + tool.desc.en;
@@ -40,8 +43,8 @@ function toolTags(tool: Tool): string[] {
 }
 
 export function CategoryPageView({ cat, locale }: { cat: CategoryId; locale: string }) {
-  const t = DICT[locale] ?? DICT.en;
-  const base = locale === 'en' ? '' : '/' + locale;
+  const t = DICT[locale] ?? DICT.zh;
+  const base = localeBase(locale);
   const meta = CATEGORY_MAP.get(cat)!;
   const all = toolsByCategory(cat);
   const [query, setQuery] = useState('');
@@ -71,10 +74,7 @@ export function CategoryPageView({ cat, locale }: { cat: CategoryId; locale: str
     if (q) {
       list = list.filter((tool) =>
         tool.id.includes(q) ||
-        tool.title.en.toLowerCase().includes(q) ||
-        tool.title.zh.includes(q) ||
-        tool.desc.en.toLowerCase().includes(q) ||
-        tool.desc.zh.includes(q),
+        [toolTitle(tool, locale), toolDesc(tool, locale), tool.title.en, tool.title.zh, tool.desc.en, tool.desc.zh].join(' ').toLowerCase().includes(q),
       );
     }
     if (tag) list = list.filter((tool) => toolTags(tool).includes(tag));
@@ -84,7 +84,7 @@ export function CategoryPageView({ cat, locale }: { cat: CategoryId; locale: str
       return 500;
     };
     list = [...list].sort((a, b) =>
-      sort === 'az' ? a.title.en.localeCompare(b.title.en) : rank(a) - rank(b) || a.title.en.localeCompare(b.title.en),
+      sort === 'az' ? toolTitle(a, locale).localeCompare(toolTitle(b, locale)) : rank(a) - rank(b) || toolTitle(a, locale).localeCompare(toolTitle(b, locale)),
     );
     return list;
   }, [all, query, tag, sort, meta, featuredIds, popularIds]);
@@ -108,8 +108,8 @@ export function CategoryPageView({ cat, locale }: { cat: CategoryId; locale: str
             <h1>{title}</h1>
             <p className="sub">{categoryTagline(meta, locale)}</p>
             <div className="cat-hero-meta">
-              <span className="pill">{all.length} {locale.startsWith('zh') ? '个工具' : 'tools'}</span>
-              <span className="pill pill-soft"><Icon name="check" size={12} /> {locale.startsWith('zh') ? '全部本地运行' : 'Everything runs locally'}</span>
+              <span className="pill">{all.length} {uiText(locale, '个工具', 'tools')}</span>
+              <span className="pill pill-soft"><Icon name="check" size={12} /> {uiText(locale, '全部本地运行', 'Everything runs locally')}</span>
             </div>
           </div>
         </div>
@@ -132,8 +132,8 @@ export function CategoryPageView({ cat, locale }: { cat: CategoryId; locale: str
               >
                 <span className="cat-feat-icon" style={{ background: meta.color }}><Icon name={meta.icon} size={i === 0 ? 22 : 17} strokeWidth={2.3} /></span>
                 <span className="cat-feat-body">
-                  <strong>{tool.title[L2(locale)]}</strong>
-                  <em>{shortDesc(tool.desc[L2(locale)])}</em>
+                  <strong>{toolTitle(tool, locale)}</strong>
+                  <em>{shortDesc(toolDesc(tool, locale))}</em>
                 </span>
                 {i === 0 && (
                   <span className="cat-feat-preview" aria-hidden>
@@ -141,7 +141,7 @@ export function CategoryPageView({ cat, locale }: { cat: CategoryId; locale: str
                     <Icon name={meta.icon} size={40} strokeWidth={1.6} />
                   </span>
                 )}
-                <span className="cat-feat-open">{locale.startsWith('zh') ? '打开' : 'Open'} <Icon name="chevron" size={13} /></span>
+                <span className="cat-feat-open">{uiText(locale, '打开', 'Open')} <Icon name="chevron" size={13} /></span>
               </Link>
             ))}
           </div>
@@ -158,7 +158,7 @@ export function CategoryPageView({ cat, locale }: { cat: CategoryId; locale: str
             {popular.map((tool) => (
               <Link key={tool.id} href={base + '/tools/' + tool.id + '/'} className="card press cat-pop">
                 <span className="swatch" style={{ background: meta.color }}><Icon name={meta.icon} size={13} strokeWidth={2.4} /></span>
-                <span className="cat-pop-name">{tool.title[L2(locale)]}</span>
+                <span className="cat-pop-name">{toolTitle(tool, locale)}</span>
                 <Icon name="chevron" size={13} />
               </Link>
             ))}
@@ -192,7 +192,7 @@ export function CategoryPageView({ cat, locale }: { cat: CategoryId; locale: str
             <span className="label">{t.cat.worksWith}</span>
             <button type="button" className="chip-btn" data-active={!tag} onClick={() => setTag('')}>{t.cat.allFormats}</button>
             {tags.map((tg) => (
-              <button key={tg} type="button" className="chip-btn" data-active={tag === tg} onClick={() => setTag(tg)}>{FORMAT_LABELS[tg] ?? tg}</button>
+              <button key={tg} type="button" className="chip-btn" data-active={tag === tg} onClick={() => setTag(tg)}>{formatLabel(tg, locale)}</button>
             ))}
           </div>
         </div>

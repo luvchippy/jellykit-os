@@ -17,10 +17,10 @@ export function localizePath(pathname: string, code: string): string {
   const segments = pathname.split('/').filter(Boolean);
   const known = new Set(LOCALE_CODES);
   let rest = segments;
-  if (segments.length > 0 && known.has(segments[0]) && segments[0] !== 'en') {
+  if (segments.length > 0 && known.has(segments[0])) {
     rest = segments.slice(1);
   }
-  const prefix = code === 'en' ? '' : '/' + code;
+  const prefix = code === 'zh' ? '' : '/' + code;
   if (rest.length === 0) return prefix + '/';
   if (rest[0] === 'tools' && rest[1]) {
     return `${prefix}/tools/${rest[1]}/`;

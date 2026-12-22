@@ -1,6 +1,10 @@
 # trailing-slash canonicalisation is handled by the static export itself
 /index.html / 301
 
+# Chinese is the default at the root now; /zh/* is an alias for old links.
+/zh / 301
+/zh/* /:splat 301
+
 # locales this build no longer ships: send old links home instead of a soft 404
 /ar/* / 301
 /ar / 301

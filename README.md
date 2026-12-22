@@ -1,6 +1,6 @@
 # jellykit-os
 
-An **open-source, self-hostable browser toolbox** — 548 tools for images, PDFs, data, code, text,
+An **open-source, self-hostable browser toolbox** — 550 tools for images, PDFs, data, code, text,
 design, business, social, security, files, utilities and media. Every tool runs **entirely in your
 browser**: no uploads, no accounts, no backend.
 
@@ -11,7 +11,7 @@ browser**: no uploads, no accounts, no backend.
 
 ## Highlights
 
-- **548 tools** in the catalogue, hundreds with a working client-side engine
+- **550 tools** in the catalogue, hundreds with a working client-side engine
 - **Sidebar tree** — every top-level tool group expands to show its most used sub-tools
 - **Category hub** — representative-colour hero, Featured cards, Popular chips, and *All tools*
   with search, sort and format filters
@@ -53,7 +53,7 @@ components/
   DocsView.tsx             docs page content
   ToolShell.tsx, ToolCard.tsx, Runner.tsx, DropZone.tsx, ...
 lib/
-  registry.ts              548 catalogue entries (id, category, en/zh title + description)
+  registry.ts              550 catalogue entries (id, category, en/zh title + description)
   categories.ts            category order, colours, icons, taglines, featured & popular ids
   specs/*.ts               declarative tool specs (input kind, fields, run())
   ops/*.ts                 engines: text, codec, json, csv, units, calc, date, color, css, net,

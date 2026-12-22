@@ -95,6 +95,16 @@ export async function pdfOp(op: string, files: File[], opts: Record<string, stri
       pages.forEach((p) => out.addPage(p));
       return [await save(out, 'extracted.pdf')];
     }
+    case 'oddEven': {
+      const doc = await load(files[0]);
+      const mode = str('mode', 'odd');
+      const picks = doc.getPageIndices().filter((i) => (mode === 'even' ? i % 2 === 1 : i % 2 === 0));
+      if (!picks.length) throw new Error(mode === 'even' ? 'This PDF has no even pages' : 'This PDF has no odd pages');
+      const out = await PDFDocument.create();
+      const pages = await out.copyPages(doc, picks);
+      pages.forEach((p) => out.addPage(p));
+      return [await save(out, mode === 'even' ? 'even-pages.pdf' : 'odd-pages.pdf')];
+    }
     case 'reverse': {
       const doc = await load(files[0]);
       const out = await PDFDocument.create();

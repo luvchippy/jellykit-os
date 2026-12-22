@@ -11,6 +11,7 @@ export const PDF_SPECS: Record<string, Spec> = {
   'pdf-rotate': op('rotate', [f.select('angle', 'Angle', [['90', '90°'], ['180', '180°'], ['270', '270°'], ['-90', '-90°']]), f.text('pages', 'Pages', '')]),
   'pdf-delete-pages': op('delete', [f.text('pages', 'Pages to delete', '1')]),
   'pdf-extract': op('extract', [f.text('pages', 'Pages', '1-2')]),
+  'pdf-extract-odd-even': op('oddEven', [f.select('mode', 'Mode', [['odd', 'Odd pages'], ['even', 'Even pages']])]),
   'pdf-reverse': op('reverse'),
   'pdf-duplicate': op('extract', [f.text('pages', 'Pages to duplicate', '1')]),
   'pdf-reorder': op('extract', [f.text('pages', 'New order', '3,1,2')]),

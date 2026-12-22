@@ -15,6 +15,28 @@ const csvNumbers = (text: string): string => {
 };
 
 export const UTILITY_SPECS: Record<string, Spec> = {
+  'time-calculator': textSpec('1:30:00', (c) => {
+    const parse = (raw: string) => {
+      const s = raw.trim().toLowerCase();
+      if (/^\d+(?:\.\d+)?$/.test(s)) return Number(s);
+      const parts = s.split(':').map(Number);
+      if (parts.length === 3 && parts.every(Number.isFinite)) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      if (parts.length === 2 && parts.every(Number.isFinite)) return parts[0] * 60 + parts[1];
+      let total = 0;
+      for (const m of s.matchAll(/(\d+(?:\.\d+)?)\s*(h|m|s|小时|时|分|分钟|秒)/g)) {
+        const v = Number(m[1]);
+        total += m[2].startsWith('h') || m[2].startsWith('小') || m[2] === '时' ? v * 3600 : m[2].startsWith('m') || m[2].startsWith('分') ? v * 60 : v;
+      }
+      return total;
+    };
+    const a = parse(c.text);
+    const b = parse(String(c.opts.value ?? '0:45:00'));
+    const total = Math.max(0, String(c.opts.op ?? 'add') === 'sub' ? a - b : a + b);
+    const hh = Math.floor(total / 3600);
+    const mm = Math.floor((total % 3600) / 60);
+    const ss = Math.floor(total % 60);
+    return { text: `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}\ntotal seconds: ${Math.round(total)}\ntotal minutes: ${(total / 60).toFixed(2)}` };
+  }, [f.select('op', 'Operation', [['add', 'Add'], ['sub', 'Subtract']]), f.text('value', 'Second time', '0:45:00')]),
   'add-days': textSpec('2026-01-01', (c) => { const d = DateOps.parseDate(c.text) ?? new Date(); const result = DateOps.addDays(d, Number(c.opts.days ?? 30)); return { text: result.toISOString().slice(0, 10) + ' (' + result.toLocaleDateString(undefined, { weekday: 'long' }) + ')' }; }, [f.num('days', 'Days to add', 30, -3650, 3650)]),
   'date-difference': textSpec('2024-01-01', (c) => { const a = DateOps.parseDate(c.text) ?? new Date(); const b = DateOps.parseDate(String(c.opts.end ?? new Date().toISOString().slice(0, 10))) ?? new Date(); return { text: DateOps.dateDiff(a, b) }; }, [f.text('end', 'End date', new Date().toISOString().slice(0, 10))]),
   'age-calculator': textSpec('1995-06-15', (c) => { const d = DateOps.parseDate(c.text); return d ? { text: DateOps.age(d) } : { text: 'Enter a birth date', tone: 'warn' }; }),

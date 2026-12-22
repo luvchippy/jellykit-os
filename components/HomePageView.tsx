@@ -1,11 +1,13 @@
 import Link from 'next/link';
-import { DICT, L2, LOCALES, type Locale } from '@/lib/i18n';
+import { DICT, L2, LOCALES, type Locale, localeBase } from '@/lib/i18n';
+import { toolTitle, toolDesc } from '@/lib/tool-i18n';
 import { TOOLS, TOOL_MAP, type CategoryId } from '@/lib/registry';
 import { CATEGORIES, categoryName, categoryTagline } from '@/lib/categories';
 import { Icon } from './icons';
 import { PrefsCard, RecentFilesCard, FavoritesCard } from './ToolPrefs';
 import { HomeDropCard } from './HomeDropCard';
 import { shortDesc } from '@/lib/format';
+import { uiText } from '@/lib/custom-i18n';
 import type { CategoryMeta } from '@/lib/categories';
 import type { Tool } from '@/lib/registry';
 
@@ -53,7 +55,7 @@ function HomeSection({ cat, index, locale, t, base }: { cat: CategoryMeta; index
             <p className="sh-sub">{sub}</p>
           </div>
         </div>
-        <Link className="sh-more" href={moreHref}>{all.length} {locale.startsWith('zh') ? '个工具' : 'tools'} →</Link>
+        <Link className="sh-more" href={moreHref}>{all.length} {uiText(locale, '个工具', 'tools')} →</Link>
       </div>
       <div className="hs-wrap">
         {layout === 'A' && (
@@ -61,16 +63,16 @@ function HomeSection({ cat, index, locale, t, base }: { cat: CategoryMeta; index
             <div className="hs-a">
               <Link href={href(featured[0])} className="press hs-big">
                 <span className="hs-big-icon"><Icon name={cat.icon} size={26} strokeWidth={2.2} /></span>
-                <span className="hs-big-name">{featured[0].title[L2(locale)]}</span>
-                <span className="hs-big-desc">{shortDesc(featured[0].desc[L2(locale)])}</span>
-                <span className="hs-go">{(locale.startsWith('zh') ? '打开' : 'Open')} <Icon name="chevron" size={14} /></span>
+                <span className="hs-big-name">{toolTitle(featured[0], locale)}</span>
+                <span className="hs-big-desc">{shortDesc(toolDesc(featured[0], locale))}</span>
+                <span className="hs-go">{uiText(locale, '打开', 'Open')} <Icon name="chevron" size={14} /></span>
               </Link>
               <div className="hs-a-side">
                 {featured.slice(1, 3).map((tool) => (
                   <Link key={tool.id} href={href(tool)} className="press hs-med">
                     <span className="swatch" data-cat={cat.id}><Icon name={cat.icon} size={15} strokeWidth={2.4} /></span>
-                    <span className="hs-name">{tool.title[L2(locale)]}</span>
-                    <span className="hs-desc">{shortDesc(tool.desc[L2(locale)])}</span>
+                    <span className="hs-name">{toolTitle(tool, locale)}</span>
+                    <span className="hs-desc">{shortDesc(toolDesc(tool, locale))}</span>
                   </Link>
                 ))}
               </div>
@@ -79,8 +81,8 @@ function HomeSection({ cat, index, locale, t, base }: { cat: CategoryMeta; index
               {[...featured.slice(3), ...popular.filter((p) => !featured.some((f) => f.id === p.id)).slice(0, 2)].slice(0, 4).map((tool) => (
                 <Link key={tool.id} href={href(tool)} className="press hs-mini">
                   <span className="swatch" data-cat={cat.id}><Icon name={cat.icon} size={12} strokeWidth={2.4} /></span>
-                  <span className="hs-name">{tool.title[L2(locale)]}</span>
-                  <span className="hs-desc">{shortDesc(tool.desc[L2(locale)])}</span>
+                  <span className="hs-name">{toolTitle(tool, locale)}</span>
+                  <span className="hs-desc">{shortDesc(toolDesc(tool, locale))}</span>
                 </Link>
               ))}
             </div>
@@ -92,8 +94,8 @@ function HomeSection({ cat, index, locale, t, base }: { cat: CategoryMeta; index
               {featured.slice(0, 4).map((tool) => (
                 <Link key={tool.id} href={href(tool)} className="press hs-med">
                   <span className="swatch" data-cat={cat.id}><Icon name={cat.icon} size={15} strokeWidth={2.4} /></span>
-                  <span className="hs-name">{tool.title[L2(locale)]}</span>
-                  <span className="hs-desc">{shortDesc(tool.desc[L2(locale)])}</span>
+                  <span className="hs-name">{toolTitle(tool, locale)}</span>
+                  <span className="hs-desc">{shortDesc(toolDesc(tool, locale))}</span>
                 </Link>
               ))}
             </div>
@@ -102,8 +104,8 @@ function HomeSection({ cat, index, locale, t, base }: { cat: CategoryMeta; index
               {popular.filter((p) => !featured.some((f) => f.id === p.id)).slice(0, 6).map((tool) => (
                 <Link key={tool.id} href={href(tool)} className="hs-also-row">
                   <span className="swatch" data-cat={cat.id}><Icon name={cat.icon} size={11} strokeWidth={2.4} /></span>
-                  <span>{tool.title[L2(locale)]}</span>
-                  <span className="hs-desc">{shortDesc(tool.desc[L2(locale)])}</span>
+                  <span>{toolTitle(tool, locale)}</span>
+                  <span className="hs-desc">{shortDesc(toolDesc(tool, locale))}</span>
                 </Link>
               ))}
             </div>
@@ -114,8 +116,8 @@ function HomeSection({ cat, index, locale, t, base }: { cat: CategoryMeta; index
             {[...featured, ...popular.filter((p) => !featured.some((f) => f.id === p.id))].slice(0, 7).map((tool, i) => (
               <Link key={tool.id} href={href(tool)} className={'press hs-card' + (i === 0 ? ' hs-card-lead' : '')}>
                 <span className="swatch" data-cat={cat.id}><Icon name={cat.icon} size={13} strokeWidth={2.4} /></span>
-                <span className="hs-name">{tool.title[L2(locale)]}</span>
-                <span className="hs-desc">{shortDesc(tool.desc[L2(locale)])}</span>
+                <span className="hs-name">{toolTitle(tool, locale)}</span>
+                <span className="hs-desc">{shortDesc(toolDesc(tool, locale))}</span>
               </Link>
             ))}
           </div>
@@ -126,9 +128,9 @@ function HomeSection({ cat, index, locale, t, base }: { cat: CategoryMeta; index
               {[...featured, ...popular.filter((p) => !featured.some((f) => f.id === p.id))].slice(0, 8).map((tool) => (
                 <Link key={tool.id} href={href(tool)} className="press hs-rail-card">
                   <span className="swatch" data-cat={cat.id}><Icon name={cat.icon} size={16} strokeWidth={2.4} /></span>
-                  <span className="hs-name">{tool.title[L2(locale)]}</span>
-                  <span className="hs-desc">{shortDesc(tool.desc[L2(locale)])}</span>
-                  <span className="hs-go">{(locale.startsWith('zh') ? '打开' : 'Open')} <Icon name="arrow-right" size={13} /></span>
+                  <span className="hs-name">{toolTitle(tool, locale)}</span>
+                  <span className="hs-desc">{shortDesc(toolDesc(tool, locale))}</span>
+                  <span className="hs-go">{uiText(locale, '打开', 'Open')} <Icon name="arrow-right" size={13} /></span>
                 </Link>
               ))}
             </div>
@@ -144,9 +146,8 @@ function HomeSection({ cat, index, locale, t, base }: { cat: CategoryMeta; index
 }
 
 export function HomePageView({ locale }: { locale: Locale }) {
-  const t = DICT[locale] ?? DICT.en;
-  const base = locale === 'en' ? '' : '/' + locale;
-  const zh = locale === 'zh';
+  const t = DICT[locale] ?? DICT.zh;
+  const base = localeBase(locale);
 
   const counts: Record<string, number> = {};
   for (const tool of TOOLS) counts[tool.category] = (counts[tool.category] ?? 0) + 1;
@@ -199,7 +200,7 @@ export function HomePageView({ locale }: { locale: Locale }) {
             return (
               <Link key={tool.id} href={base + '/tools/' + tool.id + '/'} className="press qa-card" data-cat={cat.id}>
                 <span className="qa-icon"><Icon name={cat.icon} size={17} strokeWidth={2.4} /></span>
-                <span className="qa-name">{tool.title[L2(locale)]}</span>
+                <span className="qa-name">{toolTitle(tool, locale)}</span>
                 <span className="qa-cat">{categoryName(cat, locale)}</span>
               </Link>
             );
@@ -225,7 +226,7 @@ export function HomePageView({ locale }: { locale: Locale }) {
               <Link key={tool.id} href={base + '/tools/' + tool.id + '/'} className="top-row" data-cat={cat.id}>
                 <span className="top-num">{String(i + 1).padStart(2, '0')}</span>
                 <span className="swatch" data-cat={cat.id} style={{ width: 32, height: 32, borderRadius: 10, display: 'grid', placeItems: 'center' }}><Icon name={cat.icon} size={14} strokeWidth={2.4} /></span>
-                <span className="top-name">{tool.title[L2(locale)]}</span>
+                <span className="top-name">{toolTitle(tool, locale)}</span>
                 <span className="top-cat">{categoryName(cat, locale)}</span>
               </Link>
             );
@@ -243,7 +244,7 @@ export function HomePageView({ locale }: { locale: Locale }) {
             return (
               <Link key={tool.id} href={base + '/tools/' + tool.id + '/'} className="press task-pill" data-cat={cat.id}>
                 <span className="swatch" data-cat={cat.id}><Icon name={cat.icon} size={12} strokeWidth={2.4} /></span>
-                <span>{tool.title[L2(locale)]}</span>
+                <span>{toolTitle(tool, locale)}</span>
                 <Icon name="arrow-right" size={13} />
               </Link>
             );
@@ -288,8 +289,8 @@ export function HomePageView({ locale }: { locale: Locale }) {
             {securityTools.map((tool) => (
               <Link key={tool.id} href={base + '/tools/' + tool.id + '/'} className="pl-row">
                 <span className="swatch" data-cat="security"><Icon name="shield" size={13} strokeWidth={2.4} /></span>
-                <span>{tool.title[L2(locale)]}</span>
-                <small>{shortDesc(tool.desc[L2(locale)])}</small>
+                <span>{toolTitle(tool, locale)}</span>
+                <small>{shortDesc(toolDesc(tool, locale))}</small>
               </Link>
             ))}
           </div>

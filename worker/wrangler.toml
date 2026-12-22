@@ -1,0 +1,14 @@
+name = "jellykit-resolver"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+ALLOWED_ORIGINS = "https://jellykit-os-27o.pages.dev,http://127.0.0.1:4190,http://localhost:4190"
+
+# Secrets are set with:
+#   npx wrangler secret put DOWNLOAD_SECRET
+# Optional upstream parser (for platforms that need yt-dlp / a third-party API):
+#   UPSTREAM_PARSER_URL = "https://your-parser.example.com/resolve"
+#   UPSTREAM_API_KEY   = "..." (secret, optional)

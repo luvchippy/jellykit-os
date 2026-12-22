@@ -46,7 +46,7 @@ export function slugify(text: string): string {
   return text.toLowerCase().normalize('NFKD').replace(/[^a-z0-9\u4e00-\u9fff]+/g, '-').replace(/^-+|-+$/g, '');
 }
 
-export function extract(text: string, kind: string): string {
+export function extract(text: string, kind: string, unique = true): string {
   const patterns: Record<string, RegExp> = {
     emails: /[\w.+-]+@[\w-]+\.[\w.]+/g,
     urls: /https?:\/\/[^\s)]+/g,
@@ -55,7 +55,8 @@ export function extract(text: string, kind: string): string {
     numbers: /-?\d+(?:\.\d+)?/g,
     phones: /\+?\d[\d\s().-]{6,}\d/g,
   };
-  return [...new Set(text.match(patterns[kind]) ?? [])].join('\n');
+  const found = text.match(patterns[kind]) ?? [];
+  return (unique ? [...new Set(found)] : found).join('\n');
 }
 
 export function stats(text: string) {

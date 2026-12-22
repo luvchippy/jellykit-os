@@ -19,7 +19,7 @@ urls.add('/docs/');
 for (const cat of cats) urls.add('/' + cat + '/');
 for (const id of ids) urls.add('/tools/' + id + '/');
 for (const code of locales) {
-  if (code === 'en') continue;
+  if (code === 'zh') continue;
   urls.add('/' + code + '/');
   urls.add('/' + code + '/docs/');
   for (const cat of cats) urls.add('/' + code + '/' + cat + '/');

@@ -4,8 +4,8 @@ import { DICT } from '@/lib/i18n';
 
 export default function Page() {
   return (
-    <ShellClient locale="en" crumb={DICT.en.nav.home} home="/">
-      <HomePageView locale="en" />
+    <ShellClient locale="zh" crumb={DICT.zh.nav.home} home="/">
+      <HomePageView locale="zh" />
     </ShellClient>
   );
 }

@@ -7,24 +7,37 @@ export interface LocaleMeta {
   dir: 'ltr' | 'rtl';
 }
 
-/** Five maintained UI languages. English is served from the root, the rest from /<code>/. */
+/** Five maintained UI languages. Chinese is the default at the root; every other locale lives under /<code>/. */
 export const LOCALES: LocaleMeta[] = [
-  { code: 'en', label: 'English', htmlLang: 'en', dir: 'ltr' },
   { code: 'zh', label: '简体中文', htmlLang: 'zh-CN', dir: 'ltr' },
+  { code: 'en', label: 'English', htmlLang: 'en', dir: 'ltr' },
   { code: 'ja', label: '日本語', htmlLang: 'ja', dir: 'ltr' },
   { code: 'ko', label: '한국어', htmlLang: 'ko', dir: 'ltr' },
   { code: 'ru', label: 'Русский', htmlLang: 'ru', dir: 'ltr' },
 ];
 
+export const DEFAULT_LOCALE = 'zh';
+
 export const LOCALE_CODES: string[] = LOCALES.map((l) => l.code);
 export const isLocale = (value: string): boolean => LOCALE_CODES.includes(value);
 export const localeMeta = (code: string): LocaleMeta => LOCALES.find((l) => l.code === code) ?? LOCALES[0];
 export const isRtl = (code: string): boolean => localeMeta(code).dir === 'rtl';
-export const asLocale = (value: string): Locale => (isLocale(value) ? value : 'en');
+export const asLocale = (value: string): Locale => (isLocale(value) ? value : DEFAULT_LOCALE);
+
+/** Chinese lives at the root; other locales get a /<code> prefix. */
+export function localeBase(locale: string): string {
+  return locale === DEFAULT_LOCALE ? '' : '/' + locale;
+}
+
+/** Prefix an app-relative path (starting with /) for a locale. */
+export function localeHref(locale: string, path: string): string {
+  const base = localeBase(locale);
+  return base + (path.startsWith('/') ? path : '/' + path);
+}
 
 const en = {
   brand: 'Jellykit',
-  search: { placeholder: 'Search all tools…', empty: 'No tools match that query.' },
+  search: { placeholder: 'Search tools and categories…', empty: 'No tools match that query.', title: 'Search', recent: 'Recent', recentSearches: 'Recent searches', recentTools: 'Recent tools', categories: 'Categories', tools: 'Tools', suggested: 'Popular tools', hintMove: 'Navigate', hintOpen: 'Open', hintClose: 'Close', noRecent: 'No recent searches yet.', clear: 'Clear', close: 'Close search' },
   localBadge: 'Local',
   localeSwitch: 'English',
   themeToggle: 'Toggle theme',
@@ -110,7 +123,7 @@ const en = {
     howItWorks: 'How it works',
     faqTitle: 'Frequently asked questions',
     faq: [
-      ['What is Jellykit OS?', 'Jellykit OS is a free, open-source collection of 548 browser tools for images, PDFs, data, code, text and files. Every tool runs inside your browser tab — nothing is uploaded.'],
+      ['What is Jellykit OS?', 'Jellykit OS is a free, open-source collection of 550 browser tools for images, PDFs, data, code, text and files. Every tool runs inside your browser tab — nothing is uploaded.'],
       ['Is it really free?', 'Yes. No paid plan, no account, no watermark. The project is open source under the MIT licence and is kept alive by contributors.'],
       ['Are my files uploaded to a server?', 'No. Files are read with the browser File API and processed on your own device with Canvas, WebAssembly and Web Workers. Results are saved straight back to you.'],
       ['Why does it say 0 uploads?', 'Because there is no backend. The only thing stored on your device is your preferences (theme, language, recent tools) in localStorage.'],
@@ -131,7 +144,7 @@ const en = {
     eyebrow: 'Jellykit OS · running in your browser',
     title1: 'Everything you need.',
     title2: 'Right in your browser.',
-    sub: '548 free tools for images, PDFs, data, code and files. Everything is processed on your device - your files never leave it. No sign-up, no install.',
+    sub: '550 free tools for images, PDFs, data, code and files. Everything is processed on your device - your files never leave it. No sign-up, no install.',
     primary: 'Browse all tools',
     secondary: 'Open the photo editor',
   },
@@ -200,7 +213,7 @@ const en = {
 
 const ja: Messages = {
   brand: 'Jellykit',
-  search: { placeholder: 'すべてのツールを検索…', empty: '一致するツールがありません。' },
+  search: { placeholder: 'ツールやカテゴリを検索…', empty: '一致するツールがありません。', title: '検索', recent: '最近', recentSearches: '最近の検索', recentTools: '最近使ったツール', categories: 'カテゴリ', tools: 'ツール', suggested: '人気のツール', hintMove: '移動', hintOpen: '開く', hintClose: '閉じる', noRecent: '最近の検索はまだありません。', clear: 'クリア', close: '検索を閉じる' },
   localBadge: 'ローカル',
   localeSwitch: '日本語',
   themeToggle: 'テーマを切り替え',
@@ -283,7 +296,7 @@ const ja: Messages = {
     howItWorks: '仕組み',
     faqTitle: 'よくある質問',
     faq: [
-      ['Jellykit OS とは？', 'Jellykit OS は画像・PDF・データ・コード・テキスト・ファイル向けの無料オープンソースツール集（548 個）です。すべてブラウザのタブ内で動作し、何もアップロードしません。'],
+      ['Jellykit OS とは？', 'Jellykit OS は画像・PDF・データ・コード・テキスト・ファイル向けの無料オープンソースツール集（550 個）です。すべてブラウザのタブ内で動作し、何もアップロードしません。'],
       ['本当に無料ですか？', 'はい。有料プラン・アカウント・透かしはありません。MIT ライセンスのオープンソースで、コミュニティの貢献で支えられています。'],
       ['ファイルはサーバーにアップロードされますか？', 'いいえ。ブラウザの File API で読み込み、Canvas・WebAssembly・Web Workers で端末内処理し、結果をそのまま返します。'],
       ['なぜ 0 アップロードなのですか？', 'バックエンドが無いからです。端末に残るのは設定（テーマ・言語・最近使ったツール）だけです。'],
@@ -304,7 +317,7 @@ const ja: Messages = {
     eyebrow: 'Jellykit OS · ブラウザで動作',
     title1: '必要なものは、すべて。',
     title2: 'ブラウザの中で。',
-    sub: '画像・PDF・データ・コード・ファイルのための無料ツール 548 個。処理はすべて端末上で行われ、ファイルは外部に出ません。登録もインストールも不要です。',
+    sub: '画像・PDF・データ・コード・ファイルのための無料ツール 550 個。処理はすべて端末上で行われ、ファイルは外部に出ません。登録もインストールも不要です。',
     primary: 'すべてのツールを見る',
     secondary: '写真エディターを開く',
   },
@@ -372,7 +385,7 @@ const ja: Messages = {
 
 const ko: Messages = {
   brand: 'Jellykit',
-  search: { placeholder: '모든 도구 검색…', empty: '일치하는 도구가 없습니다.' },
+  search: { placeholder: '도구와 카테고리 검색…', empty: '일치하는 도구가 없습니다.', title: '검색', recent: '최근', recentSearches: '최근 검색', recentTools: '최근 사용 도구', categories: '카테고리', tools: '도구', suggested: '인기 도구', hintMove: '이동', hintOpen: '열기', hintClose: '닫기', noRecent: '최근 검색이 없습니다.', clear: '지우기', close: '검색 닫기' },
   localBadge: '로컬',
   localeSwitch: '한국어',
   themeToggle: '테마 전환',
@@ -455,7 +468,7 @@ const ko: Messages = {
     howItWorks: '작동 방식',
     faqTitle: '자주 묻는 질문',
     faq: [
-      ['Jellykit OS는 무엇인가요?', 'Jellykit OS는 이미지, PDF, 데이터, 코드, 텍스트, 파일을 위한 548개의 무료 오픈소스 브라우저 도구 모음입니다. 모든 도구는 브라우저 탭 안에서 실행되며 아무것도 업로드하지 않습니다.'],
+      ['Jellykit OS는 무엇인가요?', 'Jellykit OS는 이미지, PDF, 데이터, 코드, 텍스트, 파일을 위한 550개의 무료 오픈소스 브라우저 도구 모음입니다. 모든 도구는 브라우저 탭 안에서 실행되며 아무것도 업로드하지 않습니다.'],
       ['정말 무료인가요?', '네. 유료 요금제, 계정, 워터마크가 없습니다. MIT 라이선스 오픈소스이며 커뮤니티의 기여로 유지됩니다.'],
       ['파일이 서버에 업로드되나요?', '아니요. 브라우저 File API로 읽고 Canvas, WebAssembly, Web Workers로 기기에서 처리합니다.'],
       ['왜 0 업로드인가요?', '백엔드가 없기 때문입니다. 기기에 남는 것은 설정(테마, 언어, 최근 도구)뿐입니다.'],
@@ -476,7 +489,7 @@ const ko: Messages = {
     eyebrow: 'Jellykit OS · 브라우저에서 실행',
     title1: '필요한 모든 것.',
     title2: '브라우저 안에서.',
-    sub: '이미지, PDF, 데이터, 코드, 파일을 위한 무료 도구 548개. 모든 처리는 기기에서 이루어지고 파일은 외부로 나가지 않습니다. 가입도 설치도 필요 없습니다.',
+    sub: '이미지, PDF, 데이터, 코드, 파일을 위한 무료 도구 550개. 모든 처리는 기기에서 이루어지고 파일은 외부로 나가지 않습니다. 가입도 설치도 필요 없습니다.',
     primary: '모든 도구 둘러보기',
     secondary: '사진 편집기 열기',
   },
@@ -544,7 +557,7 @@ const ko: Messages = {
 
 const ru: Messages = {
   brand: 'Jellykit',
-  search: { placeholder: 'Поиск по всем инструментам…', empty: 'Ничего не найдено.' },
+  search: { placeholder: 'Поиск инструментов и категорий…', empty: 'Ничего не найдено.', title: 'Поиск', recent: 'Недавние', recentSearches: 'Недавние запросы', recentTools: 'Недавние инструменты', categories: 'Категории', tools: 'Инструменты', suggested: 'Популярные инструменты', hintMove: 'Перемещение', hintOpen: 'Открыть', hintClose: 'Закрыть', noRecent: 'Недавних запросов пока нет.', clear: 'Очистить', close: 'Закрыть поиск' },
   localBadge: 'Локально',
   localeSwitch: 'Русский',
   themeToggle: 'Сменить тему',
@@ -627,7 +640,7 @@ const ru: Messages = {
     howItWorks: 'Как это работает',
     faqTitle: 'Частые вопросы',
     faq: [
-      ['Что такое Jellykit OS?', 'Jellykit OS — бесплатный открытый набор из 548 браузерных инструментов для изображений, PDF, данных, кода, текста и файлов. Все инструменты работают во вкладке браузера и ничего не загружают.'],
+      ['Что такое Jellykit OS?', 'Jellykit OS — бесплатный открытый набор из 550 браузерных инструментов для изображений, PDF, данных, кода, текста и файлов. Все инструменты работают во вкладке браузера и ничего не загружают.'],
       ['Это действительно бесплатно?', 'Да. Нет платных тарифов, аккаунтов и водяных знаков. Проект открыт по лицензии MIT и живёт за счёт вклада сообщества.'],
       ['Мои файлы загружаются на сервер?', 'Нет. Файлы читаются через File API и обрабатываются на вашем устройстве с помощью Canvas, WebAssembly и Web Workers.'],
       ['Почему указано 0 загрузок?', 'Потому что бэкенда нет. На устройстве хранятся только настройки (тема, язык, недавние инструменты).'],
@@ -648,7 +661,7 @@ const ru: Messages = {
     eyebrow: 'Jellykit OS · работает в браузере',
     title1: 'Всё, что нужно.',
     title2: 'Прямо в браузере.',
-    sub: '548 бесплатных инструментов для изображений, PDF, данных, кода и файлов. Всё обрабатывается на вашем устройстве, файлы никуда не отправляются. Без регистрации и установки.',
+    sub: '550 бесплатных инструментов для изображений, PDF, данных, кода и файлов. Всё обрабатывается на вашем устройстве, файлы никуда не отправляются. Без регистрации и установки.',
     primary: 'Все инструменты',
     secondary: 'Открыть фоторедактор',
   },
@@ -718,7 +731,7 @@ export type Messages = typeof en;
 
 const zh: Messages = {
   brand: 'Jellykit',
-  search: { placeholder: '搜索全部工具…', empty: '没有匹配的工具。' },
+  search: { placeholder: '搜索工具、分类…', empty: '没有匹配的工具。', title: '搜索', recent: '最近', recentSearches: '最近搜索', recentTools: '最近使用工具', categories: '分类', tools: '工具', suggested: '热门工具', hintMove: '切换', hintOpen: '打开', hintClose: '关闭', noRecent: '暂无最近搜索。', clear: '清空', close: '关闭搜索' },
   localBadge: '本地',
   localeSwitch: '简体中文',
   themeToggle: '切换主题',
@@ -800,7 +813,7 @@ const zh: Messages = {
     howItWorks: '它如何工作',
     faqTitle: '常见问题',
     faq: [
-      ['Jellykit OS 是什么？', 'Jellykit OS 是一个免费开源的浏览器工具合集，包含 548 个图片、PDF、数据、代码、文本和文件工具。所有工具都在浏览器标签页内运行，不上传任何内容。'],
+      ['Jellykit OS 是什么？', 'Jellykit OS 是一个免费开源的浏览器工具合集，包含 550 个图片、PDF、数据、代码、文本和文件工具。所有工具都在浏览器标签页内运行，不上传任何内容。'],
       ['真的免费吗？', '是的。没有付费套餐、没有账号、没有水印。项目以 MIT 协议开源，靠社区贡献持续维护。'],
       ['我的文件会上传到服务器吗？', '不会。文件由浏览器 File API 读取，在设备上用 Canvas、WebAssembly 和 Web Workers 处理，结果直接保存回你手里。'],
       ['为什么写着 0 上传？', '因为没有后端。设备上唯一保存的是你的偏好（主题、语言、最近使用）在 localStorage 里。'],
@@ -821,7 +834,7 @@ const zh: Messages = {
     eyebrow: 'Jellykit OS · 在浏览器中运行',
     title1: '你需要的一切。',
     title2: '就在你的浏览器。',
-    sub: '548 个免费工具，覆盖图片、PDF、数据、代码与文件。全部在本地处理，文件永不离开设备。无需注册，无需安装。',
+    sub: '550 个免费工具，覆盖图片、PDF、数据、代码与文件。全部在本地处理，文件永不离开设备。无需注册，无需安装。',
     primary: '浏览全部工具',
     secondary: '打开图片编辑器',
   },
@@ -895,6 +908,6 @@ export const DICT: Record<string, Messages> = {
   ru,
 };
 
-export const t = (locale: string): Messages => DICT[locale] ?? en;
+export const t = (locale: string): Messages => DICT[locale] ?? zh;
 
 export const L2 = (locale: string): 'en' | 'zh' => (locale.startsWith('zh') ? 'zh' : 'en');

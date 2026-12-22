@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { DICT, L2, type Locale } from '@/lib/i18n';
+import { DICT, L2, type Locale, localeBase } from '@/lib/i18n';
+import { toolTitle, toolDesc } from '@/lib/tool-i18n';
 import { EMPTY_PREFS, PREFS_EVENT, readPrefs, recordRecent, toggleFavorite, type Prefs } from '@/lib/prefs';
 import { TOOL_MAP } from '@/lib/registry';
 import { Icon } from './icons';
@@ -27,10 +28,26 @@ export function usePrefs(): Prefs {
   return prefs;
 }
 
-export function FavouriteButton({ id, locale }: { id: string; locale: Locale }) {
-  const t = DICT[locale] ?? DICT.en;
+export function FavouriteButton({ id, locale, variant = 'button' }: { id: string; locale: Locale; variant?: 'button' | 'icon' }) {
+  const t = DICT[locale] ?? DICT.zh;
   const prefs = usePrefs();
   const on = prefs.favorites.includes(id);
+  const label = on ? t.tool.favorited : t.tool.favorite;
+  if (variant === 'icon') {
+    return (
+      <button
+        className="ws-icon-btn ws-fav"
+        type="button"
+        data-on={on}
+        aria-pressed={on}
+        aria-label={label}
+        title={label}
+        onClick={() => toggleFavorite(id)}
+      >
+        <Icon name="star" size={17} />
+      </button>
+    );
+  }
   return (
     <button
       className="btn"
@@ -40,7 +57,7 @@ export function FavouriteButton({ id, locale }: { id: string; locale: Locale }) 
       onClick={() => toggleFavorite(id)}
     >
       <Icon name="star" size={14} />
-      {on ? t.tool.favorited : t.tool.favorite}
+      {label}
     </button>
   );
 }
@@ -60,9 +77,9 @@ export function RecentRecorder({ id }: { id: string }) {
  * Rendered only after mount, so static HTML stays identical.
  */
 export function PrefsCard({ locale, mode = 'both' }: { locale: Locale; mode?: 'both' | 'favorites' | 'recent' }) {
-  const t = DICT[locale] ?? DICT.en;
+  const t = DICT[locale] ?? DICT.zh;
   const prefs = usePrefs();
-  const base = locale === 'en' ? '' : '/' + locale;
+  const base = localeBase(locale);
   const recent = prefs.recent.map((id) => TOOL_MAP.get(id)).filter((tool) => tool !== undefined);
   const favorites = prefs.favorites.map((id) => TOOL_MAP.get(id)).filter((tool) => tool !== undefined);
   const list = mode === 'favorites' ? favorites : mode === 'recent' ? recent : [...recent, ...favorites];
@@ -71,7 +88,7 @@ export function PrefsCard({ locale, mode = 'both' }: { locale: Locale; mode?: 'b
     <div className="chips">
       {list.map((tool) => (
         <Link key={tool.id} className="chip" href={`${base}/tools/${tool.id}/`}>
-          {tool.title[L2(locale)]}
+          {toolTitle(tool, locale)}
         </Link>
       ))}
     </div>
@@ -80,7 +97,7 @@ export function PrefsCard({ locale, mode = 'both' }: { locale: Locale; mode?: 'b
 
 /** Home-page card: the files this browser has opened, with image thumbnails. */
 export function RecentFilesCard({ locale }: { locale: Locale }) {
-  const t = DICT[locale] ?? DICT.en;
+  const t = DICT[locale] ?? DICT.zh;
   const [files, setFiles] = useState<RecentFile[]>([]);
   useEffect(() => {
     const sync = () => setFiles(readRecentFiles());
@@ -117,10 +134,10 @@ export function RecentFilesCard({ locale }: { locale: Locale }) {
 
 /** Home-page 'Your tools' card: pinned favourites, or an invitation when empty. */
 export function FavoritesCard({ locale }: { locale: Locale }) {
-  const t = DICT[locale] ?? DICT.en;
+  const t = DICT[locale] ?? DICT.zh;
   const [ready, setReady] = useState(false);
   const prefs = usePrefs();
-  const base = locale === 'en' ? '' : '/' + locale;
+  const base = localeBase(locale);
   const favorites = prefs.favorites.map((id) => TOOL_MAP.get(id)).filter((tool) => tool !== undefined);
   useEffect(() => { setReady(true); }, []);
   return (
@@ -134,7 +151,7 @@ export function FavoritesCard({ locale }: { locale: Locale }) {
       ) : (
         <div className="chips">
           {favorites.map((tool) => (
-            <Link key={tool.id} className="chip" href={`${base}/tools/${tool.id}/`}>{tool.title[L2(locale)]}</Link>
+            <Link key={tool.id} className="chip" href={`${base}/tools/${tool.id}/`}>{toolTitle(tool, locale)}</Link>
           ))}
         </div>
       )}

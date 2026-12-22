@@ -91,8 +91,8 @@ export const CATEGORIES: CategoryMeta[] = [
     },
     color: 'var(--lavender)',
     icon: 'code',
-    featured: ['json-formatter', 'base64', 'hash-generator', 'css-formatter', 'uuid-generator'],
-    popular: ['jwt-decoder', 'uuid-generator', 'url-encoder', 'cron-helper', 'base64', 'json-formatter'],
+    featured: ['json-formatter', 'jwt-studio', 'base64', 'hash-generator', 'css-formatter'],
+    popular: ['jwt-studio', 'jwt-decoder', 'uuid-generator', 'url-encoder', 'base64', 'json-formatter'],
   },
   {
     id: 'text',
@@ -211,8 +211,8 @@ export const CATEGORIES: CategoryMeta[] = [
     },
     color: 'var(--rose)',
     icon: 'play',
-    featured: ['video-trim', 'audio-trimmer', 'video-to-gif', 'audio-converter', 'video-frames'],
-    popular: ['video-trim', 'video-to-gif', 'audio-trimmer', 'video-frames', 'voice-recorder', 'webcam-photo'],
+    featured: ['hot-platform-parser', 'video-trim', 'audio-trimmer', 'video-to-gif', 'audio-converter'],
+    popular: ['hot-platform-parser', 'video-trim', 'video-to-gif', 'audio-trimmer', 'video-frames', 'voice-recorder'],
   },
 ];
 
