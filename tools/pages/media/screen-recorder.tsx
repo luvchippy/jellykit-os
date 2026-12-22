@@ -189,9 +189,6 @@ export default function ScreenRecorderPage({ locale }: PageProps) {
                 ) : null}
               </div>
               <div className="tk-actions-row">
-                <button className="btn btn-primary" type="button" disabled={!formatOk} onClick={() => void (recording ? stop() : start())}>
-                  <Icon name={recording ? 'close' : 'play'} size={14} />{recording ? uiText(locale, '停止录制', 'Stop recording') : uiText(locale, '开始录制', 'Start recording')}
-                </button>
                 <span className="tk-quiet" style={{ fontSize: 12.5 }}>{uiText(locale, '首次使用需要授权屏幕共享', 'Screen sharing permission is requested on first use')}</span>
               </div>
             </div>
@@ -230,14 +227,7 @@ export default function ScreenRecorderPage({ locale }: PageProps) {
           </div>
           <p className="ws-aside-hint">{uiText(locale, '录制使用浏览器的 getDisplayMedia + MediaRecorder，画面不会离开本机。共享时在浏览器弹窗里选择屏幕或标签页。', 'Recording uses getDisplayMedia + MediaRecorder and never leaves this device. Pick a screen or tab in the browser prompt.')}</p>
         </WsSection>
-        <WsSection title={c.actions}>
-          <button className="btn btn-primary ws-btn-full" type="button" disabled={!formatOk} onClick={() => void (recording ? stop() : start())}>
-            <Icon name={recording ? 'close' : 'play'} size={14} />{recording ? uiText(locale, '停止录制', 'Stop recording') : uiText(locale, '开始录制', 'Start recording')}
-          </button>
-          <button className="btn ws-btn-full" type="button" disabled={!outBlob || recording} onClick={download}>
-            <Icon name="download" size={14} />{c.download}
-          </button>
-        </WsSection>
+
       </WsAside>
     </>
   );

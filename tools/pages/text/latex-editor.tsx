@@ -70,12 +70,12 @@ export default function LatexEditorPage({ locale }: PageProps) {
               ) : undefined}
             >
               <textarea
-                className="t4-textarea"
+                className="t4-textarea latex-source"
                 aria-label="LaTeX"
                 value={tool.text}
                 onChange={(e) => tool.setText(e.target.value)}
                 spellCheck={false}
-                wrap="off"
+                wrap="soft"
               />
             </WsPanel>
             <WsPanel
@@ -86,7 +86,7 @@ export default function LatexEditorPage({ locale }: PageProps) {
                 </button>
               )}
             >
-              <div className="tk-preview tk-checker" style={{ overflow: 'auto', alignItems: 'block' }}>
+              <div className="tk-preview" style={{ overflow: 'auto', alignItems: 'block' }}>
                 {html ? (
                   <div className="latex-preview" dangerouslySetInnerHTML={{ __html: html }} />
                 ) : (
@@ -99,6 +99,9 @@ export default function LatexEditorPage({ locale }: PageProps) {
       </div>
       <style>{`
         .latex-preview { font-size: 17px; line-height: 1.7; color: var(--ink); max-width: 100%; overflow-x: auto; padding: 8px 4px; }
+        .latex-preview h2 { font-size: 1.35em; font-weight: 800; margin: .2em 0 .6em; }
+        .latex-preview h3 { font-size: 1.15em; font-weight: 700; margin: .2em 0 .5em; }
+        .latex-source { white-space: pre-wrap !important; overflow-wrap: anywhere; }
         .latex-preview .katex-display { margin: 0.8em 0; }
         @media print { body * { visibility: hidden; } .latex-preview, .latex-preview * { visibility: visible; } .latex-preview { position: absolute; inset: 0; padding: 24px; } }
       `}</style>

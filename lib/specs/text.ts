@@ -22,7 +22,19 @@ export const TEXT_SPECS: Record<string, Spec> = {
 \begin{align}
 E &= mc^2 \\
 \int_{-\infty}^{\infty} e^{-x^2}\,dx &= \sqrt{\pi}
-\end{align}`, async (c) => { const katex = await import('katex'); return { html: katex.renderToString(c.text, { displayMode: true, throwOnError: false, strict: false, trust: false }), text: c.text }; }),
+\end{align}`, async (c) => {
+    const katex = await import('katex');
+    const esc = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const tokens = c.text.split(/(\\section\*?\{[^}]*\}|\\subsection\*?\{[^}]*\})/g);
+    let html = '';
+    for (const token of tokens) {
+      const sec = token.match(/^\\(sub)?section\*?\{([^}]*)\}$/);
+      if (sec) { html += sec[1] ? '<h3>' + esc(sec[2]) + '</h3>' : '<h2>' + esc(sec[2]) + '</h2>'; continue; }
+      if (!token.trim()) continue;
+      html += katex.renderToString(token, { displayMode: true, throwOnError: false, strict: false, trust: false });
+    }
+    return { html, text: c.text };
+  }),
   'word-counter': textSpec('', (c) => { const s = T.stats(c.text); return { text: 'words: ' + s.words + '\ncharacters: ' + s.chars + '\ncjk characters: ' + s.cjk }; }),
   'line-counter': textSpec('one\ntwo\nthree', (c) => { const s = T.stats(c.text); return { text: 'lines: ' + s.lines + '\nnon-empty: ' + c.text.split('\n').filter((l) => l.trim()).length }; }),
   'paragraph-counter': textSpec('First paragraph.\n\nSecond paragraph.', (c) => { const s = T.stats(c.text); return { text: 'paragraphs: ' + s.paragraphs + '\nsentences: ' + s.sentences }; }),

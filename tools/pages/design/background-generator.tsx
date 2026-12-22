@@ -56,10 +56,10 @@ export default function BackgroundGeneratorPage({ locale }: PageProps) {
             <div className="ws-drop-body">
               <div className="tk-frame-canvas" style={{ borderRadius: 12, border: '1px solid var(--edge)' }}>
                 <div style={{ width: '100%', height: 240, borderRadius: 14, background, boxShadow: 'var(--sh)' }} />
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, justifyContent: 'center', alignItems: 'flex-end' }}>
+                <div style={{ width: '100%', maxWidth: 460, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 12, justifyItems: 'center', alignItems: 'end' }}>
                   {tiles.map((t) => (
-                    <div key={t.label} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
-                      <div style={{ width: t.w, height: t.h, borderRadius: 10, background, border: '1px solid var(--edge)', boxShadow: 'var(--sh-sm)' }} />
+                    <div key={t.label} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, minWidth: 0 }}>
+                      <div style={{ width: '100%', maxWidth: t.w, aspectRatio: `${t.w} / ${t.h}`, height: 'auto', borderRadius: 10, background, border: '1px solid var(--edge)', boxShadow: 'var(--sh-sm)' }} />
                       <small className="mono" style={{ color: 'var(--ink-3)' }}>{t.label}</small>
                     </div>
                   ))}
