@@ -72,6 +72,15 @@ code, pre, kbd, .mono, .tk-pre, .tk-code { font-family: var(--font-mono); }
   box-shadow: 0 4px 14px color-mix(in srgb, var(--cat-bg) 24%, transparent);
 }
 
+/* hero panel: neutral blue-paper gradient */
+.hero-panel {
+  background-image: linear-gradient(140deg, #e4edfb 0%, #f8f5ef 52%, var(--paper) 100%) !important;
+  border-color: #9fb7e0 !important;
+}
+html[data-theme='dark'] .hero-panel {
+  background-image: linear-gradient(140deg, color-mix(in srgb, var(--blue) 28%, var(--surface)) 0%, var(--surface) 55%, var(--paper) 100%) !important;
+  border-color: color-mix(in srgb, var(--blue) 55%, var(--edge)) !important;
+}
 html[data-theme='dark'] .cat-card,
 html[data-theme='dark'] .qa-card,
 html[data-theme='dark'] .tool-card,
@@ -166,6 +175,8 @@ html[data-theme='dark'] .side-group[data-cat] > .side-cat {
   border-radius: 18px;
   background: var(--surface);
   box-shadow: var(--sh-xl);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
   animation: pop-in .16s ease;
 }
 .skin-pop-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
