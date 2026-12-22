@@ -790,14 +790,15 @@ html[data-theme='dark'] .ws-jwt-signature > span { color: #68d39a; }
 }
 .ws-plat-search { height: 34px; margin-bottom: 10px; font-size: 12px; }
 /* ---------------- darker scrollbars (feedback round) ---------------- */
-:root { --scroll-thumb: #9a9287; --scroll-thumb-hover: #6f685f; --scroll-track: transparent; }
+:root { --scroll-thumb: #a79f95; --scroll-thumb-hover: #7c746a; --scroll-track: transparent; }
 html[data-theme='dark'] { --scroll-thumb: #3a3a42; --scroll-thumb-hover: #55555f; --scroll-track: #17171a; }
 * { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) var(--scroll-track); }
-::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: var(--scroll-track); }
-::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; min-height: 32px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); background-clip: content-box; }
 html[data-theme='dark'] ::-webkit-scrollbar-corner { background: var(--scroll-track); }
+::-webkit-scrollbar-corner { background: var(--scroll-track); }
 /* ---------------- Word Counter: single editor + stats sidebar ---------------- */
 .tool-ws[data-id='word-counter'] .ws-aside,
 .tool-ws[data-id='character-counter'] .ws-aside { width: 300px; flex-basis: 300px; }
