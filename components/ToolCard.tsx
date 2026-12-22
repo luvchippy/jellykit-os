@@ -10,7 +10,7 @@ export function ToolCard({ tool, locale, compact }: { tool: Tool; locale: Locale
   const cat = CATEGORY_MAP.get(tool.category);
   const t = (DICT[locale] ?? DICT.zh);
   return (
-    <Link className="card press tool-card" href={`${localeBase(locale)}/tools/${tool.id}/`}>
+    <Link className="card press tool-card" data-cat={tool.category} href={`${localeBase(locale)}/tools/${tool.id}/`}>
       <span className="tc-top">
         <span className="swatch" data-cat={tool.category} style={{ background: cat?.color ?? 'var(--yellow)' }}>
           <Icon name={cat?.icon ?? 'wrench'} size={13} strokeWidth={2.4} />

@@ -11,6 +11,7 @@ import type { Tool } from '@/lib/registry';
 import { Icon } from './icons';
 import { Palette } from './Palette';
 import { LocaleMenu } from './LocaleMenu';
+import { AppearanceDock, type SkinId } from './AppearanceDock';
 import { LocalBadge } from './LocalBadge';
 import { registerServiceWorker } from '@/lib/sw';
 
@@ -69,10 +70,12 @@ export function ShellClient({
   const toolId = tail.startsWith('tools/') ? tail.split('/')[1] : '';
   const activeCat = toolId ? (TOOL_MAP.get(toolId)?.category ?? '') : tail.split('/')[0];
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [skin, setSkin] = useState<SkinId>('default');
 
   useEffect(() => {
     const current = (document.documentElement.dataset.theme as 'light' | 'dark') || 'light';
     setTheme(current);
+    setSkin(document.documentElement.dataset.skin === 'glass' ? 'glass' : 'default');
     document.documentElement.lang = localeMeta(locale).htmlLang;
     document.documentElement.dir = isRtl(locale) ? 'rtl' : 'ltr';
     registerServiceWorker();
@@ -102,6 +105,12 @@ export function ShellClient({
     document.documentElement.dataset.theme = next;
     localStorage.setItem('jk-theme', next);
     setTheme(next);
+  };
+
+  const changeSkin = (next: SkinId) => {
+    setSkin(next);
+    document.documentElement.dataset.skin = next;
+    try { localStorage.setItem('jk-skin', next); } catch { /* storage can be disabled */ }
   };
 
   const base = localeBase(locale);
@@ -168,7 +177,7 @@ export function ShellClient({
               const shown = tools.slice(0, MENU_LIMIT);
               const subId = 'side-sub-' + cat.id;
               return (
-                <div className="side-group" key={cat.id} data-open={open} data-active={catActive === cat.id}>
+                <div className="side-group" key={cat.id} data-cat={cat.id} data-open={open} data-active={catActive === cat.id}>
                   <div className="side-cat">
                     <Link
                       href={base + '/' + cat.id + '/'}
@@ -276,6 +285,8 @@ export function ShellClient({
 
         <div className="scroll">{children}</div>
       </div>
+
+      <AppearanceDock locale={locale} theme={theme} onToggleTheme={toggleTheme} skin={skin} onSkinChange={changeSkin} />
 
       {paletteOpen && (
         <Palette locale={locale} onClose={() => setPaletteOpen(false)} />

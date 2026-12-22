@@ -3,6 +3,7 @@ import './globals.css';
 import './workspace.css';
 import './code.css';
 import './search.css';
+import './theme-v05.css';
 
 export const metadata: Metadata = {
   title: 'Jellykit — 550 个浏览器工具，全部在本地运行',
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#f3f0eb' };
 
 /** Applies the persisted theme before first paint. */
-const themeScript = `(function(){try{var t=localStorage.getItem('jk-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;}catch(e){}})();`;
+const themeScript = `(function(){try{var t=localStorage.getItem('jk-theme');if(!t){t=window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.dataset.theme=t;var s=localStorage.getItem('jk-skin');document.documentElement.dataset.skin=(s==='glass'?'glass':'default');}catch(e){}})();`;
 
 /**
  * Chinese is the default at the root. English / Japanese / Korean / Russian
@@ -31,10 +32,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="zh-CN" data-theme="light" suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="" />
         <link rel="stylesheet" href="/fonts/smiley/package/font.css" />
-        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cn-fontsource-lxgw-wen-kai-screen@1.0.6/font.css" />
+        <link rel="preload" href="/fonts/lxgw/LXGWNeoXiHei.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <script src="/resolver-config.js" />
+        <script src="/feedback-config.js" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
         <script dangerouslySetInnerHTML={{ __html: localeScript }} />
       </head>

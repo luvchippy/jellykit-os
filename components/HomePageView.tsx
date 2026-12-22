@@ -5,6 +5,7 @@ import { TOOLS, TOOL_MAP, type CategoryId } from '@/lib/registry';
 import { CATEGORIES, categoryName, categoryTagline } from '@/lib/categories';
 import { Icon } from './icons';
 import { PrefsCard, RecentFilesCard, FavoritesCard } from './ToolPrefs';
+import { MessageBoard } from './MessageBoard';
 import { HomeDropCard } from './HomeDropCard';
 import { shortDesc } from '@/lib/format';
 import { uiText } from '@/lib/custom-i18n';
@@ -185,6 +186,7 @@ export function HomePageView({ locale }: { locale: Locale }) {
               <div className="rail-stat"><b>{LOCALES.length}</b><span>{t.stats.locales}</span></div>
             </div>
           </div>
+          <MessageBoard locale={locale} />
           <PrefsCard locale={locale} />
         </div>
       </div>

@@ -1,3 +1,19 @@
+/* 霞鹜新晰黑 / LXGW Neo XiHei + 霞鹜新致宋 / LXGW Neo ZhiSong (SIL OFL 1.1) */
+@font-face {
+  font-family: 'LXGW Neo XiHei';
+  src: url('/fonts/lxgw/LXGWNeoXiHei.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'LXGW Neo ZhiSong';
+  src: url('/fonts/lxgw/LXGWNeoZhiSong.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ---------------------------------------------------------------
    Design tokens.
    The reference site's light theme is a warm paper (it shipped
@@ -68,10 +84,11 @@
   --header-height: 60px;
 
   --cat: var(--yellow);
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
-    'LXGW WenKai Screen', 'LXGW WenKai', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans', 'Noto Sans SC', 'Noto Sans JP',
+  --font-sans: 'LXGW Neo XiHei', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans', 'Noto Sans SC', 'Noto Sans JP',
     'Noto Sans KR', sans-serif;
-  --font-display: 'Smiley Sans Oblique', 'LXGW WenKai Screen', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: 'LXGW Neo ZhiSong', 'LXGW WenKai Screen', 'Songti SC', 'Noto Serif SC', 'SimSun', serif;
+  --font-display: 'Smiley Sans Oblique', 'LXGW Neo ZhiSong', 'Inter', ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
 }
 
@@ -297,7 +314,7 @@ kbd {
   background: var(--surface);
   color: var(--ink-3);
 }
-.side-scroll { flex: 1; overflow-y: auto; padding: 0 10px 16px; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 16%, transparent) transparent; }
+.side-scroll { flex: 1; overflow-y: auto; padding: 0 10px 16px; }
 .side-nav { display: flex; flex-direction: column; gap: 3px; }
 .side-link {
   display: flex;
@@ -1130,14 +1147,16 @@ html[data-theme='dark'] {
 [data-cat='media'] { --cat-bg: var(--rose); --cat-edge: var(--rose-edge); }
 
 /* ---- slimmer scrollbars so the tool list is the hero of the sidebar ---- */
-* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 22%, transparent) transparent; }
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 22%, transparent) transparent; } }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ink) 20%, transparent); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
 ::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--ink) 38%, transparent); background-clip: content-box; }
-.side-scroll::-webkit-scrollbar { width: 4px; }
-.side-scroll::-webkit-scrollbar-thumb { border: 0; background: color-mix(in srgb, var(--ink) 14%, transparent); }
-.side-scroll::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--ink) 26%, transparent); }
+.side-scroll::-webkit-scrollbar { width: 5px; }
+.side-scroll::-webkit-scrollbar-track { background: transparent; }
+.side-scroll::-webkit-scrollbar-thumb { border: 0; border-radius: 999px; background: color-mix(in srgb, var(--ink) 16%, transparent); }
+.side-scroll:hover::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--ink) 28%, transparent); }
+.side-scroll::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--ink) 38%, transparent); }
 .scroll::-webkit-scrollbar { width: 6px; }
 
 /* ---- display typography: artful headings ---- */

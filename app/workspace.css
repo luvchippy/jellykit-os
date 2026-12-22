@@ -792,7 +792,7 @@ html[data-theme='dark'] .ws-jwt-signature > span { color: #68d39a; }
 /* ---------------- darker scrollbars (feedback round) ---------------- */
 :root { --scroll-thumb: #a79f95; --scroll-thumb-hover: #7c746a; --scroll-track: transparent; }
 html[data-theme='dark'] { --scroll-thumb: #3a3a42; --scroll-thumb-hover: #55555f; --scroll-track: #17171a; }
-* { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) var(--scroll-track); }
+@supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) var(--scroll-track); } }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: var(--scroll-track); }
 ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; min-height: 32px; }
