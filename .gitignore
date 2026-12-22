@@ -5,3 +5,5 @@ out
 next-env.d.ts
 public/vendor
 HANDOFF.md
+
+.wrangler

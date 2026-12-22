@@ -4,6 +4,8 @@ An **open-source, self-hostable browser toolbox** — 550 tools for images, PDFs
 design, business, social, security, files, utilities and media. Every tool runs **entirely in your
 browser**: no uploads, no accounts, no backend.
 
+> **v0.4** — all 550 tools now render their own standalone page component (no generic Runner fallback), with original-site-style layouts, 5-language UI copy, GIF/LaTeX/PDF analysers, and real browser recording/encoding where the engine was previously a placeholder.
+>
 > **v0.1 · 内测 0.1** — establishes the visual language (warm grey paper + warm blue accent, bright
 > category colours, rounder corners, dark theme) and the site's navigation model: collapsible
 > sidebar tool groups, a category hub with featured / popular / searchable-all sections, a
@@ -11,7 +13,7 @@ browser**: no uploads, no accounts, no backend.
 
 ## Highlights
 
-- **550 tools** in the catalogue, hundreds with a working client-side engine
+- **550 tools**, each with its own standalone page component under `tools/pages/`
 - **Sidebar tree** — every top-level tool group expands to show its most used sub-tools
 - **Category hub** — representative-colour hero, Featured cards, Popular chips, and *All tools*
   with search, sort and format filters
@@ -30,7 +32,7 @@ browser**: no uploads, no accounts, no backend.
 | Framework | Next.js 15 App Router, `output: 'export'`, React 19, TypeScript |
 | Styling | Hand-written CSS design tokens in `app/globals.css` (no Tailwind runtime) |
 | Tool engines | `lib/ops/*` pure functions + `lib/specs/*` declarative tool specs |
-| Bespoke UIs | `tools/*.tsx` (dynamic imports, e.g. `PhotoEditor.tsx`) |
+| Tool pages | `tools/pages/<category>/<id>.tsx` (one page per tool, dynamic imports) + legacy showcase components in `tools/*.tsx` |
 | Heavy lifting | Canvas, WebCrypto, WebAudio, pdf-lib, PDF.js, fflate, jsQR, JsBarcode, qrcode, lucide-react |
 | i18n | `lib/i18n.ts`, `en / zh / ja / ko / ru` |
 | Deploy | Cloudflare Pages (`wrangler pages deploy out`) or any static host |
@@ -59,7 +61,8 @@ lib/
   ops/*.ts                 engines: text, codec, json, csv, units, calc, date, color, css, net,
                            ids, image, pdf, archive, qr, audio, video, doc
   i18n.ts                  en / zh / ja / ko / ru dictionaries
-tools/                     hand-built showcase tools (dynamic imports)
+tools/                     legacy hand-built showcase tools (dynamic imports)
+tools/pages/               one standalone page component per tool (535 new pages)
 ```
 
 ## Add a tool

@@ -925,3 +925,66 @@ html[data-theme='dark'] .jt-val { color: #a5d6ff; }
   .md-grid[data-view='split'] .ws-panel { min-height: 280px; max-height: 52dvh; }
   .md-preview { padding: 14px; }
 }
+
+/* ── v0.4 shared tool-page primitives ─────────────────────────────── */
+.ws-main--scroll { overflow: auto; align-items: flex-start; }
+.tk-page { width: 100%; max-width: 896px; margin: 0 auto; padding: 10px 14px 28px; display: flex; flex-direction: column; gap: 16px; }
+.tk-page--wide { max-width: 1152px; }
+.tk-card { flex: none; overflow: hidden; border: 1.5px solid var(--edge); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sh-sm); }
+.tk-card-body { min-height: 0; }
+.tk-card-body--pad { padding: 16px; }
+.tk-card-body--flush { background: var(--field); }
+.tk-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; padding: 16px; }
+.tk-form--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tk-form .ws-field { min-width: 0; }
+.tk-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.tk-toolbar-end { margin-inline-start: auto; }
+.tk-actions-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.tk-note { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--ink-3); }
+.tk-result-row { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 11px 14px; border-bottom: 1px solid var(--edge); font-size: 13px; }
+.tk-result-row:last-child { border-bottom: 0; }
+.tk-result-row > span { color: var(--ink-3); flex: none; }
+.tk-result-row > strong { font-weight: 700; color: var(--ink); text-align: end; overflow-wrap: anywhere; }
+.tk-pre { margin: 0; padding: 14px 16px; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.65; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
+.tk-result-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tk-result-tile { display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 13px 14px; border: 1px solid var(--edge); border-radius: var(--r); background: var(--surface); }
+.tk-result-tile > span { font-size: 11.5px; font-weight: 700; color: var(--ink-3); }
+.tk-result-tile > strong { font-size: 20px; line-height: 1.3; font-weight: 800; letter-spacing: -.01em; color: var(--ink); overflow-wrap: anywhere; }
+.tk-result-tile > small { font-size: 11.5px; color: var(--ink-3); }
+.tk-result-tile--wide { grid-column: 1 / -1; }
+.tk-result-tile .mono, .tk-result-row .mono, .mono { font-family: var(--font-mono); }
+.tk-preview { flex: 1; min-height: 240px; display: grid; place-items: center; padding: 18px; background: var(--field); }
+.tk-preview img, .tk-preview canvas, .tk-preview svg, .tk-preview video { max-width: 100%; max-height: 58vh; object-fit: contain; }
+.tk-preview img { display: block; border-radius: var(--r-sm); }
+.tk-canvas { display: block; width: min(480px, 100%); height: auto; max-height: 62vh; margin: 0 auto; border: 1.5px solid var(--edge); border-radius: var(--r-lg); background: #fff; box-shadow: var(--sh); }
+.tk-canvas--pixelated { image-rendering: pixelated; }
+.tk-frame-canvas { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 320px; padding: 20px; background: var(--field); }
+.tk-checker { background-image: linear-gradient(45deg, color-mix(in srgb, var(--ink) 7%, transparent) 25%, transparent 25%), linear-gradient(-45deg, color-mix(in srgb, var(--ink) 7%, transparent) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, color-mix(in srgb, var(--ink) 7%, transparent) 75%), linear-gradient(-45deg, transparent 75%, color-mix(in srgb, var(--ink) 7%, transparent) 75%); background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; }
+.tk-file-card { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--edge); border-radius: var(--r); background: var(--surface); font-size: 12.5px; }
+.tk-file-card > svg { flex: none; color: var(--ink-3); }
+.tk-file-card > span { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.tk-file-card > small { flex: none; color: var(--ink-3); }
+.tk-code { margin: 0; padding: 14px 16px; border: 0; background: var(--field); font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+.tk-readonly-area { display: block; width: 100%; min-height: 160px; resize: vertical; border: 0; outline: none; background: var(--field); padding: 12px 14px; font-family: var(--font-mono); font-size: 13px; line-height: 1.62; color: var(--ink); }
+.tk-readonly-area:focus-visible { box-shadow: inset 0 0 0 3px var(--accent); }
+.tk-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px 16px; }
+.tk-metric { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tk-metric > span { font-size: 11.5px; font-weight: 700; color: var(--ink-3); }
+.tk-metric > strong { font-size: 22px; line-height: 1.25; font-weight: 800; color: var(--ink); overflow-wrap: anywhere; }
+.tk-split { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 0; flex: 1; min-height: 0; }
+.tk-split-main { min-width: 0; min-height: 0; overflow: auto; padding: 12px; display: flex; }
+.tk-split-main > .ws-panel { flex: 1; }
+.tk-empty-hint { padding: 24px; text-align: center; color: var(--ink-3); font-size: 13px; }
+.tk-time { font-family: var(--font-mono); font-size: clamp(34px, 7vw, 64px); font-weight: 800; letter-spacing: -.03em; line-height: 1.1; text-align: center; padding: 22px 12px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tk-center-text { text-align: center; }
+.tk-scroll { max-height: 60vh; overflow: auto; }
+.tk-quiet { color: var(--ink-3); }
+@media (max-width: 760px) {
+  .tk-page { padding: 6px 2px 22px; gap: 12px; }
+  .tk-form, .tk-form--3, .tk-result-grid, .tk-split { grid-template-columns: 1fr; }
+  .tk-split > aside { border-inline-start: 0; border-top: 1px solid var(--edge); }
+  .tk-result-tile > strong { font-size: 18px; }
+}
+@media (prefers-color-scheme: dark) {
+  .tk-result-tile { background: var(--surface); }
+}

@@ -1,11 +1,13 @@
 import type { Spec } from '@/lib/runner/types';
-import { pdfOp, pdfInfo } from '@/lib/ops/pdf';
+import { pdfOp, pdfInfo, pdfColorInfo, pdfWordCount } from '@/lib/ops/pdf';
 import { f, fileSpec, runSpec } from './helpers';
 
 const op = (name: string, fields: import('@/lib/runner/types').FieldDef[] = [], multiple = false): Spec =>
   fileSpec('application/pdf', async (c) => ({ files: await pdfOp(name, c.files, c.opts, c.text) }), fields, multiple);
 
 export const PDF_SPECS: Record<string, Spec> = {
+  'pdf-color-space': fileSpec('application/pdf', async (c) => ({ text: await pdfColorInfo(c.files[0]) })),
+  'pdf-word-counter': fileSpec('application/pdf', async (c) => ({ text: await pdfWordCount(c.files[0]) })),
   'pdf-merge': op('merge', [], true),
   'pdf-split': op('split', [f.text('ranges', 'Ranges (1-3;4-6, leave empty for every page)', '')]),
   'pdf-rotate': op('rotate', [f.select('angle', 'Angle', [['90', '90°'], ['180', '180°'], ['270', '270°'], ['-90', '-90°']]), f.text('pages', 'Pages', '')]),

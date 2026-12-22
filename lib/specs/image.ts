@@ -1,11 +1,13 @@
 import type { Spec } from '@/lib/runner/types';
 import { applyOp, imageInfo } from '@/lib/ops/image';
+import { imagesToGif } from '@/lib/ops/gif';
 import { f, fileSpec, runSpec } from './helpers';
 
 const op = (name: string, fields: import('@/lib/runner/types').FieldDef[] = [], multiple = false): Spec =>
   fileSpec('image/*', async (c) => ({ files: await applyOp(c.files[0], name, { ...c.opts, __files: c.files } as never) }), fields, multiple || name === 'combine');
 
 export const IMAGE_SPECS: Record<string, Spec> = {
+  'gif-maker': fileSpec('image/*', async (c) => ({ files: await imagesToGif(c.files, { delay: Number(c.opts.delay ?? 120), width: Number(c.opts.width ?? 480), loop: c.opts.loop !== false }) }), [f.num('delay', 'Delay (ms)', 120, 20, 2000), f.num('width', 'Max width (px)', 480, 0, 2000), f.check('loop', 'Loop', true)], true),
   'image-compress': op('convert', [f.select('format', 'Format', [['jpg', 'JPEG'], ['webp', 'WebP'], ['png', 'PNG']], 'jpg'), f.range('quality', 'Quality', 78, 20, 100)]),
   'image-convert': op('convert', [f.select('format', 'Format', [['png', 'PNG'], ['jpg', 'JPEG'], ['webp', 'WebP'], ['avif', 'AVIF']]), f.range('quality', 'Quality', 90, 20, 100)]),
   'image-optimizer': op('convert', [f.select('format', 'Format', [['webp', 'WebP'], ['avif', 'AVIF']]), f.range('quality', 'Quality', 70, 20, 100)]),

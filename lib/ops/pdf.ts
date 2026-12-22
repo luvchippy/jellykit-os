@@ -1,4 +1,4 @@
-import { PDFDocument, StandardFonts, degrees, rgb } from 'pdf-lib';
+import { PDFDocument, PDFName, PDFArray, PDFDict, StandardFonts, degrees, rgb } from 'pdf-lib';
 import type { OutFile } from '@/lib/runner/types';
 
 const load = async (file: File) => PDFDocument.load(await file.arrayBuffer(), { ignoreEncryption: true });
@@ -261,4 +261,97 @@ export async function pdfInfo(file: File): Promise<string> {
   const pages = doc.getPages();
   const sizes = pages.slice(0, 3).map((p) => Math.round(p.getWidth()) + '×' + Math.round(p.getHeight()));
   return ['file: ' + file.name, 'size: ' + file.size + ' bytes', 'pages: ' + doc.getPageCount(), 'first page sizes: ' + sizes.join(', '), 'title: ' + (doc.getTitle() ?? '—'), 'author: ' + (doc.getAuthor() ?? '—'), 'producer: ' + (doc.getProducer() ?? '—')].join('\n');
+}
+
+
+/** Inspect image colour spaces and annotation types without changing the file. */
+export async function pdfColorInfo(file: File): Promise<string> {
+  const doc = await PDFDocument.load(await file.arrayBuffer(), { ignoreEncryption: true });
+  const spaces: Record<string, number> = {};
+  const annotations: Record<string, number> = {};
+  let images = 0;
+  const bump = (map: Record<string, number>, key: string) => { map[key] = (map[key] ?? 0) + 1; };
+  const spaceLabel = (cs: unknown): string => {
+    if (cs instanceof PDFName) return cs.toString().replace(/^\//, '');
+    if (cs instanceof PDFArray) {
+      const first = cs.lookup(0);
+      let name = first instanceof PDFName ? first.toString().replace(/^\//, '') : 'Unknown';
+      if (name === 'ICCBased') {
+        try {
+          const stream = cs.lookup(1) as unknown as { dict?: PDFDict };
+          const n = stream?.dict?.get(PDFName.of('N'));
+          const channels = n ? String(n) : '';
+          name = 'ICCBased' + (channels === '1' ? ' (Gray)' : channels === '3' ? ' (RGB)' : channels === '4' ? ' (CMYK)' : '');
+        } catch { /* keep generic label */ }
+      }
+      return name;
+    }
+    return 'Unknown';
+  };
+  for (const [, obj] of doc.context.enumerateIndirectObjects()) {
+    const dict = (obj as unknown as { get?: unknown }).get ? (obj as unknown as PDFDict) : (obj as unknown as { dict?: PDFDict }).dict;
+    if (!dict || typeof dict.get !== 'function') continue;
+    const subtype = dict.get(PDFName.of('Subtype'));
+    if (subtype && subtype.toString() === '/Image') {
+      images += 1;
+      bump(spaces, spaceLabel(dict.get(PDFName.of('ColorSpace'))));
+    }
+  }
+  for (const page of doc.getPages()) {
+    const annots = page.node.lookupMaybe(PDFName.of('Annots'), PDFArray);
+    if (!annots) continue;
+    for (let i = 0; i < annots.size(); i++) {
+      const annot = annots.lookupMaybe(i, PDFDict);
+      if (!annot) continue;
+      const subtype = annot.get(PDFName.of('Subtype'));
+      bump(annotations, subtype ? subtype.toString().replace(/^\//, '') : 'Unknown');
+    }
+  }
+  const lines: string[] = [
+    'Pages: ' + doc.getPageCount(),
+    'Images: ' + images,
+    'Image colour spaces:',
+  ];
+  const spaceEntries = Object.entries(spaces).sort((a, b) => b[1] - a[1]);
+  if (spaceEntries.length) spaceEntries.forEach(([name, count]) => lines.push('  ' + name + ': ' + count));
+  else lines.push('  none');
+  const annotTotal = Object.values(annotations).reduce((sum, n) => sum + n, 0);
+  lines.push('Annotations: ' + annotTotal);
+  const annotEntries = Object.entries(annotations).sort((a, b) => b[1] - a[1]);
+  if (annotEntries.length) annotEntries.forEach(([name, count]) => lines.push('  ' + name + ': ' + count));
+  else lines.push('  none');
+  return lines.join('\n');
+}
+
+/** Count words, characters and reading time in a text PDF using PDF.js. */
+export async function pdfWordCount(file: File): Promise<string> {
+  const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
+  pdfjs.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.mjs';
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const countWords = (text: string) => {
+    const latin = (text.match(/[A-Za-z0-9]+(?:['\u2019-][A-Za-z0-9]+)*/g) ?? []).length;
+    const cjk = (text.match(/[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]/g) ?? []).length;
+    return latin + cjk;
+  };
+  const pages: { page: number; words: number; chars: number }[] = [];
+  let all = '';
+  for (let i = 1; i <= doc.numPages; i++) {
+    const page = await doc.getPage(i);
+    const content = await page.getTextContent();
+    const text = content.items.map((item) => ('str' in item ? item.str : '')).join(' ');
+    all += text + '\n';
+    pages.push({ page: i, words: countWords(text), chars: [...text.replace(/\s+/g, '')].length });
+  }
+  const words = countWords(all);
+  const chars = [...all.replace(/\s+/g, '')].length;
+  const lines = [
+    'Pages: ' + doc.numPages,
+    'Words: ' + words,
+    'Characters: ' + chars,
+    'Characters without spaces: ' + chars,
+    'Reading time: ' + Math.max(1, Math.round(words / 220)) + ' min',
+    'Pages detail:',
+    ...pages.map((p) => '  ' + p.page + ': ' + p.words + ' words, ' + p.chars + ' chars'),
+  ];
+  return lines.join('\n');
 }

@@ -18,6 +18,11 @@ export const TEXT_SPECS: Record<string, Spec> = {
   'path-case': textSpec('hello world example', (c) => ({ text: T.changeCase(c.text, 'path') })),
   'case-converter': textSpec(SAMPLE, (c) => ({ text: ['UPPER: ' + c.text.toUpperCase(), 'lower: ' + c.text.toLowerCase(), 'Title: ' + T.changeCase(c.text, 'title'), 'Sentence: ' + T.changeCase(c.text, 'sentence'), 'camel: ' + T.changeCase(c.text, 'camel'), 'snake: ' + T.changeCase(c.text, 'snake'), 'kebab: ' + T.changeCase(c.text, 'kebab')].join('\n') })),
   'character-counter': textSpec('', (c) => { const s = T.stats(c.text); return { text: Object.entries(s).map(([k, v]) => k + ': ' + v).join('\n') }; }),
+  'latex-editor': textSpec(String.raw`\section*{Hello, LaTeX}
+\begin{align}
+E &= mc^2 \\
+\int_{-\infty}^{\infty} e^{-x^2}\,dx &= \sqrt{\pi}
+\end{align}`, async (c) => { const katex = await import('katex'); return { html: katex.renderToString(c.text, { displayMode: true, throwOnError: false, strict: false, trust: false }), text: c.text }; }),
   'word-counter': textSpec('', (c) => { const s = T.stats(c.text); return { text: 'words: ' + s.words + '\ncharacters: ' + s.chars + '\ncjk characters: ' + s.cjk }; }),
   'line-counter': textSpec('one\ntwo\nthree', (c) => { const s = T.stats(c.text); return { text: 'lines: ' + s.lines + '\nnon-empty: ' + c.text.split('\n').filter((l) => l.trim()).length }; }),
   'paragraph-counter': textSpec('First paragraph.\n\nSecond paragraph.', (c) => { const s = T.stats(c.text); return { text: 'paragraphs: ' + s.paragraphs + '\nsentences: ' + s.sentences }; }),

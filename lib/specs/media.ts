@@ -1,6 +1,7 @@
 import type { Spec } from '@/lib/runner/types';
 import { audioOp, audioInfo } from '@/lib/ops/audio';
 import { videoFrames, videoInfo, videoThumb, audioFromVideo } from '@/lib/ops/video';
+import { imagesToGif } from '@/lib/ops/gif';
 import { f, fileSpec } from './helpers';
 
 const audio = (name: string, fields: import('@/lib/runner/types').FieldDef[] = [], accept = 'audio/*'): Spec =>
@@ -34,7 +35,7 @@ export const MEDIA_SPECS: Record<string, Spec> = {
   'video-thumbnails': fileSpec('video/*', async (c) => ({ files: await videoFrames(c.files[0], Number(c.opts.count ?? 6), 'jpeg') }), [f.num('count', 'Thumbnails', 6, 1, 24)]),
   'video-to-gif': fileSpec('video/*', async (c) => ({ files: await videoFrames(c.files[0], Number(c.opts.count ?? 10), 'png'), note: 'Frame sequence exported; assemble them into a GIF in the GIF maker.' }), [f.num('count', 'Frames', 10, 2, 30)]),
   'gif-frames': fileSpec('image/gif', async (c) => ({ files: await videoFrames(c.files[0], 6, 'png') })),
-  'gif-maker-media': fileSpec('image/*', async (c) => ({ text: 'GIF encoding is not bundled yet; use the frame export and an external encoder.' }), [], true),
+  'gif-maker-media': fileSpec('image/*', async (c) => ({ files: await imagesToGif(c.files, { delay: Number(c.opts.delay ?? 120), width: Number(c.opts.width ?? 480), loop: c.opts.loop !== false }) }), [f.num('delay', 'Delay (ms)', 120, 20, 2000), f.num('width', 'Max width (px)', 480, 0, 2000), f.check('loop', 'Loop', true)], true),
   'video-trim': fileSpec('video/*', async (c) => ({ files: await videoThumb(c.files[0], Number(c.opts.start ?? 0)), note: 'This build exports a poster frame; trimming needs WebCodecs re-encoding which is not bundled yet.' }), [f.num('start', 'Start (s)', 0, 0, 3600)]),
   'video-converter': fileSpec('video/*', async (c) => ({ text: await videoInfo(c.files[0]) })),
   'video-compress': fileSpec('video/*', async (c) => ({ text: await videoInfo(c.files[0]), note: 'Video re-encoding is not bundled in this build.' })),

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { uiText } from '@/lib/custom-i18n';
 import type { Locale } from '@/lib/i18n';
 import { wsCopy } from '@/lib/ws-copy';
@@ -10,8 +10,13 @@ import { WorkspaceActions, WorkspaceStatus, WsAside, WsEmpty, WsPanel, WsSection
 export function TimestampConverter({ locale }: { locale: Locale }) {
   const c = wsCopy(locale);
   const zh = locale === 'zh';
-  const [value, setValue] = useState(String(Math.floor(Date.now() / 1000)));
+  const [value, setValue] = useState('');
   const [copied, setCopied] = useState('');
+  const [tz, setTz] = useState('UTC');
+  useEffect(() => {
+    setValue(String(Math.floor(Date.now() / 1000)));
+    setTz(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC');
+  }, []);
 
   const num = Number(value.trim());
   const valid = value.trim() !== '' && Number.isFinite(num);
@@ -74,7 +79,7 @@ export function TimestampConverter({ locale }: { locale: Locale }) {
           <button className="btn ws-btn-full" type="button" disabled={!ok} onClick={() => copy(iso, 'iso')}><Icon name="copy" size={14} />{uiText(locale, '复制 ISO 时间', 'Copy ISO time')}</button>
         </WsSection>
         <WsSection title={uiText(locale, '时区', 'Time zone')}>
-          <p className="ws-aside-hint">{Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'} · {uiText(locale, '自动使用当前设备时区', 'uses this device’s time zone automatically')}</p>
+          <p className="ws-aside-hint">{tz} · {uiText(locale, '自动使用当前设备时区', 'uses this device’s time zone automatically')}</p>
         </WsSection>
         <WsSection title={c.about}>
           <dl className="ws-about"><div><dt>ID</dt><dd className="mono">timestamp-converter</dd></div></dl>

@@ -134,5 +134,5 @@ export function formatJwtTime(value: unknown): string {
   if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
   const date = new Date(value * 1000);
   if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleString();
+  return date.toISOString().slice(0, 19).replace('T', ' ') + ' UTC';
 }
