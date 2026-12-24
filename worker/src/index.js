@@ -1,14 +1,5 @@
 // Jellykit resolver Worker — Cloudflare Workers (ES modules, no npm dependencies).
-// Endpoints: POST /api/resolve { url }, GET /api/download?token=..., GET /api/config
-
-const DEFAULT_IMAGEBED = 'https://example.com';
-
-/** Plain (non-secret) Worker variable `imagebed`; falls back to the placeholder. */
-function imagebedUrl(env) {
-  const raw = env && env.imagebed;
-  const value = typeof raw === 'string' ? raw.trim() : '';
-  return value || DEFAULT_IMAGEBED;
-}
+// Endpoints: POST /api/resolve { url }, GET /api/download?token=..., POST /api/message { message }
 
 const UA_MOBILE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 const UA_DESKTOP = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
@@ -403,14 +394,56 @@ async function handleDownload(request, env) {
   return new Response(res.body, { status: res.status, headers: out });
 }
 
+const TELEGRAM_MAX = 2000;
+
+function telegramConfig(env) {
+  const token = env && typeof env.TELEGRAM_BOT_TOKEN === 'string' ? env.TELEGRAM_BOT_TOKEN.trim() : '';
+  const chatId = env && env.TELEGRAM_CHAT_ID !== undefined && env.TELEGRAM_CHAT_ID !== null ? String(env.TELEGRAM_CHAT_ID).trim() : '';
+  return { token, chatId };
+}
+
+async function sendTelegramMessage(env, text) {
+  const { token, chatId } = telegramConfig(env);
+  if (!token || !chatId) return { ok: false, status: 503, error: '服务端尚未配置 Telegram 机器人（TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID）' };
+  let res;
+  try {
+    res = await fetchWithTimeout('https://api.telegram.org/bot' + token + '/sendMessage', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: chatId, text, disable_web_page_preview: true }),
+    }, 10000);
+  } catch (e) {
+    return { ok: false, status: 502, error: 'Telegram 请求失败：' + (e instanceof Error ? e.message : String(e)) };
+  }
+  let data = null;
+  try { data = await res.json(); } catch { /* non-JSON response */ }
+  if (!res.ok || !data || data.ok !== true) {
+    const desc = data && data.description ? data.description : 'HTTP ' + res.status;
+    return { ok: false, status: 502, error: 'Telegram 发送失败：' + desc };
+  }
+  return { ok: true };
+}
+
+async function handleMessage(request, env) {
+  let body;
+  try { body = await request.json(); } catch { return json({ ok: false, error: '请求体必须是 JSON，例如 {"message":"..."}' }, 400, env, request); }
+  const raw = body && typeof body.message === 'string' ? body.message : '';
+  const message = raw.trim();
+  if (!message) return json({ ok: false, error: '留言内容不能为空' }, 400, env, request);
+  if (Array.from(message).length > TELEGRAM_MAX) return json({ ok: false, error: '留言不能超过 2000 字' }, 400, env, request);
+  const result = await sendTelegramMessage(env, '📮 Jellykit 留言板\n\n' + message);
+  if (!result.ok) return json({ ok: false, error: result.error }, result.status, env, request);
+  return json({ ok: true }, 200, env, request);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(env, request) });
-    if (url.pathname === '/health') return json({ ok: true, service: 'jellykit-resolver', version: '1.0.0', imagebed: imagebedUrl(env), time: new Date().toISOString() }, 200, env, request);
-    if (url.pathname === '/api/config' && request.method === 'GET') return json({ ok: true, imagebed: imagebedUrl(env) }, 200, env, request);
+    if (url.pathname === '/health') return json({ ok: true, service: 'jellykit-resolver', version: '1.0.0', time: new Date().toISOString() }, 200, env, request);
     if (url.pathname === '/api/resolve' && request.method === 'POST') { try { return await handleResolve(request, env); } catch (e) { return json({ ok: false, error: e instanceof Error ? e.message : String(e) }, 500, env, request); } }
     if (url.pathname === '/api/download' && request.method === 'GET') { try { return await handleDownload(request, env); } catch (e) { return json({ ok: false, error: e instanceof Error ? e.message : String(e) }, 500, env, request); } }
-    return json({ ok: false, error: 'Not found. Use GET /api/config, POST /api/resolve or GET /api/download.' }, 404, env, request);
+    if (url.pathname === '/api/message' && request.method === 'POST') { try { return await handleMessage(request, env); } catch (e) { return json({ ok: false, error: e instanceof Error ? e.message : String(e) }, 500, env, request); } }
+    return json({ ok: false, error: 'Not found. Use POST /api/resolve, GET /api/download or POST /api/message.' }, 404, env, request);
   },
 };

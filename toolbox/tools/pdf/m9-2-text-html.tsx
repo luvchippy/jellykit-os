@@ -207,6 +207,7 @@ function PdfTextHtmlTool({
               {mode === 'html' && viewMode === 'primary' ? (
                 <div
                   data-testid="pdf-html-preview"
+                  data-no-i18n=""
                   className="p-5 bg-white text-[#111111] border-2 border-[#111111] rounded prose max-w-none text-sm leading-relaxed space-y-3"
                   dangerouslySetInnerHTML={{ __html: result.bodyHtml }}
                 />

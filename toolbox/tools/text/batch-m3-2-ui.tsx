@@ -463,7 +463,7 @@ export default function TextAnalyzeToolsUi({ tool, initialFile, onClearInitialFi
               </div>
               <pre data-testid="whitespace-overlay" className="p-3 bg-[var(--bg-subtle)] border border-[var(--ink)] rounded font-mono-jk text-sm whitespace-pre-wrap break-all min-h-[160px] max-h-72 overflow-y-auto jk-scroll-area">
                 {wsResult.tokens.length === 0 ? (
-                  <span className="text-[var(--ink-muted)]">Invisible glyphs will appear here...</span>
+                  <span className="text-[var(--ink-muted)]" data-allow-i18n="">Invisible glyphs will appear here...</span>
                 ) : (
                   wsResult.tokens.map((tok, i) => <span key={i} className={tokenBadgeClass(tok)}>{tok.display}</span>)
                 )}

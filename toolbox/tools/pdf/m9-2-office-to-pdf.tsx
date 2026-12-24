@@ -219,6 +219,7 @@ export function DocxToPdfTool({
               <div className="font-mono-jk text-xs font-bold uppercase">Extracted Document Structure</div>
               <div
                 data-testid="docx-html-preview"
+                data-no-i18n=""
                 className="p-4 bg-white text-[#111111] border-2 border-[#111111] rounded text-sm space-y-2 max-h-60 overflow-auto"
                 dangerouslySetInnerHTML={{ __html: htmlPreview }}
               />

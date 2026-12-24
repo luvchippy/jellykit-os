@@ -94,7 +94,7 @@ export function DocsView({ locale }: { locale: Locale }) {
 
           <h3>{D('workerImagebedTitle')}</h3>
           <p>{D('workerImagebedBody')}</p>
-          <CodeBlock code={'[vars]\nimagebed = "https://example.com"'} language="ini" title="worker/wrangler.toml" copyLabel={copy} copiedLabel={copied} />
+          <CodeBlock code={'# Cloudflare Pages → Settings → Environment variables (Production)\nimagebed = https://your-image-host.example.com'} language="bash" title="Cloudflare Pages" copyLabel={copy} copiedLabel={copied} />
         </section>
 
         <section className="docs-card">

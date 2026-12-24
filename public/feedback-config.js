@@ -1,8 +1,9 @@
 // Feedback / message-board delivery.
-// Leave `endpoint` empty (default) to open the visitor's mail app with the
-// message pre-filled to the author's inbox. The address itself lives in
-// components/MessageBoard.tsx (not exposed in page copy). If you later deploy
-// an email relay that accepts { message } as JSON, put its URL here.
+// By default the message board posts to /api/message — the Cloudflare Pages
+// Function in functions/api/message.js, or the resolver Worker's /api/message
+// when public/resolver-config.js points to a Worker. Put an absolute URL here
+// only if you want to override that with your own relay that accepts
+// { message } as JSON.
 window.__JK_FEEDBACK__ = {
   endpoint: ''
 };

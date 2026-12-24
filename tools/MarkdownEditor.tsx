@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import katex from 'katex';
@@ -124,9 +124,13 @@ export function MarkdownEditor({ locale }: { locale: Locale }) {
   const [breaks, setBreaks] = useState(false);
   const [view, setView] = useState<'split' | 'editor' | 'preview'>('split');
   const [copied, setCopied] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const html = useMemo(() => renderMarkdown(text, gfm, breaks), [text, gfm, breaks]);
+  // Render Markdown only after hydration so the server HTML and the first client
+  // render match (DOMPurify needs a browser DOM).
+  useEffect(() => { setMounted(true); }, []);
+  const html = useMemo(() => (mounted ? renderMarkdown(text, gfm, breaks) : ''), [mounted, text, gfm, breaks]);
   const words = useMemo(() => (text.trim() ? text.trim().split(/\s+/).length : 0), [text]);
   const lines = useMemo(() => (text ? text.split(/\r?\n/).length : 0), [text]);
   const chars = useMemo(() => [...text].length, [text]);

@@ -5,10 +5,9 @@ const nextConfig = {
   // The reference site is a pure static export served from a CDN.
   output: 'export',
   trailingSlash: true,
-  // Build-time configuration:
-  //   imagebed      optional fallback for the homepage image-host button; the
-  //                   primary value comes from the Worker's plain `imagebed`
-  //                   variable via GET /api/config.
+  // Build-time configuration (set in Cloudflare Pages → Settings → Environment variables):
+  //   imagebed      URL the homepage image-host button links to; defaults to
+  //                   https://example.com when unset or invalid.
   //   resolver_base optional base URL of the Cloudflare Worker; an alternative
   //                   to editing public/resolver-config.js.
   env: {

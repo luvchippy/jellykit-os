@@ -1,6 +1,6 @@
 # Jellykit Resolver Worker 配置教程
 
-这个目录是「主流热门平台解析」的服务端：一个**零依赖的 Cloudflare Worker**，负责把分享链接解析成公开元数据与直链下载地址，并代理下载（自动补平台需要的 Referer）。
+这个目录是「主流热门平台解析」的服务端：一个**零依赖的 Cloudflare Worker**，负责把分享链接解析成公开元数据与直链下载地址，并代理下载（自动补平台需要的 Referer）；同时也提供留言板的 Telegram 转发接口。
 
 > 本项目当前已部署的示例地址：`https://jellykit-resolver.<your-subdomain>.workers.dev`
 > 前端在 `public/resolver-config.js` 里读取它；你换成自己的 Worker 地址即可。
@@ -17,11 +17,14 @@
                                      ◀── 标题、作者、封面、直链
 点击“下载”  ──────────────────────▶  /api/download?token=签名令牌
                                      └─ 带 Referer 拉取上游媒体，流式返回给浏览器
+留言板留言  ──────────────────────▶  /api/message
+                                     └─ Telegram Bot API sendMessage → 站主
 ```
 
 - 本地部分：只识别链接、清理 `utm_*` 等跟踪参数、提取内容 ID，**不联网**。
 - 点击「解析」后：链接会发到 Worker，Worker 请求平台公开页面/接口，返回 `media` 列表，其中每个媒体都有 `downloadUrl`（带签名、15 分钟有效）。
 - 点击「下载」：浏览器访问 `downloadUrl`，Worker 校验签名后代理拉取上游并加上 `Content-Disposition: attachment`，所以会直接保存为文件；平台需要的 Referer/UA 由 Worker 补上。
+- 留言板：点击发送后，前端把留言 POST 到 `/api/message`，Worker 调用 Telegram Bot API 把内容发给站主。`TELEGRAM_BOT_TOKEN` 只存在服务端，不写进仓库。
 - 安全：`DOWNLOAD_SECRET` 只存在 Cloudflare，不写进仓库；下载令牌带过期时间；Worker 拒绝内网地址（SSRF 防护）；前端只能通过 Worker 的 CORS 白名单调用。
 
 ## 2. 前置条件
@@ -101,26 +104,27 @@ window.__JK_RESOLVER_BASE__ = 'https://jellykit-resolver.<你的 workers.dev 子
 ```toml
 [vars]
 ALLOWED_ORIGINS = "https://your-site.pages.dev,http://127.0.0.1:4190,http://localhost:4190"
-imagebed = "https://example.com"
 ```
 
 把你的站点域名也加进去（逗号分隔）。改完 `wrangler.toml` 后要重新执行一次 `npx wrangler deploy`。
 
-### 可选：配置首页「图床」按钮（`imagebed` 变量）
+### 可选：开启留言板 Telegram 转发
 
-首页顶部的「图床」按钮会跳转到 `worker/wrangler.toml` 里 `[vars]` 的 `imagebed`：
+留言板默认 POST 到同源的 `/api/message`（Cloudflare Pages Function：`functions/api/message.js`），或在配置了 Worker 地址时兜底调用 Worker 的 `/api/message`。需要两个环境变量：
 
-```toml
-[vars]
-imagebed = "https://example.com"
+| 变量 | 类型 | 说明 |
+| --- | --- | --- |
+| `TELEGRAM_BOT_TOKEN` | Secret（加密） | `@BotFather` 创建的机器人 Token |
+| `TELEGRAM_CHAT_ID` | 明文变量 | 接收留言的 Telegram 用户/群组 ID（例如你的数字 ID 或 `@channel`） |
+
+在 Cloudflare Pages 项目 → Settings → Environment variables 里配置这两个变量（生产环境），然后重新构建即可；如果使用 Worker 兜底，则在 `worker` 目录执行：
+
+```powershell
+npx -y wrangler@4 secret put TELEGRAM_BOT_TOKEN
+npx -y wrangler@4 deploy
 ```
 
-把 `https://example.com` 换成你自己搭建的图床地址，再执行一次 `npx wrangler deploy` 即可，**不需要重新构建或重新部署站点**。
-
-- 这是普通明文变量，**不用加密**，不要用 `wrangler secret put`；也可以直接在 Cloudflare 控制台 → Workers & Pages → `jellykit-resolver` → Settings → Variables and Secrets 里修改（类型选 Text）。
-- 前端通过 `GET /api/config` 读取它，例如 `{"ok":true,"imagebed":"https://example.com"}`；未配置、地址不是 http/https 或 Worker 不可达时，按钮回退到 `https://example.com`。
-- 只支持 `http://` 与 `https://` 开头的绝对地址。
-- 站点没有连接 Worker（`public/resolver-config.js` 为空且未设置 `resolver_base`）时，前端会使用构建时环境变量 `imagebed` 的值（也可在 Cloudflare Pages / GitHub Actions 里配置），再不行才用 `https://example.com`。运行时 Worker 的 `imagebed` 优先级最高。
+并把 `TELEGRAM_CHAT_ID` 写进 `worker/wrangler.toml` 的 `[vars]`（或在 Cloudflare 控制台添加）。配置完成后可访问 `POST /api/message` 测试。
 
 ### 第 6 步：重新构建并部署站点
 
@@ -192,19 +196,15 @@ curl -X POST "$BASE/api/resolve" \
 
 校验签名与过期时间后代理上游媒体，支持浏览器 Range 请求（断点续传/拖动进度）。
 
-### `GET /api/config`
+### `POST /api/message`
 
-返回站点公开配置：
+请求：`{"message":"留言内容"}`（1–2000 字）。
 
-```json
-{ "ok": true, "imagebed": "https://example.com" }
-```
-
-`imagebed` 来自 Worker 的明文变量 `imagebed`（`worker/wrangler.toml` 的 `[vars]`），未配置时默认 `https://example.com`。首页的「图床」按钮用这个地址。
+Worker 使用服务端的 `TELEGRAM_BOT_TOKEN` 与 `TELEGRAM_CHAT_ID` 调用 Telegram Bot API，把留言转发给站主。成功返回 `{"ok":true}`；未配置变量返回 HTTP 503，Telegram 调用失败返回 HTTP 502，并带 `error` 说明。
 
 ### `GET /health`
 
-健康检查，返回服务版本、`imagebed` 配置值和当前时间。
+健康检查，返回服务版本和当前时间。
 
 ## 6. 内置支持与限制
 
@@ -240,8 +240,8 @@ UPSTREAM_PARSER_URL = "https://your-parser.example.com/resolve"
 **Q：提示缺少 DOWNLOAD_SECRET？**
 重新执行 `npx wrangler secret put DOWNLOAD_SECRET`（在 `worker` 目录）。
 
-**Q：首页「图床」按钮跳转地址不对？**
-检查 `worker/wrangler.toml` 的 `imagebed`（或 Cloudflare 控制台的 Variables），改完重新 `npx wrangler deploy`。可用 `curl "$BASE/api/config"` 确认返回值；前端未配置 Worker 地址或请求失败时会显示占位地址 `https://example.com`。
+**Q：留言发送失败 / 提示留言服务尚未配置？**
+检查部署环境是否配置了 `TELEGRAM_BOT_TOKEN`（Secret）和 `TELEGRAM_CHAT_ID`（明文）。Pages Function 在 Cloudflare Pages → Settings → Environment variables 中设置；Worker 兜底用 `wrangler secret put TELEGRAM_BOT_TOKEN` 与 `wrangler.toml` 的 `[vars]`。确认机器人已被你拉进目标会话，且 `TELEGRAM_CHAT_ID` 正确。
 
 **Q：解析成功但下载 403/502？**
 可能是上游直链过期（重新解析即可），或平台拒绝 Worker 的出口 IP。可配置 `UPSTREAM_PARSER_URL` 走自建解析服务。
@@ -255,7 +255,7 @@ npx wrangler dev
 
 ## 8. 安全与合规提醒
 
-- 不要将 `DOWNLOAD_SECRET` 写进仓库或发给别人；它只保存在 Cloudflare。
+- 不要将 `DOWNLOAD_SECRET`、`TELEGRAM_BOT_TOKEN` 写进仓库或发给别人；它们只保存在 Cloudflare。
 - 仅用于获取公开内容；不要绕过登录、付费墙或 DRM。
 - Worker 已拒绝内网地址和非法协议；如需限制访问频率，可在 Cloudflare 控制台给 Worker 添加 Rate Limiting 规则。
 - 下载令牌 15 分钟过期；如泄露可立即重新 `wrangler secret put DOWNLOAD_SECRET` 让旧令牌全部失效。

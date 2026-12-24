@@ -6,11 +6,12 @@ preview_urls = false
 
 [vars]
 ALLOWED_ORIGINS = "https://your-site.pages.dev,http://127.0.0.1:4190,http://localhost:4190"
-# 首页「图床」按钮跳转的地址。明文变量（不是 secret），换成你自己搭建的图床即可。
-imagebed = "https://example.com"
+# Message board → Telegram (the site normally uses functions/api/message.js on Pages):
+#   TELEGRAM_CHAT_ID = "123456789"
 
 # Secrets are set with:
 #   npx wrangler secret put DOWNLOAD_SECRET
+#   npx wrangler secret put TELEGRAM_BOT_TOKEN
 # Optional upstream parser (for platforms that need yt-dlp / a third-party API):
 #   UPSTREAM_PARSER_URL = "https://your-parser.example.com/resolve"
 #   UPSTREAM_API_KEY   = "..." (secret, optional)

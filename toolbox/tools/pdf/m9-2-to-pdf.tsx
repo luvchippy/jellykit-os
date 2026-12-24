@@ -559,6 +559,7 @@ export function MarkupTextToPdfTool({
             <div className="font-mono-jk text-xs font-bold uppercase">Sanitized HTML Preview</div>
             <div
               data-testid="markup-html-preview"
+              data-no-i18n=""
               className="p-4 bg-white text-[#111111] border-2 border-[#111111] rounded max-h-[320px] overflow-auto text-sm space-y-2"
               dangerouslySetInnerHTML={{ __html: renderedHtml }}
             />
