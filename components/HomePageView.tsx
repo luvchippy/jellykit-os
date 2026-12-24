@@ -6,6 +6,7 @@ import { CATEGORIES, categoryName, categoryTagline } from '@/lib/categories';
 import { Icon } from './icons';
 import { PrefsCard, RecentFilesCard, FavoritesCard } from './ToolPrefs';
 import { MessageBoard } from './MessageBoard';
+import { ImageHostLink } from './ImageHostLink';
 import { HomeDropCard } from './HomeDropCard';
 import { shortDesc } from '@/lib/format';
 import { uiText } from '@/lib/custom-i18n';
@@ -13,7 +14,6 @@ import type { CategoryMeta } from '@/lib/categories';
 import type { Tool } from '@/lib/registry';
 
 const GITHUB_URL = 'https://github.com/luvchippy/jellykit-os';
-const IMAGE_HOST_URL = 'https://example.com';
 
 const QUICK_IDS = ['photo-editor', 'image-compress', 'image-convert', 'pdf-merge', 'pdf-split', 'pdf-compress', 'csv-studio', 'json-formatter', 'password-generator', 'unit-converter', 'zip-create', 'word-counter'];
 const TOP_IDS = ['photo-editor', 'pdf-editor', 'pdf-studio', 'image-compress', 'pdf-merge', 'base64', 'image-convert', 'password-generator', 'invoice-generator', 'csv-studio', 'color-tools', 'qr-generator', 'word-counter', 'json-formatter', 'image-crop', 'hash-generator', 'video-trim', 'image-watermark', 'exif-viewer', 'unix-timestamp'];
@@ -171,7 +171,7 @@ export function HomePageView({ locale }: { locale: Locale }) {
           <p className="hero-sub">{t.hero.sub}</p>
           <div className="hero-actions">
             <a className="btn btn-primary btn-lg" href="#all-tools">{t.hero.primary}</a>
-            <a className="btn btn-lg" href={IMAGE_HOST_URL} target="_blank" rel="noreferrer"><Icon name="upload" size={15} />{t.h2.imageHost}</a>
+            <ImageHostLink className="btn btn-lg" label={t.h2.imageHost} />
             <a className="gh-cta" href={GITHUB_URL} target="_blank" rel="noreferrer"><Icon name="github" size={15} />{t.footer.star}</a>
           </div>
           <HomeDropCard locale={locale} />
@@ -316,7 +316,7 @@ export function HomePageView({ locale }: { locale: Locale }) {
         <div className="about-links">
           <a className="btn btn-primary" href={GITHUB_URL} target="_blank" rel="noreferrer"><Icon name="github" size={15} />{t.h2.aboutCta}</a>
           <Link className="btn" href={base + '/docs/'}><Icon name="book" size={15} />{t.footer.docs}</Link>
-          <a className="btn" href={IMAGE_HOST_URL} target="_blank" rel="noreferrer"><Icon name="upload" size={15} />{t.h2.imageHostCta}</a>
+          <ImageHostLink className="btn" labelTemplate={t.h2.imageHostCta} />
         </div>
       </section>
     </div>

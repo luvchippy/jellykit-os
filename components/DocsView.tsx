@@ -91,6 +91,10 @@ export function DocsView({ locale }: { locale: Locale }) {
 
           <h3>{D('workerStep7')}</h3>
           <p>{D('workerStep7Body')}</p>
+
+          <h3>{D('workerImagebedTitle')}</h3>
+          <p>{D('workerImagebedBody')}</p>
+          <CodeBlock code={'[vars]\nimagebed = "https://example.com"'} language="ini" title="worker/wrangler.toml" copyLabel={copy} copiedLabel={copied} />
         </section>
 
         <section className="docs-card">

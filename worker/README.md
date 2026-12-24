@@ -101,9 +101,25 @@ window.__JK_RESOLVER_BASE__ = 'https://jellykit-resolver.<你的 workers.dev 子
 ```toml
 [vars]
 ALLOWED_ORIGINS = "https://your-site.pages.dev,http://127.0.0.1:4190,http://localhost:4190"
+imagebed = "https://example.com"
 ```
 
 把你的站点域名也加进去（逗号分隔）。改完 `wrangler.toml` 后要重新执行一次 `npx wrangler deploy`。
+
+### 可选：配置首页「图床」按钮（`imagebed` 变量）
+
+首页顶部的「图床」按钮会跳转到 `worker/wrangler.toml` 里 `[vars]` 的 `imagebed`：
+
+```toml
+[vars]
+imagebed = "https://example.com"
+```
+
+把 `https://example.com` 换成你自己搭建的图床地址，再执行一次 `npx wrangler deploy` 即可，**不需要重新构建或重新部署站点**。
+
+- 这是普通明文变量，**不用加密**，不要用 `wrangler secret put`；也可以直接在 Cloudflare 控制台 → Workers & Pages → `jellykit-resolver` → Settings → Variables and Secrets 里修改（类型选 Text）。
+- 前端通过 `GET /api/config` 读取它，例如 `{"ok":true,"imagebed":"https://example.com"}`；未配置、地址不是 http/https 或 Worker 不可达时，按钮回退到 `https://example.com`。
+- 只支持 `http://` 与 `https://` 开头的绝对地址。
 
 ### 第 6 步：重新构建并部署站点
 
@@ -175,9 +191,19 @@ curl -X POST "$BASE/api/resolve" \
 
 校验签名与过期时间后代理上游媒体，支持浏览器 Range 请求（断点续传/拖动进度）。
 
+### `GET /api/config`
+
+返回站点公开配置：
+
+```json
+{ "ok": true, "imagebed": "https://example.com" }
+```
+
+`imagebed` 来自 Worker 的明文变量 `imagebed`（`worker/wrangler.toml` 的 `[vars]`），未配置时默认 `https://example.com`。首页的「图床」按钮用这个地址。
+
 ### `GET /health`
 
-健康检查，返回服务版本和时间。
+健康检查，返回服务版本、`imagebed` 配置值和当前时间。
 
 ## 6. 内置支持与限制
 
@@ -212,6 +238,9 @@ UPSTREAM_PARSER_URL = "https://your-parser.example.com/resolve"
 
 **Q：提示缺少 DOWNLOAD_SECRET？**
 重新执行 `npx wrangler secret put DOWNLOAD_SECRET`（在 `worker` 目录）。
+
+**Q：首页「图床」按钮跳转地址不对？**
+检查 `worker/wrangler.toml` 的 `imagebed`（或 Cloudflare 控制台的 Variables），改完重新 `npx wrangler deploy`。可用 `curl "$BASE/api/config"` 确认返回值；前端未配置 Worker 地址或请求失败时会显示占位地址 `https://example.com`。
 
 **Q：解析成功但下载 403/502？**
 可能是上游直链过期（重新解析即可），或平台拒绝 Worker 的出口 IP。可配置 `UPSTREAM_PARSER_URL` 走自建解析服务。

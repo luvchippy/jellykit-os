@@ -6,6 +6,8 @@ preview_urls = false
 
 [vars]
 ALLOWED_ORIGINS = "https://your-site.pages.dev,http://127.0.0.1:4190,http://localhost:4190"
+# 首页「图床」按钮跳转的地址。明文变量（不是 secret），换成你自己搭建的图床即可。
+imagebed = "https://example.com"
 
 # Secrets are set with:
 #   npx wrangler secret put DOWNLOAD_SECRET
