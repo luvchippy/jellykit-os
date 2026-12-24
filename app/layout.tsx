@@ -4,6 +4,8 @@ import './workspace.css';
 import './code.css';
 import './search.css';
 import './theme-v05.css';
+import './toolbox-tailwind.css';
+import './toolbox.css';
 
 export const metadata: Metadata = {
   title: 'Jellykit — 550 个浏览器工具，全部在本地运行',

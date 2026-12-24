@@ -11,7 +11,8 @@ import type { Tool } from '@/lib/registry';
 import { Icon } from './icons';
 import { Palette } from './Palette';
 import { LocaleMenu } from './LocaleMenu';
-import { AppearanceDock, type SkinId } from './AppearanceDock';
+import { SkinMenu, type SkinId } from './AppearanceDock';
+import { PageDock } from './PageDock';
 import { LocalBadge } from './LocalBadge';
 import { registerServiceWorker } from '@/lib/sw';
 
@@ -117,7 +118,7 @@ export function ShellClient({
   const catActive = activeCat && CATEGORIES.some((c) => c.id === activeCat) ? activeCat : null;
 
   return (
-    <div className="app" data-tool={toolId ? 'true' : undefined}>
+    <div className="app" data-tool={toolId ? 'true' : undefined} data-tool-id={toolId || undefined}>
       <aside className="sidebar" data-open={navOpen}>
         <div className="side-head">
           <Link href={home} className="brand" onClick={() => setNavOpen(false)}>
@@ -263,6 +264,7 @@ export function ShellClient({
           >
             <Icon name="search" size={18} />
           </button>
+          <SkinMenu locale={locale} skin={skin} onSkinChange={changeSkin} />
           <LocaleMenu
             current={locale}
             label={localeMeta(locale).label}
@@ -286,7 +288,7 @@ export function ShellClient({
         <div className="scroll">{children}</div>
       </div>
 
-      <AppearanceDock locale={locale} theme={theme} onToggleTheme={toggleTheme} skin={skin} onSkinChange={changeSkin} />
+      <PageDock locale={locale} />
 
       {paletteOpen && (
         <Palette locale={locale} onClose={() => setPaletteOpen(false)} />

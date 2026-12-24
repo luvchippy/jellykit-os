@@ -2,7 +2,7 @@
 
 这个目录是「主流热门平台解析」的服务端：一个**零依赖的 Cloudflare Worker**，负责把分享链接解析成公开元数据与直链下载地址，并代理下载（自动补平台需要的 Referer）。
 
-> 本项目当前已部署的示例地址：`https://jellykit-resolver.zht93060-7b7.workers.dev`
+> 本项目当前已部署的示例地址：`https://jellykit-resolver.<your-subdomain>.workers.dev`
 > 前端在 `public/resolver-config.js` 里读取它；你换成自己的 Worker 地址即可。
 
 ## 1. 它在整个工具里做什么？
@@ -35,7 +35,7 @@
 打开 PowerShell，进入仓库的 `worker` 目录：
 
 ```powershell
-cd D:\code\dsh\jellykit-os\worker
+cd path/to/jellykit-os/worker
 ```
 
 ### 第 1 步：登录 Cloudflare
@@ -100,7 +100,7 @@ window.__JK_RESOLVER_BASE__ = 'https://jellykit-resolver.<你的 workers.dev 子
 
 ```toml
 [vars]
-ALLOWED_ORIGINS = "https://jellykit-os-27o.pages.dev,http://127.0.0.1:4190,http://localhost:4190"
+ALLOWED_ORIGINS = "https://your-site.pages.dev,http://127.0.0.1:4190,http://localhost:4190"
 ```
 
 把你的站点域名也加进去（逗号分隔）。改完 `wrangler.toml` 后要重新执行一次 `npx wrangler deploy`。
@@ -110,7 +110,7 @@ ALLOWED_ORIGINS = "https://jellykit-os-27o.pages.dev,http://127.0.0.1:4190,http:
 在仓库根目录执行：
 
 ```powershell
-cd D:\code\dsh\jellykit-os
+cd path/to/jellykit-os
 npm ci
 npm run build
 $env:SITE_ORIGIN='https://你的站点域名'; npm run gen:sitemap

@@ -13,7 +13,7 @@ import type { CategoryMeta } from '@/lib/categories';
 import type { Tool } from '@/lib/registry';
 
 const GITHUB_URL = 'https://github.com/luvchippy/jellykit-os';
-const IMAGE_HOST_URL = 'https://img.luvz.top';
+const IMAGE_HOST_URL = 'https://example.com';
 
 const QUICK_IDS = ['photo-editor', 'image-compress', 'image-convert', 'pdf-merge', 'pdf-split', 'pdf-compress', 'csv-studio', 'json-formatter', 'password-generator', 'unit-converter', 'zip-create', 'word-counter'];
 const TOP_IDS = ['photo-editor', 'pdf-editor', 'pdf-studio', 'image-compress', 'pdf-merge', 'base64', 'image-convert', 'password-generator', 'invoice-generator', 'csv-studio', 'color-tools', 'qr-generator', 'word-counter', 'json-formatter', 'image-crop', 'hash-generator', 'video-trim', 'image-watermark', 'exif-viewer', 'unix-timestamp'];

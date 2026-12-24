@@ -3,7 +3,7 @@ import {
   Menu, Image as ImageIcon, FileText, Database, Code2, Type, Palette, Briefcase, Share2,
   ShieldCheck, Folder, Wrench, Play, Search, Clock, Star, House, PanelLeftClose,
   Sun, Moon, ChevronRight, ChevronDown, ArrowLeft, ArrowRight, ArrowUpRight, Download, Trash2, Copy, X, Languages, Check, BookOpen,
-  Sparkles, Link2, Upload, CloudOff, Lock, Zap, Layers, Plus, Wand2, ExternalLink, ImageUp,
+  Sparkles, Link2, Upload, CloudOff, Lock, Zap, Layers, Plus, Wand2, ExternalLink, ImageUp, ArrowUp, ArrowDown, MessageSquareText,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
@@ -51,6 +51,9 @@ const MAP: Record<string, LucideIcon> = {
   imageup: ImageUp,
   'arrow-right': ArrowRight,
   'arrow-up-right': ArrowUpRight,
+  'arrow-up': ArrowUp,
+  'arrow-down': ArrowDown,
+  message: MessageSquareText,
 };
 
 /** GitHub mark drawn inline so the icon set stays dependency-free. */

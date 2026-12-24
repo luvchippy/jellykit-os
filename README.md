@@ -4,7 +4,7 @@ An **open-source, self-hostable browser toolbox** — 550 tools for images, PDFs
 design, business, social, security, files, utilities and media. Every tool runs **entirely in your
 browser**: no uploads, no accounts, no backend.
 
-> **v0.5** — thicker category-tinted card borders and gradients, LXGW Neo ZhiSong (霞鹜新致宋) + Neo XiHei (霞鹜新晰黑) self-hosted fonts, a hanging message-board widget on the home page, persistent light/dark and personalization controls, a Liquid Glass skin, and a roomier All Tools grid.
+> **v0.5** — category-tinted card borders and gradients, LXGW Neo ZhiSong (霞鹜新致宋) + Neo XiHei (霞鹜新晰黑) self-hosted fonts, a hanging message-board widget on the home page, a top-bar personalization menu with a Liquid Glass skin (blue water-glass hover glow), a floating back-to-top / back-to-bottom + message-board dock, and a roomier All Tools grid. Category hub pages now share the home page's centred content width, while tool workspaces stay full-bleed. The 546 catalogue tools now use the full upstream ToolBox implementations vendored under `toolbox/` (MIT), and Photo Editor + Screenshot Studio were rebuilt to match the live site's before/after workflows.
 >
 > **v0.4** — all 550 tools now render their own standalone page component (no generic Runner fallback), with original-site-style layouts, 5-language UI copy, GIF/LaTeX/PDF analysers, and real browser recording/encoding where the engine was previously a placeholder.
 >

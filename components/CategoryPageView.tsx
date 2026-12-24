@@ -93,7 +93,7 @@ export function CategoryPageView({ cat, locale }: { cat: CategoryId; locale: str
   const title = categoryName(meta, locale);
 
   return (
-    <div className="page page--tool">
+    <div className="page page--cat">
       <div className="cat-hero" data-cat={cat}>
         <div className="cat-hero-art" aria-hidden>
           <Icon name={meta.icon} size={150} strokeWidth={1.1} />

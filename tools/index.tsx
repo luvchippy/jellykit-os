@@ -5,6 +5,8 @@ import type { Locale } from '@/lib/i18n';
 import { DICT } from '@/lib/i18n';
 import { TOOL_MAP } from '@/lib/registry';
 import { PAGES } from './pages/manifest';
+import { ToolboxTool } from '@/components/ToolboxTool';
+import { TOOL_MAP as TOOLBOX_MAP } from '@/toolbox/registry';
 
 /** Hand-built showcase tools kept from the first passes. */
 const MAP: Record<string, React.ComponentType<{ locale: Locale }>> = {
@@ -29,6 +31,12 @@ const MAP: Record<string, React.ComponentType<{ locale: Locale }>> = {
 export function ToolRuntime({ id, locale }: { id: string; locale: Locale }) {
   const t = DICT[locale] ?? DICT.zh;
   const Page = MAP[id] ?? PAGES[id];
+  // Tools ported from the upstream ToolBox source win over the old simplified pages,
+  // except for our own tools and the hand-ported ones.
+  const KEEP_OWN = new Set(['hot-platform-parser', 'jwt-studio', 'photo-editor', 'screenshot-studio']);
+  if (!KEEP_OWN.has(id) && TOOLBOX_MAP.has(id)) {
+    return <ToolboxTool id={id} locale={locale} />;
+  }
   if (!Page) {
     return (
       <div className="stub">
