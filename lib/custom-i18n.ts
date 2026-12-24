@@ -34,3 +34,23 @@ Object.assign(CUSTOM_UI.ru, {
   'files': 'файлов',
 });
 
+// Markdown editor (v0.5 rewrite).
+Object.assign(CUSTOM_UI.ja, {
+  'Markdown Input': 'Markdown 入力', 'Live Preview': 'ライブプレビュー', 'Split': '分割', 'Editor': 'エディター', 'Preview': 'プレビュー',
+  'Line breaks': '改行', 'Copy': 'コピー', 'Copied': 'コピー済み', 'Download .md': '.md をダウンロード',
+  'Load': '読み込み', 'Sample': 'サンプル', 'Clear': 'クリア', 'Write Markdown here…': 'ここに Markdown を書きます…',
+  'The preview appears here.': 'ここにプレビューが表示されます。', 'words': '単語', 'chars': '文字', 'lines': '行',
+});
+Object.assign(CUSTOM_UI.ko, {
+  'Markdown Input': 'Markdown 입력', 'Live Preview': '실시간 미리보기', 'Split': '분할', 'Editor': '편집기', 'Preview': '미리보기',
+  'Line breaks': '줄바꿈', 'Copy': '복사', 'Copied': '복사됨', 'Download .md': '.md 다운로드',
+  'Load': '불러오기', 'Sample': '예제', 'Clear': '지우기', 'Write Markdown here…': '여기에 Markdown을 작성하세요…',
+  'The preview appears here.': '여기에 미리보기가 표시됩니다.', 'words': '단어', 'chars': '문자', 'lines': '줄',
+});
+Object.assign(CUSTOM_UI.ru, {
+  'Markdown Input': 'Ввод Markdown', 'Live Preview': 'Живой предпросмотр', 'Split': 'Разделить', 'Editor': 'Редактор', 'Preview': 'Предпросмотр',
+  'Line breaks': 'Переносы строк', 'Copy': 'Копировать', 'Copied': 'Скопировано', 'Download .md': 'Скачать .md',
+  'Load': 'Загрузить', 'Sample': 'Пример', 'Clear': 'Очистить', 'Write Markdown here…': 'Пишите Markdown здесь…',
+  'The preview appears here.': 'Здесь появится предпросмотр.', 'words': 'слов', 'chars': 'симв.', 'lines': 'строк',
+});
+

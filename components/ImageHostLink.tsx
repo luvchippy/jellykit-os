@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from 'react';
 import { Icon } from './icons';
-import { DEFAULT_IMAGEBED, fetchImagebed, imagebedHost } from '@/lib/imagebed-client';
+import { FALLBACK_IMAGEBED, fetchImagebed, imagebedHost } from '@/lib/imagebed-client';
 
 /**
  * Link to the image host. The URL comes from the Worker's `imagebed` variable
- * (see lib/imagebed-client.ts); the placeholder is used until it loads.
+ * (see lib/imagebed-client.ts); the placeholder is shown until it loads.
  * `labelTemplate` may contain `{host}`, replaced with the configured hostname.
  */
 export function ImageHostLink({
@@ -20,7 +20,7 @@ export function ImageHostLink({
   labelTemplate?: string;
   iconSize?: number;
 }) {
-  const [url, setUrl] = useState(DEFAULT_IMAGEBED);
+  const [url, setUrl] = useState(FALLBACK_IMAGEBED);
 
   useEffect(() => {
     let cancelled = false;

@@ -16,6 +16,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          imagebed: ${{ vars.imagebed }}
+          resolver_base: ${{ vars.resolver_base }}
       - run: SITE_ORIGIN=${{ vars.SITE_ORIGIN }} npm run gen:sitemap
       - name: Publish
         uses: cloudflare/wrangler-action@v3

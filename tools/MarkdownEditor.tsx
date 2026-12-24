@@ -1,85 +1,201 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { marked } from 'marked';
-import { copyText, downloadBlob } from '@/lib/format';
+import DOMPurify from 'dompurify';
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
+import { uiText } from '@/lib/custom-i18n';
 import type { Locale } from '@/lib/i18n';
+import { copyText, downloadBlob } from '@/lib/format';
 import { Icon } from '@/components/icons';
-import { CodeEditor } from '@/components/CodeEditor';
 import { WorkspaceActions, WorkspaceStatus, WsPanel } from '@/components/Workspace';
 
-const COPY: Record<string, Record<string, string>> = {
-  zh: { editor: '编辑', split: '分屏', preview: '预览', copyHtml: '复制 HTML', exportMd: '导出 .md', placeholder: '在这里写 Markdown…', previewTitle: '预览', empty: '预览会显示在这里。', words: '词', chars: '字符', copied: '已复制', copy: '复制', html: 'HTML' },
-  en: { editor: 'Editor', split: 'Split', preview: 'Preview', copyHtml: 'Copy HTML', exportMd: 'Export .md', placeholder: 'Write Markdown here…', previewTitle: 'Preview', empty: 'The preview appears here.', words: 'words', chars: 'characters', copied: 'Copied', copy: 'Copy', html: 'HTML' },
-  ja: { editor: 'エディター', split: '分割', preview: 'プレビュー', copyHtml: 'HTML をコピー', exportMd: '.md をエクスポート', placeholder: 'ここに Markdown を書きます…', previewTitle: 'プレビュー', empty: 'ここにプレビューが表示されます。', words: '単語', chars: '文字', copied: 'コピーしました', copy: 'コピー', html: 'HTML' },
-  ko: { editor: '편집', split: '분할', preview: '미리보기', copyHtml: 'HTML 복사', exportMd: '.md 내보내기', placeholder: '여기에 Markdown을 작성하세요…', previewTitle: '미리보기', empty: '여기에 미리보기가 표시됩니다.', words: '단어', chars: '문자', copied: '복사됨', copy: '복사', html: 'HTML' },
-  ru: { editor: 'Редактор', split: 'Разделённый', preview: 'Предпросмотр', copyHtml: 'Копировать HTML', exportMd: 'Экспорт .md', placeholder: 'Пишите Markdown здесь…', previewTitle: 'Предпросмотр', empty: 'Здесь появится предпросмотр.', words: 'слов', chars: 'символов', copied: 'Скопировано', copy: 'Копировать', html: 'HTML' },
+const SAMPLE_ZH = [
+  '# 本地 Markdown 工作区',
+  '',
+  '在这里写 **Markdown**，右侧实时显示安全过滤后的 HTML 与 KaTeX 公式：$E = mc^2$。',
+  '',
+  '$$',
+  '\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}',
+  '$$',
+  '',
+  '- 纯本地处理，不上传服务器',
+  '- DOMPurify 即时净化',
+].join('\n');
+
+const SAMPLE_EN = [
+  '# Local Markdown Workspace',
+  '',
+  'Write **Markdown** with live sanitized HTML and KaTeX math: $E = mc^2$.',
+  '',
+  '$$',
+  '\\sum_{k=1}^{n} k = \\frac{n(n+1)}{2}',
+  '$$',
+  '',
+  '- Zero server uploads',
+  '- Instant DOMPurify sanitization',
+].join('\n');
+
+const SAMPLE = { zh: SAMPLE_ZH, en: SAMPLE_EN };
+
+function renderKatexMath(tex: string, displayMode: boolean): string {
+  try {
+    return katex.renderToString(tex, { displayMode, throwOnError: false, strict: false, output: 'htmlAndMathml' });
+  } catch {
+    return `<code>${tex}</code>`;
+  }
+}
+
+/** Pulls $$...$$ and $...$ out before marked runs, then swaps in KaTeX HTML. */
+function preprocessMath(markdown: string): { source: string; placeholders: Map<string, string> } {
+  const placeholders = new Map<string, string>();
+  let index = 0;
+  const codeBlocks: string[] = [];
+  let text = markdown.replace(/```[\s\S]*?```|`[^`\n]+`/g, (match) => {
+    const token = `@@JKCODE_${codeBlocks.length}@@`;
+    codeBlocks.push(match);
+    return token;
+  });
+  text = text.replace(/\$\$([\s\S]+?)\$\$/g, (_match, expr: string) => {
+    const token = `@@JKMATH_${index++}@@`;
+    placeholders.set(token, `<div class="jk-katex-block">${renderKatexMath(expr.trim(), true)}</div>`);
+    return token;
+  });
+  text = text.replace(/(?<!\\)\$([^\s$][^$\n]*?[^\s$]|[^\s$])\$/g, (_match, expr: string) => {
+    const token = `@@JKMATH_${index++}@@`;
+    placeholders.set(token, renderKatexMath(expr.trim(), false));
+    return token;
+  });
+  text = text.replace(/@@JKCODE_(\d+)@@/g, (_match, n: string) => codeBlocks[Number(n)] ?? '');
+  return { source: text, placeholders };
+}
+
+function renderMarkdown(source: string, gfm: boolean, breaks: boolean): string {
+  if (typeof window === 'undefined') return '';
+  try {
+    const { source: prepared, placeholders } = preprocessMath(source);
+    let html = marked.parse(prepared, { async: false, gfm, breaks }) as string;
+    for (const [token, rendered] of placeholders.entries()) {
+      html = html.split(token).join(rendered);
+    }
+    return DOMPurify.sanitize(html, {
+      FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form'],
+      FORBID_ATTR: ['onerror', 'onload', 'onclick'],
+    });
+  } catch {
+    return '';
+  }
+}
+
+const COPY = {
+  zh: {
+    editor: 'Markdown 输入', preview: '实时预览', split: '分屏', onlyEditor: '仅编辑', onlyPreview: '仅预览',
+    gfm: 'GFM', breaks: '换行', copy: '复制', copied: '已复制', download: '下载 .md',
+    load: '载入', sample: '示例', clear: '清空', placeholder: '在这里写 Markdown…', empty: '预览会显示在这里。',
+    words: '词', chars: '字符', lines: '行', previewBadge: 'HTML',
+  },
+  en: {
+    editor: 'Markdown Input', preview: 'Live Preview', split: 'Split', onlyEditor: 'Editor', onlyPreview: 'Preview',
+    gfm: 'GFM', breaks: 'Line breaks', copy: 'Copy', copied: 'Copied', download: 'Download .md',
+    load: 'Load', sample: 'Sample', clear: 'Clear', placeholder: 'Write Markdown here…', empty: 'The preview appears here.',
+    words: 'words', chars: 'chars', lines: 'lines', previewBadge: 'HTML',
+  },
 };
 
-const SAMPLE = '# Привет, Markdown\n\nWrite on the left and preview on the right.\n\n- **Bold**, *italic* and `code`\n- [A link](https://jellykit.site/)\n\n```js\nconsole.log("Hello, Jellykit");\n```';
+type Copy = { [K in keyof typeof COPY.en]: string };
 
-function sanitizeHtml(html: string): string {
-  if (typeof window === 'undefined') return html;
-  const doc = new DOMParser().parseFromString(html, 'text/html');
-  doc.querySelectorAll('script, iframe, object, embed, form').forEach((node) => node.remove());
-  doc.querySelectorAll('*').forEach((el) => {
-    for (const attr of [...el.attributes]) {
-      if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
-      if ((attr.name === 'href' || attr.name === 'src') && /^\s*javascript:/i.test(attr.value)) el.removeAttribute(attr.name);
-    }
-  });
-  return doc.body.innerHTML;
+function getCopy(locale: Locale): Copy {
+  if (locale === 'zh') return COPY.zh;
+  const base: Copy = COPY.en;
+  return Object.fromEntries(
+    Object.keys(base).map((k) => [k, uiText(locale, (COPY.zh as Record<string, string>)[k], (base as Record<string, string>)[k])]),
+  ) as Copy;
+}
+
+function sampleFor(locale: Locale): string {
+  return locale === 'zh' ? SAMPLE.zh : SAMPLE.en;
 }
 
 export function MarkdownEditor({ locale }: { locale: Locale }) {
-  const t = COPY[locale] ?? COPY.en;
-  const [text, setText] = useState(SAMPLE);
-  const [view, setView] = useState<'editor' | 'split' | 'preview'>('split');
+  const t = getCopy(locale);
+  const [text, setText] = useState(() => sampleFor(locale));
+  const [gfm, setGfm] = useState(true);
+  const [breaks, setBreaks] = useState(false);
+  const [view, setView] = useState<'split' | 'editor' | 'preview'>('split');
   const [copied, setCopied] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
 
-  const html = useMemo(() => {
-    try {
-      const raw = marked.parse(text, { async: false, gfm: true, breaks: true }) as string;
-      return sanitizeHtml(raw);
-    } catch { return ''; }
-  }, [text]);
-  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
-  const chars = [...text].length;
+  const html = useMemo(() => renderMarkdown(text, gfm, breaks), [text, gfm, breaks]);
+  const words = useMemo(() => (text.trim() ? text.trim().split(/\s+/).length : 0), [text]);
+  const lines = useMemo(() => (text ? text.split(/\r?\n/).length : 0), [text]);
+  const chars = useMemo(() => [...text].length, [text]);
 
-  const copyHtml = async () => {
+  const copyHtml = useCallback(async () => {
+    if (!html) return;
     await copyText(html);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1400);
-  };
-  const exportMd = () => downloadBlob(new Blob([text], { type: 'text/markdown;charset=utf-8' }), 'document.md');
+  }, [html]);
 
-  const views: [typeof view, string][] = [['editor', t.editor], ['split', t.split], ['preview', t.preview]];
+  const download = () => downloadBlob(new Blob([text], { type: 'text/markdown;charset=utf-8' }), 'document.md');
+
+  const onFile = async (file: File | null | undefined) => {
+    if (!file) return;
+    setText(await file.text());
+  };
+
+  const views: [typeof view, string][] = [['split', t.split], ['editor', t.onlyEditor], ['preview', t.onlyPreview]];
 
   return (
     <>
       <WorkspaceActions>
-        <button className="ws-act ws-act-copy" type="button" onClick={copyHtml}><Icon name={copied ? 'check' : 'copy'} size={14} />{copied ? t.copied : t.copyHtml}</button>
-        <button className="ws-act ws-act-primary" type="button" onClick={exportMd}><Icon name="download" size={14} />{t.exportMd}</button>
+        <button className="ws-act ws-act-copy" type="button" onClick={copyHtml} disabled={!html}>
+          <Icon name={copied ? 'check' : 'copy'} size={14} />{copied ? t.copied : t.copy}
+        </button>
+        <button className="ws-act ws-act-primary" type="button" onClick={download}>
+          <Icon name="download" size={14} />{t.download}
+        </button>
       </WorkspaceActions>
-      <WorkspaceStatus><i className="ws-status-dot" data-tone={text ? 'ok' : undefined} aria-hidden />{words} {t.words} · {chars} {t.chars}</WorkspaceStatus>
-      <div className="ws-main">
-        <div className="md-wrap">
-          <div className="md-toolbar">
-            <div className="ws-seg t4-seg" role="radiogroup" aria-label="View">
-              {views.map(([key, label]) => <button key={key} type="button" role="radio" aria-checked={view === key} className="ws-seg-btn" data-on={view === key} onClick={() => setView(key)}>{label}</button>)}
+      <WorkspaceStatus>
+        <i className="ws-status-dot" data-tone={text ? 'ok' : undefined} aria-hidden />
+        {words} {t.words} · {chars} {t.chars} · {lines} {t.lines}
+      </WorkspaceStatus>
+      <div className="ws-main md-workspace">
+        <div className="md-shell">
+          <div className="md-head">
+            <div className="md-switch" role="tablist" aria-label={t.preview}>
+              {views.map(([key, label]) => (
+                <button key={key} type="button" role="tab" aria-selected={view === key} data-on={view === key} className="md-switch-btn" onClick={() => setView(key)}>{label}</button>
+              ))}
+            </div>
+            <div className="md-options">
+              <label className="md-check"><input type="checkbox" checked={gfm} onChange={(e) => setGfm(e.target.checked)} /><span>{t.gfm}</span></label>
+              <label className="md-check"><input type="checkbox" checked={breaks} onChange={(e) => setBreaks(e.target.checked)} /><span>{t.breaks}</span></label>
+            </div>
+            <div className="md-actions">
+              <input ref={fileRef} type="file" accept=".md,.markdown,.txt" className="sr-only" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
+              <button className="md-btn" type="button" onClick={() => fileRef.current?.click()}><Icon name="folder" size={14} />{t.load}</button>
+              <button className="md-btn" type="button" onClick={() => setText(sampleFor(locale))}><Icon name="wand" size={14} />{t.sample}</button>
+              <button className="md-btn" type="button" onClick={() => setText('')}><Icon name="trash" size={14} />{t.clear}</button>
             </div>
           </div>
           <div className="md-grid" data-view={view}>
-            {view !== 'preview' && (
-              <WsPanel title={t.editor}>
-                <CodeEditor value={text} onChange={setText} language="markdown" placeholder={t.placeholder} ariaLabel={t.editor} className="ws-code-editor" wrap />
-              </WsPanel>
-            )}
-            {view !== 'editor' && (
-              <WsPanel title={t.previewTitle} meta={`${t.html} · ${chars}`}>
-                <div className="md-preview">{html ? <div dangerouslySetInnerHTML={{ __html: html }} /> : <p className="md-empty">{t.empty}</p>}</div>
-              </WsPanel>
-            )}
+            <WsPanel title={t.editor} meta={`${lines} ${t.lines}`} className="md-panel">
+              <textarea
+                className="md-input"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                spellCheck={false}
+                aria-label={t.editor}
+                placeholder={t.placeholder}
+              />
+            </WsPanel>
+            <WsPanel title={t.preview} meta={t.previewBadge} className="md-panel">
+              <div id="md-preview-pane" className="md-preview">
+                {html ? <div dangerouslySetInnerHTML={{ __html: html }} /> : <p className="md-empty">{t.empty}</p>}
+              </div>
+            </WsPanel>
           </div>
         </div>
       </div>

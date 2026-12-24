@@ -5,7 +5,7 @@ import { Icon } from '@/components/icons';
 import { CodeBlock } from '@/components/CodeBlock';
 
 export const GITHUB_URL = 'https://github.com/luvchippy/jellykit-os';
-const WORKER_URL = 'https://jellykit-resolver.你的子域.workers.dev';
+const WORKER_URL = 'https://jellykit-resolver.your-subdomain.workers.dev';
 
 export function DocsView({ locale }: { locale: Locale }) {
   const t = DICT[locale] ?? DICT.zh;
@@ -86,7 +86,7 @@ export function DocsView({ locale }: { locale: Locale }) {
 
           <h3>{D('workerStep6')}</h3>
           <p>{D('workerStep6Body')}</p>
-          <CodeBlock code={`window.__JK_RESOLVER_BASE__ = "${WORKER_URL}";`} language="javascript" title="public/resolver-config.js" copyLabel={copy} copiedLabel={copied} />
+          <CodeBlock code={`window.__JK_RESOLVER_BASE__ = 'https://your-worker.workers.dev';`} language="jsx" title="public/resolver-config.js" copyLabel={copy} copiedLabel={copied} />
           <CodeBlock code={workerStep6Cmd} language="bash" title="bash · site deploy" copyLabel={copy} copiedLabel={copied} />
 
           <h3>{D('workerStep7')}</h3>

@@ -102,6 +102,10 @@ Requires Node.js 22+.
 3. Framework preset **Next.js (Static HTML Export)**; build command
    `npm run build && npm run gen:sitemap`; output directory `out`.
 4. Environment variables: `SITE_ORIGIN=https://your.domain`, `NODE_VERSION=22`.
+   Optional build-time values: `imagebed=https://example.com` (fallback for the homepage
+   image-host button; the live value comes from the Worker's plain `imagebed` variable) and
+   `resolver_base=https://your-worker.workers.dev` (alternative to editing
+   `public/resolver-config.js`).
 5. Add your custom domain in Pages → Custom domains.
 
 **CLI:**

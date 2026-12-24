@@ -30,6 +30,7 @@ hljs.registerLanguage('yaml', yaml);
 hljs.registerLanguage('python', python);
 hljs.registerLanguage('ini', ini);
 hljs.registerLanguage('plaintext', plaintext);
+hljs.registerLanguage('jsx', javascript);
 
 export function CodeBlock({ code, language = 'bash', title, copyLabel = 'Copy', copiedLabel = 'Copied' }: { code: string; language?: string; title?: string; copyLabel?: string; copiedLabel?: string }) {
   const [copied, setCopied] = useState(false);

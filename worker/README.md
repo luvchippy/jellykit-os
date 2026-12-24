@@ -120,6 +120,7 @@ imagebed = "https://example.com"
 - 这是普通明文变量，**不用加密**，不要用 `wrangler secret put`；也可以直接在 Cloudflare 控制台 → Workers & Pages → `jellykit-resolver` → Settings → Variables and Secrets 里修改（类型选 Text）。
 - 前端通过 `GET /api/config` 读取它，例如 `{"ok":true,"imagebed":"https://example.com"}`；未配置、地址不是 http/https 或 Worker 不可达时，按钮回退到 `https://example.com`。
 - 只支持 `http://` 与 `https://` 开头的绝对地址。
+- 站点没有连接 Worker（`public/resolver-config.js` 为空且未设置 `resolver_base`）时，前端会使用构建时环境变量 `imagebed` 的值（也可在 Cloudflare Pages / GitHub Actions 里配置），再不行才用 `https://example.com`。运行时 Worker 的 `imagebed` 优先级最高。
 
 ### 第 6 步：重新构建并部署站点
 

@@ -33,7 +33,7 @@ export function ToolRuntime({ id, locale }: { id: string; locale: Locale }) {
   const Page = MAP[id] ?? PAGES[id];
   // Tools ported from the upstream ToolBox source win over the old simplified pages,
   // except for our own tools and the hand-ported ones.
-  const KEEP_OWN = new Set(['hot-platform-parser', 'jwt-studio', 'photo-editor', 'screenshot-studio']);
+  const KEEP_OWN = new Set(['hot-platform-parser', 'jwt-studio', 'photo-editor', 'screenshot-studio', 'markdown-editor']);
   if (!KEEP_OWN.has(id) && TOOLBOX_MAP.has(id)) {
     return <ToolboxTool id={id} locale={locale} />;
   }

@@ -25,10 +25,16 @@ declare global {
   interface Window { __JK_RESOLVER_BASE__?: string; }
 }
 
-/** Base URL of the Cloudflare Worker, read from /resolver-config.js at runtime. */
+/**
+ * Base URL of the Cloudflare Worker. `public/resolver-config.js` can set it at
+ * runtime; the build-time `resolver_base` environment variable (next.config.mjs)
+ * is used as a fallback for self-hosters that prefer deployment env over editing
+ * the file.
+ */
 export function resolverBase(): string {
   if (typeof window === 'undefined') return '';
-  return (window.__JK_RESOLVER_BASE__ || '').replace(/\/$/, '');
+  const raw = window.__JK_RESOLVER_BASE__ || process.env.JK_RESOLVER_BASE || '';
+  return raw.replace(/\/$/, '');
 }
 
 export async function resolveUrl(url: string): Promise<ResolvedResult> {
