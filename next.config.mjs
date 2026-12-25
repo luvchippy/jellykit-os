@@ -5,13 +5,17 @@ const nextConfig = {
   // The reference site is a pure static export served from a CDN.
   output: 'export',
   trailingSlash: true,
-  // Build-time configuration (set in Cloudflare Pages → Settings → Environment variables):
+  // Build-time configuration (set as Cloudflare Worker build variables or CI env):
   //   imagebed      URL the homepage image-host button links to; defaults to
   //                   https://example.com when unset or invalid.
+  //   message_webhook optional URL that receives message-board posts directly
+  //                   ({ "message": "..." } as JSON) so no Worker/Telegram bot is
+  //                   needed; unset means POST to the same-origin /api/message.
   //   resolver_base optional base URL of the Cloudflare Worker; an alternative
   //                   to editing public/resolver-config.js.
   env: {
     JK_IMAGEBED: process.env.imagebed ?? '',
+    JK_MESSAGE_WEBHOOK: process.env.message_webhook ?? process.env.JK_MESSAGE_WEBHOOK ?? '',
     JK_RESOLVER_BASE: process.env.resolver_base ?? process.env.JK_RESOLVER_BASE ?? '',
   },
   images: { unoptimized: true },

@@ -15,8 +15,8 @@ export function DocsView({ locale }: { locale: Locale }) {
   const copy = t.common.copy;
   const copied = t.common.copied;
   const devCmd = ['npm ci', 'npm run dev'].join('\n');
-  const deployCmd = ['npm ci', 'npm run build', 'npm run gen:sitemap', 'npx wrangler pages deploy out --project-name jellykit-os --branch main'].join('\n');
-  const workerStep6Cmd = ['npm run build', 'SITE_ORIGIN=https://你的站点 npm run gen:sitemap', 'npx wrangler pages deploy out --project-name jellykit-os --branch main'].join('\n');
+  const deployCmd = ['npm ci', 'npm run build', 'npm run gen:sitemap', 'npx wrangler deploy'].join('\n');
+  const workerStep6Cmd = ['npm run build', 'SITE_ORIGIN=https://你的站点 npm run gen:sitemap', 'npx wrangler deploy'].join('\n');
   const bashTest = [
     `curl ${WORKER_URL}/health`,
     `curl -X POST ${WORKER_URL}/api/resolve \\`,
@@ -94,7 +94,11 @@ export function DocsView({ locale }: { locale: Locale }) {
 
           <h3>{D('workerImagebedTitle')}</h3>
           <p>{D('workerImagebedBody')}</p>
-          <CodeBlock code={'# Cloudflare Pages → Settings → Environment variables (Production)\nimagebed = https://your-image-host.example.com'} language="bash" title="Cloudflare Pages" copyLabel={copy} copiedLabel={copied} />
+          <CodeBlock code={'# Build-time environment variables (Cloudflare Workers Builds or shell)\nimagebed = https://your-image-host.example.com'} language="bash" title="Build variables" copyLabel={copy} copiedLabel={copied} />
+
+          <h3>{D('messageWebhookTitle')}</h3>
+          <p>{D('messageWebhookBody')}</p>
+          <CodeBlock code={'# Build-time environment variable (optional)\nmessage_webhook = https://your-webhook.example.com/message'} language="bash" title="Build variables" copyLabel={copy} copiedLabel={copied} />
         </section>
 
         <section className="docs-card">

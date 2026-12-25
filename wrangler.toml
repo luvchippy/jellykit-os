@@ -1,3 +1,39 @@
+# Cloudflare Worker that serves the whole Jellykit site: static files from out/
+# plus the API routes in worker/src/index.js (/api/resolve, /api/download,
+# /api/message, /health).
+#
+# Build then deploy from the repository root:
+#   npm run build
+#   npx wrangler deploy
+#
+# Build-time env vars for the frontend (set before `npm run build`):
+#   imagebed        homepage image-host button URL (default https://example.com)
+#   message_webhook URL of your own webhook receiver for message-board posts
+#                    (no Worker / Telegram bot needed when set)
+#   resolver_base  optional separate Worker base URL when the API is not on this Worker
 name = "jellykit-os"
+main = "worker/src/index.js"
 compatibility_date = "2026-12-01"
-pages_build_output_dir = "out"
+workers_dev = true
+preview_urls = false
+
+[assets]
+directory = "./out"
+binding = "ASSETS"
+not_found_handling = "404-page"
+run_worker_first = ["/api/*", "/health"]
+
+[vars]
+# Origins allowed to call /api/* cross-origin. Same-origin requests (the site
+# calling its own Worker) do not need CORS. Replace with your own origins.
+ALLOWED_ORIGINS = "https://your-site.example,http://localhost:3000,http://127.0.0.1:4190"
+# Telegram delivery (optional; only needed when the message board uses the
+# Worker's /api/message instead of a custom message_webhook):
+#   TELEGRAM_CHAT_ID = "123456789"
+#
+# Secrets (set with `npx wrangler secret put NAME`):
+#   DOWNLOAD_SECRET      signing key for /api/download tokens
+#   TELEGRAM_BOT_TOKEN   bot token from @BotFather
+#   UPSTREAM_API_KEY     optional key for UPSTREAM_PARSER_URL
+# Optional upstream parser:
+#   UPSTREAM_PARSER_URL = "https://your-parser.example.com/resolve"

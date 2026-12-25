@@ -38,10 +38,10 @@ export function resolverBase(): string {
 }
 
 export async function resolveUrl(url: string): Promise<ResolvedResult> {
+  // Empty base = same-origin /api/resolve (the default deployment is one Worker
+  // that serves both the static site and the API). A non-empty base points at
+  // a separately deployed API Worker (public/resolver-config.js or resolver_base).
   const base = resolverBase();
-  if (!base && typeof window !== 'undefined' && !/^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)) {
-    throw new Error('RESOLVER_NOT_CONFIGURED');
-  }
   const endpoint = (base || '') + '/api/resolve';
   let response: Response;
   try {
@@ -53,6 +53,9 @@ export async function resolveUrl(url: string): Promise<ResolvedResult> {
   } catch {
     throw new Error('无法连接解析服务，请检查网络或服务端配置');
   }
+  // A static-only host has no /api/resolve and answers 404: surface the friendly
+  // "not configured" message instead of a JSON parse error.
+  if (!base && response.status === 404) throw new Error('RESOLVER_NOT_CONFIGURED');
   let data: ResolvedResult;
   try { data = await response.json(); } catch { throw new Error('解析服务返回了无法读取的内容'); }
   if (!response.ok && data.ok !== false) return { ok: false, error: '解析服务返回 HTTP ' + response.status };

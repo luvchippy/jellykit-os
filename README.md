@@ -23,7 +23,7 @@ browser**: no uploads, no accounts, no backend.
   brush and text, undo/redo, export PNG or JPG, all in Canvas
 - **Five UI languages** — English, 简体中文, 日本語, 한국어, Русский (per-locale pages, missing strings fall back to English)
 - **100% client-side** — no API routes, no uploads, no accounts
-- **Static export** — deploys to Cloudflare Pages or any static host; no VPS
+- **Static export** — deploys as one Cloudflare Worker (Static Assets) or to any static host; no VPS
 - **Offline-ready** — service worker + web app manifest
 - **Docs** — `/docs/` (and `/<locale>/docs/`) explains the stack, deployment and licence
 
@@ -37,7 +37,7 @@ browser**: no uploads, no accounts, no backend.
 | Tool pages | `tools/pages/<category>/<id>.tsx` (one page per tool, dynamic imports) + legacy showcase components in `tools/*.tsx` |
 | Heavy lifting | Canvas, WebCrypto, WebAudio, pdf-lib, PDF.js, fflate, jsQR, JsBarcode, qrcode, lucide-react |
 | i18n | `lib/i18n.ts`, `en / zh / ja / ko / ru` |
-| Deploy | Cloudflare Pages (`wrangler pages deploy out`) or any static host |
+| Deploy | Cloudflare Worker with Static Assets (`npx wrangler deploy`, root `wrangler.toml`) or any static host |
 
 ## Layout
 
@@ -93,33 +93,65 @@ npx serve out      # or: python3 -m http.server -d out 4190
 
 Requires Node.js 22+.
 
-## Deploy to Cloudflare Pages
+## Deploy to Cloudflare Workers
 
-**Git integration:**
+The default deployment is **one Cloudflare Worker** (`wrangler.toml` at the repo root): the Worker
+serves the static export from `out/` through the `ASSETS` binding and handles `/api/resolve`,
+`/api/download`, `/api/message` and `/health` itself. No Cloudflare Pages project, and no separate
+resolver Worker, is required.
 
-1. Push this repository to GitHub.
-2. Cloudflare Dashboard → Workers & Pages → Create → Pages → **Connect to Git**.
-3. Framework preset **Next.js (Static HTML Export)**; build command
-   `npm run build && npm run gen:sitemap`; output directory `out`.
-4. Environment variables: `SITE_ORIGIN=https://your.domain`, `NODE_VERSION=22`.
-   Optional build-time values: `imagebed=https://your-image-host.example.com` (homepage
-   image-host button; defaults to `https://example.com` when unset) and
-   `resolver_base=https://your-worker.workers.dev` (alternative to editing
-   `public/resolver-config.js`).
-   For the message board, set `TELEGRAM_BOT_TOKEN` (secret) and `TELEGRAM_CHAT_ID` as
-   Cloudflare Pages environment variables (read by `functions/api/message.js`).
-5. Add your custom domain in Pages → Custom domains.
-
-**CLI:**
+**CLI (recommended):**
 
 ```bash
 npm ci
 npm run build
 npm run gen:sitemap
-npx wrangler pages deploy out --project-name jellykit-os --branch main
+npx wrangler deploy
 ```
 
-Any static host works the same way — upload the `out/` directory.
+Build-time variables for the frontend (set before `npm run build`, e.g. as Cloudflare build
+variables or GitHub Actions repository variables):
+
+| Variable | Purpose |
+| --- | --- |
+| `SITE_ORIGIN` | Canonical site URL used by `npm run gen:sitemap` |
+| `imagebed` | Homepage image-host button URL; defaults to `https://example.com` when unset/invalid |
+| `message_webhook` | Optional URL of **your own** webhook receiver for message-board posts — no Worker or Telegram bot is needed when set (see below) |
+| `resolver_base` | Optional base URL of a separate API Worker; leave empty when the site and API are the same Worker |
+
+Worker secrets and variables (set once in Cloudflare, not committed):
+
+```bash
+npx wrangler secret put DOWNLOAD_SECRET     # required by /api/resolve and /api/download
+npx wrangler secret put TELEGRAM_BOT_TOKEN # optional, only if the Worker forwards to Telegram
+```
+
+Put `TELEGRAM_CHAT_ID` in the `[vars]` block of `wrangler.toml` (or the Cloudflare dashboard) if
+you use the Worker's Telegram forwarding. Configure your custom domain under Workers & Pages →
+your Worker → Settings → Domains & Routes.
+
+**Git integration:** Cloudflare Dashboard → Workers & Pages → Create → **Connect to Git** (Workers
+Builds), build command `npm run build && npm run gen:sitemap`, deploy command `npx wrangler deploy`,
+`NODE_VERSION=22`, and the build-time variables above.
+
+**Any static host** works too — upload the `out/` directory; the API routes then need the optional
+separate Worker (`worker/wrangler.toml`).
+
+### Message board and webhooks
+
+- **Default (no extra config):** the message board POSTs to the same-origin `/api/message`, handled
+  by the Worker, which forwards the note to Telegram with `TELEGRAM_BOT_TOKEN` +
+  `TELEGRAM_CHAT_ID`.
+- **Your own webhook receiver:** set the build-time variable `message_webhook` to your receiver's
+  URL (or set `window.__JK_FEEDBACK__.endpoint` in `public/feedback-config.js`). The browser then
+  POSTs JSON `{"message":"..."}` directly to that URL and **no Worker is involved**. Any 2xx
+  response counts as success (a JSON body of `{"ok":false}` counts as failure). Because this is a
+  cross-origin request, your receiver must allow the site origin via CORS
+  (`Access-Control-Allow-Origin`, plus `OPTIONS` preflight).
+- Telegram's own "webhook" is unrelated: it is for Telegram pushing bot updates *to* your server.
+  The message board only calls the outbound Bot API `sendMessage` (or your receiver does).
+- If you configure a custom `message_webhook` endpoint, the Worker's Telegram variables are not
+  needed at all.
 
 ## Privacy
 

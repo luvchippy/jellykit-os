@@ -1,5 +1,7 @@
-// Jellykit resolver Worker — Cloudflare Workers (ES modules, no npm dependencies).
+// Jellykit Worker — Cloudflare Workers (ES modules, no npm dependencies).
 // Endpoints: POST /api/resolve { url }, GET /api/download?token=..., POST /api/message { message }
+// With the root wrangler.toml this Worker also serves the static site (out/) via
+// the ASSETS binding; worker/wrangler.toml deploys the API-only Worker instead.
 
 const UA_MOBILE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 const UA_DESKTOP = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
@@ -444,6 +446,13 @@ export default {
     if (url.pathname === '/api/resolve' && request.method === 'POST') { try { return await handleResolve(request, env); } catch (e) { return json({ ok: false, error: e instanceof Error ? e.message : String(e) }, 500, env, request); } }
     if (url.pathname === '/api/download' && request.method === 'GET') { try { return await handleDownload(request, env); } catch (e) { return json({ ok: false, error: e instanceof Error ? e.message : String(e) }, 500, env, request); } }
     if (url.pathname === '/api/message' && request.method === 'POST') { try { return await handleMessage(request, env); } catch (e) { return json({ ok: false, error: e instanceof Error ? e.message : String(e) }, 500, env, request); } }
+    // Unknown API paths always answer with JSON, even when static assets are bound.
+    const isApiPath = url.pathname === '/api' || url.pathname.startsWith('/api/');
+    // When deployed with Static Assets (root wrangler.toml), serve the exported
+    // site (out/) for everything that is not an API route.
+    if (!isApiPath && (request.method === 'GET' || request.method === 'HEAD') && env && env.ASSETS && typeof env.ASSETS.fetch === 'function') {
+      return env.ASSETS.fetch(request);
+    }
     return json({ ok: false, error: 'Not found. Use POST /api/resolve, GET /api/download or POST /api/message.' }, 404, env, request);
   },
 };

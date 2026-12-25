@@ -26,8 +26,8 @@ export function imagebedHost(url: string): string {
 
 /**
  * Image-host link for the homepage button, taken from the build-time `imagebed`
- * environment variable (see next.config.mjs). Cloudflare Pages → Settings →
- * Environment variables → `imagebed` = https://your-image-host — then redeploy.
+ * environment variable (see next.config.mjs). Set `imagebed` = https://your-image-host
+ * as a build variable (Cloudflare Workers Builds / CI env) — then rebuild and redeploy.
  * When unset or not an http(s) URL, it defaults to https://example.com.
  */
 export const IMAGEBED_URL = normalizeImagebedUrl(process.env.JK_IMAGEBED);

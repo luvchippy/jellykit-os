@@ -2,6 +2,8 @@
 
 这个目录是「主流热门平台解析」的服务端：一个**零依赖的 Cloudflare Worker**，负责把分享链接解析成公开元数据与直链下载地址，并代理下载（自动补平台需要的 Referer）；同时也提供留言板的 Telegram 转发接口。
 
+> 默认部署方式是仓库根目录的 `wrangler.toml`：**同一个 Worker 同时托管整个静态站点（`out/`，通过 `ASSETS` 绑定）和这些 API 路由**，不需要 Cloudflare Pages。本目录的 `wrangler.toml` 仅用于「站点在别处（Pages/静态主机），API 单独部署」的场景。
+
 > 本项目当前已部署的示例地址：`https://jellykit-resolver.<your-subdomain>.workers.dev`
 > 前端在 `public/resolver-config.js` 里读取它；你换成自己的 Worker 地址即可。
 
@@ -34,6 +36,8 @@
 - 终端：Windows 用 PowerShell，macOS/Linux 用 bash
 
 ## 3. 手把手部署（Windows PowerShell）
+
+以下 1–5 步是**单独部署 API Worker**（`worker/wrangler.toml`）的流程；如果你使用默认的一体化部署（一个 Worker 同时托管站点与 API），直接看第 6 步在仓库根目录部署即可，API 路由已经包含在根目录 `wrangler.toml` 里。
 
 打开 PowerShell，进入仓库的 `worker` 目录：
 
@@ -108,35 +112,50 @@ ALLOWED_ORIGINS = "https://your-site.pages.dev,http://127.0.0.1:4190,http://loca
 
 把你的站点域名也加进去（逗号分隔）。改完 `wrangler.toml` 后要重新执行一次 `npx wrangler deploy`。
 
-### 可选：开启留言板 Telegram 转发
+### 可选：留言板转发（自建 Webhook 或 Telegram Bot）
 
-留言板默认 POST 到同源的 `/api/message`（Cloudflare Pages Function：`functions/api/message.js`），或在配置了 Worker 地址时兜底调用 Worker 的 `/api/message`。需要两个环境变量：
+留言板按以下优先级决定把留言发到哪里：
+
+1. **自建 Webhook（不需要 Worker）**：构建时设置 `message_webhook=https://你的接收端/...`，或在 `public/feedback-config.js` 里设置 `window.__JK_FEEDBACK__.endpoint`。浏览器会直接向该地址发送 `POST`，请求体为 JSON `{"message":"..."}`；接收端返回任意 2xx 即视为成功（返回 JSON `{"ok":false}` 视为失败）。由于是跨域请求，接收端必须返回 `Access-Control-Allow-Origin` 允许站点来源，并处理 `OPTIONS` 预检请求。这种方式下**完全不需要 Cloudflare Worker，也不需要 Telegram 机器人**。
+2. **同源 `/api/message`**：没有配置 `message_webhook` 时，浏览器 POST 到站点同源的 `/api/message`，由默认部署的 Worker 处理；如果站点部署在 Cloudflare Pages，则由 `functions/api/message.js` 处理。
+
+使用 Worker 转发到 Telegram 时，需要两个配置：
 
 | 变量 | 类型 | 说明 |
 | --- | --- | --- |
 | `TELEGRAM_BOT_TOKEN` | Secret（加密） | `@BotFather` 创建的机器人 Token |
 | `TELEGRAM_CHAT_ID` | 明文变量 | 接收留言的 Telegram 用户/群组 ID（例如你的数字 ID 或 `@channel`） |
 
-在 Cloudflare Pages 项目 → Settings → Environment variables 里配置这两个变量（生产环境），然后重新构建即可；如果使用 Worker 兜底，则在 `worker` 目录执行：
+在仓库根目录（默认的站点+API 一体 Worker）执行：
 
 ```powershell
 npx -y wrangler@4 secret put TELEGRAM_BOT_TOKEN
 npx -y wrangler@4 deploy
 ```
 
-并把 `TELEGRAM_CHAT_ID` 写进 `worker/wrangler.toml` 的 `[vars]`（或在 Cloudflare 控制台添加）。配置完成后可访问 `POST /api/message` 测试。
+并把 `TELEGRAM_CHAT_ID` 写进根目录 `wrangler.toml` 的 `[vars]`（或在 Cloudflare 控制台添加）。如果你使用的是本目录单独部署的 API Worker，则把 `worker/wrangler.toml` 同样配置并在 `worker` 目录执行上述命令。配置完成后可用 `POST /api/message` 测试。
 
 ### 第 6 步：重新构建并部署站点
 
-在仓库根目录执行：
+默认方式是一个 Worker 同时托管静态站点和 API（配置见仓库根目录 `wrangler.toml`）。在仓库根目录执行：
 
 ```powershell
 cd path/to/jellykit-os
 npm ci
 npm run build
 $env:SITE_ORIGIN='https://你的站点域名'; npm run gen:sitemap
-npx -y wrangler@4 pages deploy out --project-name jellykit-os --branch main
+npx -y wrangler@4 deploy
 ```
+
+部署完成后终端会打印 Worker 地址（如 `https://jellykit-os.<你的 workers.dev 子域>.workers.dev`），也可以在 Cloudflare 控制台绑定自定义域名。静态页面来自 `out/`（`ASSETS` 绑定），`/api/resolve`、`/api/download`、`/api/message`、`/health` 由同一个 Worker 处理，前端直接调用同源 `/api/...`，无需 `resolver_base`。
+
+使用解析/下载 API 时，还需要在仓库根目录写入下载签名密钥：
+
+```powershell
+npx -y wrangler@4 secret put DOWNLOAD_SECRET
+```
+
+如果站点放在 Cloudflare Pages 或其它静态主机、只想单独部署本目录的 API Worker，则在 `worker` 目录执行 `npx -y wrangler@4 deploy`，并把前端指到它（第 5 步）。
 
 打开站点 →「媒体」→「主流热门平台解析」→ 粘贴链接 → 点击「解析并获取下载链接」→ 在结果区点击「下载」。
 
@@ -202,6 +221,8 @@ curl -X POST "$BASE/api/resolve" \
 
 Worker 使用服务端的 `TELEGRAM_BOT_TOKEN` 与 `TELEGRAM_CHAT_ID` 调用 Telegram Bot API，把留言转发给站主。成功返回 `{"ok":true}`；未配置变量返回 HTTP 503，Telegram 调用失败返回 HTTP 502，并带 `error` 说明。
 
+如果前端配置了 `message_webhook`（或 `public/feedback-config.js` 的 `window.__JK_FEEDBACK__.endpoint`），浏览器会直接请求你的 webhook，不再经过本接口。自建接收端的约定：接收 `POST` JSON `{"message":"..."}`，返回 2xx 即成功；需要允许站点来源的 CORS（`Access-Control-Allow-Origin`）并处理 `OPTIONS` 预检。
+
 ### `GET /health`
 
 健康检查，返回服务版本和当前时间。
@@ -241,7 +262,7 @@ UPSTREAM_PARSER_URL = "https://your-parser.example.com/resolve"
 重新执行 `npx wrangler secret put DOWNLOAD_SECRET`（在 `worker` 目录）。
 
 **Q：留言发送失败 / 提示留言服务尚未配置？**
-检查部署环境是否配置了 `TELEGRAM_BOT_TOKEN`（Secret）和 `TELEGRAM_CHAT_ID`（明文）。Pages Function 在 Cloudflare Pages → Settings → Environment variables 中设置；Worker 兜底用 `wrangler secret put TELEGRAM_BOT_TOKEN` 与 `wrangler.toml` 的 `[vars]`。确认机器人已被你拉进目标会话，且 `TELEGRAM_CHAT_ID` 正确。
+如果配置了自建 `message_webhook`（或 `public/feedback-config.js` 的 `endpoint`），检查该地址是否可访问、是否允许站点来源的 CORS（`Access-Control-Allow-Origin`）、是否处理了 `OPTIONS` 预检，以及是否返回 2xx。如果使用内置 `/api/message`，检查部署的 Worker 是否配置了 `TELEGRAM_BOT_TOKEN`（Secret）和 `TELEGRAM_CHAT_ID`（明文）——在根目录 Worker 用 `wrangler secret put TELEGRAM_BOT_TOKEN` 与根目录 `wrangler.toml` 的 `[vars]`；单独 API Worker 则用 `worker/wrangler.toml`。确认机器人已被你拉进目标会话，且 `TELEGRAM_CHAT_ID` 正确。
 
 **Q：解析成功但下载 403/502？**
 可能是上游直链过期（重新解析即可），或平台拒绝 Worker 的出口 IP。可配置 `UPSTREAM_PARSER_URL` 走自建解析服务。

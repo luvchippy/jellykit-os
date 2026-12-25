@@ -1,8 +1,12 @@
-// Cloudflare Pages Function: POST /api/message
-// Forwards a message-board note to the owner through a Telegram bot.
+// Optional Cloudflare Pages Function: POST /api/message
+// Only used if you deploy the site to Cloudflare Pages (the default deployment is
+// the Worker in worker/src/index.js via the root wrangler.toml). Forwards a
+// message-board note to the owner through a Telegram bot.
 // Environment variables (Cloudflare Pages → Settings → Environment variables):
 //   TELEGRAM_BOT_TOKEN  secret token from @BotFather
 //   TELEGRAM_CHAT_ID    numeric chat id of the recipient (or @channelusername)
+// Alternatively, set the build-time `message_webhook` variable and the browser
+// posts the message to your own webhook receiver directly — no Worker needed.
 const MAX_MESSAGE_LENGTH = 2000;
 
 function json(data, status = 200) {

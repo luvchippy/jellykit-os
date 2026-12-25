@@ -89,7 +89,7 @@ const en = {
   common: { copy: 'Copy', copied: 'Copied', download: 'Download', clear: 'Clear', working: 'Working…', close: 'Close' },
   stats: {
     headline: '{tools} tools · {langs} languages · 0 uploads',
-    note: 'Static export, every byte processed in the browser. Deploys to Cloudflare Pages in one click.',
+    note: 'Static export, every byte processed in the browser. Deploys to Cloudflare Workers in one step.',
     tools: 'tools',
     categories: 'categories',
     locales: 'locales',
@@ -262,7 +262,7 @@ const ja: Messages = {
   common: { copy: 'コピー', copied: 'コピーしました', download: 'ダウンロード', clear: 'クリア', working: '処理中…', close: '閉じる' },
   stats: {
     headline: '{tools} 個のツール · {langs} 言語 · アップロード 0',
-    note: '静的エクスポートで、すべてブラウザ内で処理します。Cloudflare Pages にそのまま配布できます。',
+    note: '静的エクスポートで、すべてブラウザ内で処理します。Cloudflare Workers にそのまま配布できます。',
     tools: 'ツール',
     categories: 'カテゴリ',
     locales: '言語',
@@ -434,7 +434,7 @@ const ko: Messages = {
   common: { copy: '복사', copied: '복사됨', download: '다운로드', clear: '지우기', working: '처리 중…', close: '닫기' },
   stats: {
     headline: '도구 {tools}개 · 언어 {langs}개 · 업로드 0',
-    note: '정적 내보내기로 모든 처리가 브라우저에서 이루어집니다. Cloudflare Pages 에 바로 배포할 수 있습니다.',
+    note: '정적 내보내기로 모든 처리가 브라우저에서 이루어집니다. Cloudflare Workers 에 바로 배포할 수 있습니다.',
     tools: '도구',
     categories: '카테고리',
     locales: '언어',
@@ -606,7 +606,7 @@ const ru: Messages = {
   common: { copy: 'Копировать', copied: 'Скопировано', download: 'Скачать', clear: 'Очистить', working: 'Обработка…', close: 'Закрыть' },
   stats: {
     headline: '{tools} инструментов · {langs} языка · 0 загрузок',
-    note: 'Статический экспорт: всё обрабатывается в браузере. Разворачивается на Cloudflare Pages одной командой.',
+    note: 'Статический экспорт: всё обрабатывается в браузере. Разворачивается на Cloudflare Workers одной командой.',
     tools: 'инструменты',
     categories: 'категории',
     locales: 'языки',
@@ -779,7 +779,7 @@ const zh: Messages = {
   common: { copy: '复制', copied: '已复制', download: '下载', clear: '清空', working: '处理中…', close: '关闭' },
   stats: {
     headline: '{tools} 个工具 · {langs} 种语言 · 0 上传',
-    note: '纯静态导出，浏览器内完成全部处理。可一键部署到 Cloudflare Pages。',
+    note: '纯静态导出，浏览器内完成全部处理。可一键部署到 Cloudflare Workers。',
     tools: '工具',
     categories: '分类',
     locales: '语言',

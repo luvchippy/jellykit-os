@@ -58,14 +58,38 @@ const COPY: Record<string, BoardCopy> = {
   },
 };
 
-/** Endpoint from public/feedback-config.js if set, then same-origin Pages Function, then the Worker. */
-function messageEndpoints(): string[] {
-  const conf = (window as unknown as { __JK_FEEDBACK__?: { endpoint?: string } }).__JK_FEEDBACK__;
-  const configured = typeof conf?.endpoint === 'string' ? conf.endpoint.trim() : '';
-  if (configured) return [configured];
-  const list: string[] = ['/api/message'];
+/** Accepts an absolute http(s) URL or a site-relative path; returns '' when invalid. */
+function normalizeEndpoint(raw: unknown): string {
+  if (typeof raw !== 'string') return '';
+  const value = raw.trim();
+  if (!value) return '';
+  if (value.startsWith('/')) return value;
+  try {
+    const url = new URL(value);
+    if (url.protocol === 'http:' || url.protocol === 'https:') return url.toString();
+  } catch {
+    /* invalid URL → ignored */
+  }
+  return '';
+}
+
+/**
+ * Where message-board posts go, in priority order:
+ *   1. public/feedback-config.js → window.__JK_FEEDBACK__.endpoint (runtime override)
+ *   2. build-time `message_webhook` env var (JK_MESSAGE_WEBHOOK in next.config.mjs)
+ *   3. same-origin /api/message (Worker Static Assets route or Pages Function)
+ *   4. <resolver_base>/api/message, only when /api/message returns 404
+ * A configured webhook is posted to directly, so no Cloudflare Worker is needed.
+ */
+function messageEndpoints(): { endpoint: string; custom: boolean }[] {
+  const conf = (window as unknown as { __JK_FEEDBACK__?: { endpoint?: unknown } }).__JK_FEEDBACK__;
+  const runtime = normalizeEndpoint(conf?.endpoint);
+  if (runtime) return [{ endpoint: runtime, custom: true }];
+  const buildTime = normalizeEndpoint(process.env.JK_MESSAGE_WEBHOOK);
+  if (buildTime) return [{ endpoint: buildTime, custom: true }];
+  const list: { endpoint: string; custom: boolean }[] = [{ endpoint: '/api/message', custom: false }];
   const base = resolverBase();
-  if (base) list.push(base + '/api/message');
+  if (base) list.push({ endpoint: base + '/api/message', custom: false });
   return list;
 }
 
@@ -82,13 +106,13 @@ export function MessageBoard({ locale, forceOpen = false, overlayOnly = false, o
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape' && !busy) setOpen(false); };
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape' && !busy) { setOpen(false); setSent(false); } };
     document.addEventListener('keydown', onKey);
     const timer = window.setTimeout(() => areaRef.current?.focus(), 60);
     return () => { document.removeEventListener('keydown', onKey); window.clearTimeout(timer); };
   }, [open, busy]);
 
-  const close = () => { if (!busy) { setOpen(false); onClose?.(); } };
+  const close = () => { if (!busy) { setOpen(false); setSent(false); onClose?.(); } };
   const change = (value: string) => {
     setError('');
     if (sent) setSent(false);
@@ -103,7 +127,7 @@ export function MessageBoard({ locale, forceOpen = false, overlayOnly = false, o
     setError('');
     let lastStatus = 0;
     try {
-      for (const endpoint of messageEndpoints()) {
+      for (const { endpoint, custom } of messageEndpoints()) {
         const controller = new AbortController();
         const timer = window.setTimeout(() => controller.abort(), 8000);
         let response: Response;
@@ -120,9 +144,12 @@ export function MessageBoard({ locale, forceOpen = false, overlayOnly = false, o
         } finally {
           window.clearTimeout(timer);
         }
-        let data: { ok?: unknown } = {};
+        let data: { ok?: unknown } | null = null;
         try { data = await response.json(); } catch { /* non-JSON response */ }
-        if (response.ok && data.ok === true) {
+        // A custom webhook only needs to answer 2xx (and not explicitly {"ok":false});
+        // the built-in /api/message contract requires {"ok":true}.
+        const accepted = response.ok && (custom ? !(data && data.ok === false) : data !== null && data.ok === true);
+        if (accepted) {
           setSent(true);
           setMessage('');
           return;

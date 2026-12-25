@@ -1,3 +1,14 @@
+# API-only Worker config (optional).
+# The default deployment is the root wrangler.toml, which serves the whole site
+# (out/) plus these same API routes from one Worker. Use this file only if you
+# want to host the resolver/download/message API separately, e.g. while the site
+# itself is on Cloudflare Pages or another static host.
+#
+# Deploy:
+#   cd worker
+#   npx wrangler deploy
+#
+# Then point the site at it with public/resolver-config.js or `resolver_base`.
 name = "jellykit-resolver"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
@@ -6,7 +17,8 @@ preview_urls = false
 
 [vars]
 ALLOWED_ORIGINS = "https://your-site.pages.dev,http://127.0.0.1:4190,http://localhost:4190"
-# Message board → Telegram (the site normally uses functions/api/message.js on Pages):
+# Message board → Telegram (optional; the site can also post directly to your own
+# webhook by setting the frontend build variable `message_webhook`):
 #   TELEGRAM_CHAT_ID = "123456789"
 
 # Secrets are set with:
