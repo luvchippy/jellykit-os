@@ -12,17 +12,21 @@
 name = "jellykit-resolver"
 main = "src/index.js"
 compatibility_date = "2026-12-01"
+# Needed when fetching another Worker in the same Cloudflare account / workers.dev
+# zone (e.g. a self-hosted webhook receiver). See Cloudflare error 1042.
+compatibility_flags = ["global_fetch_strictly_public"]
 workers_dev = true
 preview_urls = false
 
 [vars]
 ALLOWED_ORIGINS = "https://your-site.pages.dev,http://127.0.0.1:4190,http://localhost:4190"
-# Message board → Telegram (optional; the site can also post directly to your own
-# webhook by setting the frontend build variable `message_webhook`):
+# Message board → Telegram (optional; used only when no webhook is configured):
 #   TELEGRAM_CHAT_ID = "123456789"
 
 # Secrets are set with:
 #   npx wrangler secret put DOWNLOAD_SECRET
+#   npx wrangler secret put MESSAGE_WEBHOOK_URL
+#   npx wrangler secret put MESSAGE_WEBHOOK_SECRET
 #   npx wrangler secret put TELEGRAM_BOT_TOKEN
 # Optional upstream parser (for platforms that need yt-dlp / a third-party API):
 #   UPSTREAM_PARSER_URL = "https://your-parser.example.com/resolve"

@@ -2,6 +2,8 @@
 // Endpoints: POST /api/resolve { url }, GET /api/download?token=..., POST /api/message { message }
 // With the root wrangler.toml this Worker also serves the static site (out/) via
 // the ASSETS binding; worker/wrangler.toml deploys the API-only Worker instead.
+// Message board forwarding: signed POST to MESSAGE_WEBHOOK_URL when configured,
+// otherwise Telegram Bot API (TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID).
 
 const UA_MOBILE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1';
 const UA_DESKTOP = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36';
@@ -426,6 +428,67 @@ async function sendTelegramMessage(env, text) {
   return { ok: true };
 }
 
+const WEBHOOK_DEFAULT_USER_ID = 'jellykit-message-board';
+
+function webhookConfig(env) {
+  const url = env && typeof env.MESSAGE_WEBHOOK_URL === 'string' ? env.MESSAGE_WEBHOOK_URL.trim() : '';
+  const secret = env && typeof env.MESSAGE_WEBHOOK_SECRET === 'string' ? env.MESSAGE_WEBHOOK_SECRET.trim() : '';
+  const userId = env && typeof env.MESSAGE_WEBHOOK_USER_ID === 'string' && env.MESSAGE_WEBHOOK_USER_ID.trim()
+    ? env.MESSAGE_WEBHOOK_USER_ID.trim()
+    : WEBHOOK_DEFAULT_USER_ID;
+  return { url, secret, userId };
+}
+
+async function hmacSha256Hex(secret, message) {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, enc.encode(message));
+  return Array.from(new Uint8Array(sig), (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+// Signed forwarding to a self-hosted webhook (same protocol as the Node/Python/PHP
+// sender samples):
+//   body    = JSON { userId, content, contentType, attachments }
+//   headers = X-Webhook-Timestamp, X-Webhook-Signature: "sha256=" + hex(HMAC_SHA256(secret, ts + "." + body)),
+//             X-Delivery-Id
+// The secret stays in the Worker and is never sent to the browser.
+async function sendWebhookMessage(env, content) {
+  const { url, secret, userId } = webhookConfig(env);
+  if (!url || !secret) {
+    return { ok: false, status: 503, error: '服务端尚未配置 Webhook 转发（MESSAGE_WEBHOOK_URL / MESSAGE_WEBHOOK_SECRET）' };
+  }
+  let target;
+  try { target = new URL(url); } catch { target = null; }
+  if (!target || !/^https?:$/.test(target.protocol)) {
+    return { ok: false, status: 503, error: '服务端 MESSAGE_WEBHOOK_URL 不是合法的 http(s) 地址' };
+  }
+  const body = JSON.stringify({ userId, content, contentType: 'text/plain', attachments: [] });
+  const ts = Math.floor(Date.now() / 1000);
+  const signature = 'sha256=' + await hmacSha256Hex(secret, ts + '.' + body);
+  let res;
+  try {
+    res = await fetchWithTimeout(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Webhook-Timestamp': String(ts),
+        'X-Webhook-Signature': signature,
+        'X-Delivery-Id': crypto.randomUUID(),
+      },
+      body,
+    }, 10000);
+  } catch (e) {
+    return { ok: false, status: 502, error: 'Webhook 请求失败：' + (e instanceof Error ? e.message : String(e)) };
+  }
+  let data = null;
+  try { data = await res.json(); } catch { /* non-JSON response */ }
+  if (!res.ok || !data || data.ok !== true) {
+    const desc = data && (data.error || data.message) ? (data.error || data.message) : 'HTTP ' + res.status;
+    return { ok: false, status: 502, error: 'Webhook 发送失败：' + desc };
+  }
+  return { ok: true };
+}
+
 async function handleMessage(request, env) {
   let body;
   try { body = await request.json(); } catch { return json({ ok: false, error: '请求体必须是 JSON，例如 {"message":"..."}' }, 400, env, request); }
@@ -433,7 +496,10 @@ async function handleMessage(request, env) {
   const message = raw.trim();
   if (!message) return json({ ok: false, error: '留言内容不能为空' }, 400, env, request);
   if (Array.from(message).length > TELEGRAM_MAX) return json({ ok: false, error: '留言不能超过 2000 字' }, 400, env, request);
-  const result = await sendTelegramMessage(env, '📮 Jellykit 留言板\n\n' + message);
+  const { url, secret } = webhookConfig(env);
+  const result = (url || secret)
+    ? await sendWebhookMessage(env, message)
+    : await sendTelegramMessage(env, '📮 Jellykit 留言板\n\n' + message);
   if (!result.ok) return json({ ok: false, error: result.error }, result.status, env, request);
   return json({ ok: true }, 200, env, request);
 }

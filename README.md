@@ -116,19 +116,22 @@ variables or GitHub Actions repository variables):
 | --- | --- |
 | `SITE_ORIGIN` | Canonical site URL used by `npm run gen:sitemap` |
 | `imagebed` | Homepage image-host button URL; defaults to `https://example.com` when unset/invalid |
-| `message_webhook` | Optional URL of **your own** webhook receiver for message-board posts — no Worker or Telegram bot is needed when set (see below) |
+| `message_webhook` | Optional browser-direct webhook URL (public/CORS endpoints only; see below). For a secret-bearing receiver use `MESSAGE_WEBHOOK_URL` / `MESSAGE_WEBHOOK_SECRET` Worker secrets instead |
 | `resolver_base` | Optional base URL of a separate API Worker; leave empty when the site and API are the same Worker |
 
 Worker secrets and variables (set once in Cloudflare, not committed):
 
 ```bash
-npx wrangler secret put DOWNLOAD_SECRET     # required by /api/resolve and /api/download
-npx wrangler secret put TELEGRAM_BOT_TOKEN # optional, only if the Worker forwards to Telegram
+npx wrangler secret put DOWNLOAD_SECRET          # required by /api/resolve and /api/download
+npx wrangler secret put MESSAGE_WEBHOOK_URL      # optional: signed message-board forwarding
+npx wrangler secret put MESSAGE_WEBHOOK_SECRET   # optional: HMAC key for that webhook
+npx wrangler secret put TELEGRAM_BOT_TOKEN      # optional: Telegram forwarding (no webhook set)
 ```
 
 Put `TELEGRAM_CHAT_ID` in the `[vars]` block of `wrangler.toml` (or the Cloudflare dashboard) if
-you use the Worker's Telegram forwarding. Configure your custom domain under Workers & Pages →
-your Worker → Settings → Domains & Routes.
+you use the Worker's Telegram forwarding, and optionally `MESSAGE_WEBHOOK_USER_ID` (defaults to
+`jellykit-message-board`) for the label shown in your webhook inbox. Configure your custom domain
+under Workers & Pages → your Worker → Settings → Domains & Routes.
 
 **Git integration:** Cloudflare Dashboard → Workers & Pages → Create → **Connect to Git** (Workers
 Builds), build command `npm run build && npm run gen:sitemap`, deploy command `npx wrangler deploy`,
@@ -139,19 +142,36 @@ separate Worker (`worker/wrangler.toml`).
 
 ### Message board and webhooks
 
-- **Default (no extra config):** the message board POSTs to the same-origin `/api/message`, handled
-  by the Worker, which forwards the note to Telegram with `TELEGRAM_BOT_TOKEN` +
-  `TELEGRAM_CHAT_ID`.
-- **Your own webhook receiver:** set the build-time variable `message_webhook` to your receiver's
-  URL (or set `window.__JK_FEEDBACK__.endpoint` in `public/feedback-config.js`). The browser then
-  POSTs JSON `{"message":"..."}` directly to that URL and **no Worker is involved**. Any 2xx
-  response counts as success (a JSON body of `{"ok":false}` counts as failure). Because this is a
-  cross-origin request, your receiver must allow the site origin via CORS
-  (`Access-Control-Allow-Origin`, plus `OPTIONS` preflight).
-- Telegram's own "webhook" is unrelated: it is for Telegram pushing bot updates *to* your server.
-  The message board only calls the outbound Bot API `sendMessage` (or your receiver does).
-- If you configure a custom `message_webhook` endpoint, the Worker's Telegram variables are not
-  needed at all.
+The message board always POSTs `{"message":"..."}` to the site's own `/api/message`. The Worker
+then chooses one of these delivery methods:
+
+1. **Signed forwarding to your own webhook (recommended).** Set the Worker secrets
+   `MESSAGE_WEBHOOK_URL` (e.g. `https://your-webhook.example.com/hooks/your-channel`) and
+   `MESSAGE_WEBHOOK_SECRET` (the channel secret). The Worker builds the JSON body
+   `{"userId":"jellykit-message-board","content":"...","contentType":"text/plain","attachments":[]}`
+   and sends it with:
+   - `X-Webhook-Timestamp`: Unix seconds
+   - `X-Webhook-Signature`: `sha256=` + hex(HMAC_SHA256(secret, timestamp + "." + rawBody))
+   - `X-Delivery-Id`: a random UUID (for idempotent delivery)
+   - `Content-Type: application/json`
+
+   This is the same protocol as the Node.js / Python / PHP sender samples, implemented with Web
+   Crypto inside the Worker. The secret never reaches the browser. Any receiver success response
+   with HTTP 2xx and JSON `{"ok":true}` is treated as sent; anything else returns a 502 error.
+   If the receiver is another Worker in the same Cloudflare account / `*.workers.dev` zone, the
+   site Worker needs the `global_fetch_strictly_public` compatibility flag (already set in
+   `wrangler.toml`); otherwise Cloudflare answers the subrequest with HTTP 404 and
+   `error code: 1042`.
+2. **Telegram fallback (no webhook configured).** If neither webhook secret is set, the Worker
+   forwards the note to Telegram with `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`.
+3. **Browser-direct webhook (for public endpoints only).** Set the build-time variable
+   `message_webhook` (or `window.__JK_FEEDBACK__.endpoint` in `public/feedback-config.js`) and
+   the browser POSTs `{"message":"..."}` straight to that URL, bypassing the Worker's delivery
+   logic. This exposes the URL in the client bundle and requires CORS (`Access-Control-Allow-Origin`
+   plus `OPTIONS` preflight) on the receiver, so do **not** use it for a secret-bearing receiver.
+
+Telegram's own "webhook" is unrelated: it is for Telegram pushing bot updates *to* your server.
+The message board only needs outbound requests (your webhook or the Bot API `sendMessage`).
 
 ## Privacy
 

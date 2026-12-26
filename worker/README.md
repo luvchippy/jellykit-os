@@ -114,10 +114,30 @@ ALLOWED_ORIGINS = "https://your-site.pages.dev,http://127.0.0.1:4190,http://loca
 
 ### 可选：留言板转发（自建 Webhook 或 Telegram Bot）
 
-留言板按以下优先级决定把留言发到哪里：
+浏览器始终把 `{"message":"..."}` POST 到站点同源的 `/api/message`，由 Worker 决定投递方式：
 
-1. **自建 Webhook（不需要 Worker）**：构建时设置 `message_webhook=https://你的接收端/...`，或在 `public/feedback-config.js` 里设置 `window.__JK_FEEDBACK__.endpoint`。浏览器会直接向该地址发送 `POST`，请求体为 JSON `{"message":"..."}`；接收端返回任意 2xx 即视为成功（返回 JSON `{"ok":false}` 视为失败）。由于是跨域请求，接收端必须返回 `Access-Control-Allow-Origin` 允许站点来源，并处理 `OPTIONS` 预检请求。这种方式下**完全不需要 Cloudflare Worker，也不需要 Telegram 机器人**。
-2. **同源 `/api/message`**：没有配置 `message_webhook` 时，浏览器 POST 到站点同源的 `/api/message`，由默认部署的 Worker 处理；如果站点部署在 Cloudflare Pages，则由 `functions/api/message.js` 处理。
+1. **Worker 签名转发到自建 Webhook（推荐，密钥不出服务端）**：配置 Worker Secret
+   `MESSAGE_WEBHOOK_URL`（如 `https://webhook-inbox.zht93060-7b7.workers.dev/hooks/你的通道`）和
+   `MESSAGE_WEBHOOK_SECRET`（通道密钥）。Worker 会构造
+   `{"userId":"jellykit-message-board","content":"...","contentType":"text/plain","attachments":[]}`
+   （`userId` 可用明文变量 `MESSAGE_WEBHOOK_USER_ID` 覆盖），并用 HMAC-SHA256 签名后发送：
+   - `X-Webhook-Timestamp`：Unix 秒
+   - `X-Webhook-Signature`：`sha256=` + hex(HMAC_SHA256(secret, timestamp + "." + 原始请求体))
+   - `X-Delivery-Id`：随机 UUID（幂等投递）
+   - `Content-Type: application/json`
+
+   这与 Node.js / Python / PHP 示例是同一套协议，只是由 Worker 用 Web Crypto 在服务端实现；浏览器拿不到密钥。
+   接收端返回 2xx 且 JSON 为 `{"ok":true}` 时，`/api/message` 返回 `{"ok":true}`；否则返回 HTTP 502 和错误说明。
+   如果接收端是同一个 Cloudflare 账号 / `*.workers.dev` 区域下的另一个 Worker（例如 `webhook-inbox.xxx.workers.dev`），Worker 必须开启 `global_fetch_strictly_public` 兼容性标志（根目录与 `worker/wrangler.toml` 已开启），否则 Cloudflare 会以 HTTP 404 和 `error code: 1042` 拒绝 Worker 到 Worker 的 `fetch`。
+2. **Telegram 兜底**：未配置上述两个 Webhook Secret 时，Worker 使用 `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` 调用 Telegram Bot API。
+3. **浏览器直连 Webhook（仅公开接收端）**：构建时设置 `message_webhook=https://你的接收端/...`，或在 `public/feedback-config.js` 里设置 `window.__JK_FEEDBACK__.endpoint`。浏览器会直接向该地址发送 `POST` JSON `{"message":"..."}`，绕过 Worker 的投递逻辑；接收端返回任意 2xx 即视为成功（返回 JSON `{"ok":false}` 视为失败）。由于是跨域请求，接收端必须返回 `Access-Control-Allow-Origin` 允许站点来源，并处理 `OPTIONS` 预检请求。**不要**用它来发送需要保密的通道密钥（URL 和请求会暴露在浏览器里）。
+
+在仓库根目录（默认的站点+API 一体 Worker）配置签名 Webhook：
+
+```powershell
+npx -y wrangler@4 secret put MESSAGE_WEBHOOK_URL
+npx -y wrangler@4 secret put MESSAGE_WEBHOOK_SECRET
+```
 
 使用 Worker 转发到 Telegram 时，需要两个配置：
 
@@ -219,7 +239,7 @@ curl -X POST "$BASE/api/resolve" \
 
 请求：`{"message":"留言内容"}`（1–2000 字）。
 
-Worker 使用服务端的 `TELEGRAM_BOT_TOKEN` 与 `TELEGRAM_CHAT_ID` 调用 Telegram Bot API，把留言转发给站主。成功返回 `{"ok":true}`；未配置变量返回 HTTP 503，Telegram 调用失败返回 HTTP 502，并带 `error` 说明。
+如果配置了 `MESSAGE_WEBHOOK_URL` 与 `MESSAGE_WEBHOOK_SECRET`，Worker 会把留言按签名协议转发到你的 Webhook（请求体 `{"userId","content","contentType","attachments"}`，请求头 `X-Webhook-Timestamp`、`X-Webhook-Signature`、`X-Delivery-Id`），接收端返回 2xx + `{"ok":true}` 时成功返回 `{"ok":true}`。未配置 Webhook 时，Worker 使用服务端的 `TELEGRAM_BOT_TOKEN` 与 `TELEGRAM_CHAT_ID` 调用 Telegram Bot API，把留言转发给站主。未配置任何投递方式返回 HTTP 503，上游调用失败返回 HTTP 502，并带 `error` 说明。
 
 如果前端配置了 `message_webhook`（或 `public/feedback-config.js` 的 `window.__JK_FEEDBACK__.endpoint`），浏览器会直接请求你的 webhook，不再经过本接口。自建接收端的约定：接收 `POST` JSON `{"message":"..."}`，返回 2xx 即成功；需要允许站点来源的 CORS（`Access-Control-Allow-Origin`）并处理 `OPTIONS` 预检。
 
@@ -262,7 +282,7 @@ UPSTREAM_PARSER_URL = "https://your-parser.example.com/resolve"
 重新执行 `npx wrangler secret put DOWNLOAD_SECRET`（在 `worker` 目录）。
 
 **Q：留言发送失败 / 提示留言服务尚未配置？**
-如果配置了自建 `message_webhook`（或 `public/feedback-config.js` 的 `endpoint`），检查该地址是否可访问、是否允许站点来源的 CORS（`Access-Control-Allow-Origin`）、是否处理了 `OPTIONS` 预检，以及是否返回 2xx。如果使用内置 `/api/message`，检查部署的 Worker 是否配置了 `TELEGRAM_BOT_TOKEN`（Secret）和 `TELEGRAM_CHAT_ID`（明文）——在根目录 Worker 用 `wrangler secret put TELEGRAM_BOT_TOKEN` 与根目录 `wrangler.toml` 的 `[vars]`；单独 API Worker 则用 `worker/wrangler.toml`。确认机器人已被你拉进目标会话，且 `TELEGRAM_CHAT_ID` 正确。
+如果配置了 Worker 签名转发，检查是否已用 `wrangler secret put` 写入 `MESSAGE_WEBHOOK_URL` 和 `MESSAGE_WEBHOOK_SECRET`，并确认接收端返回的是 2xx 且 JSON 为 `{"ok":true}`（签名错误通常是 401，时间戳偏差超过 5 分钟也会被拒绝）。如果使用前端直连的 `message_webhook`（或 `public/feedback-config.js` 的 `endpoint`），检查该地址是否可访问、是否允许站点来源的 CORS（`Access-Control-Allow-Origin`）、是否处理了 `OPTIONS` 预检，以及是否返回 2xx。如果使用 Telegram 兜底，检查部署的 Worker 是否配置了 `TELEGRAM_BOT_TOKEN`（Secret）和 `TELEGRAM_CHAT_ID`（明文）——在根目录 Worker 用 `wrangler secret put TELEGRAM_BOT_TOKEN` 与根目录 `wrangler.toml` 的 `[vars]`；单独 API Worker 则用 `worker/wrangler.toml`。确认机器人已被你拉进目标会话，且 `TELEGRAM_CHAT_ID` 正确。
 
 **Q：解析成功但下载 403/502？**
 可能是上游直链过期（重新解析即可），或平台拒绝 Worker 的出口 IP。可配置 `UPSTREAM_PARSER_URL` 走自建解析服务。

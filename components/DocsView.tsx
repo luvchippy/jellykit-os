@@ -98,7 +98,7 @@ export function DocsView({ locale }: { locale: Locale }) {
 
           <h3>{D('messageWebhookTitle')}</h3>
           <p>{D('messageWebhookBody')}</p>
-          <CodeBlock code={'# Build-time environment variable (optional)\nmessage_webhook = https://your-webhook.example.com/message'} language="bash" title="Build variables" copyLabel={copy} copiedLabel={copied} />
+          <CodeBlock code={'# Recommended: Worker secrets (HMAC signing happens server-side)\nnpx wrangler secret put MESSAGE_WEBHOOK_URL\nnpx wrangler secret put MESSAGE_WEBHOOK_SECRET\n\n# Optional browser-direct build variable (public endpoints only)\nmessage_webhook = https://your-webhook.example.com/message'} language="bash" title="Message board → webhook" copyLabel={copy} copiedLabel={copied} />
         </section>
 
         <section className="docs-card">

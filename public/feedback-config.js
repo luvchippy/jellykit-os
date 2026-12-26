@@ -6,12 +6,18 @@
 //   3. same-origin /api/message (Cloudflare Worker in worker/src/index.js, or
 //      the Pages Function in functions/api/message.js)
 //
-// If you run your own webhook receiver, put its absolute http(s) URL here or
-// set `message_webhook` when building. The site then POSTs JSON {"message":"..."}
-// directly to it from the browser and needs no Cloudflare Worker. Any 2xx
-// response counts as success ({"ok":false} counts as failure). Because the
-// request is cross-origin, the receiver must allow the site origin with CORS
-// (Access-Control-Allow-Origin) and handle OPTIONS preflight.
+// Recommended for a self-hosted webhook receiver with a channel secret:
+// do NOT put the URL/secret here (this file is public). Instead configure the
+// Worker with secrets `MESSAGE_WEBHOOK_URL` and `MESSAGE_WEBHOOK_SECRET`;
+// the Worker's /api/message then HMAC-signs the request server-side and
+// forwards {"userId","content","contentType","attachments"} to your receiver.
+//
+// If you want the browser to POST directly (only for a public endpoint that
+// allows CORS and does not rely on a secret), put its absolute http(s) URL here
+// or set `message_webhook` when building. The site POSTs JSON
+// {"message":"..."} directly to it. Any 2xx response counts as success
+// ({"ok":false} counts as failure). The receiver must allow the site origin
+// with CORS (Access-Control-Allow-Origin) and handle OPTIONS preflight.
 window.__JK_FEEDBACK__ = {
   endpoint: ''
 };

@@ -14,6 +14,10 @@
 name = "jellykit-os"
 main = "worker/src/index.js"
 compatibility_date = "2026-12-01"
+# Allows the Worker to fetch another Worker on the same Cloudflare account /
+# *.workers.dev zone (e.g. a self-hosted webhook-inbox Worker). Without it,
+# Worker-to-Worker fetch returns HTTP 404 "error code: 1042".
+compatibility_flags = ["global_fetch_strictly_public"]
 workers_dev = true
 preview_urls = false
 
@@ -27,13 +31,17 @@ run_worker_first = ["/api/*", "/health"]
 # Origins allowed to call /api/* cross-origin. Same-origin requests (the site
 # calling its own Worker) do not need CORS. Replace with your own origins.
 ALLOWED_ORIGINS = "https://your-site.example,http://localhost:3000,http://127.0.0.1:4190"
-# Telegram delivery (optional; only needed when the message board uses the
-# Worker's /api/message instead of a custom message_webhook):
+# Optional sender label shown as userId in your webhook inbox:
+#   MESSAGE_WEBHOOK_USER_ID = "jellykit-message-board"
+# Telegram delivery (optional; only used when no webhook is configured and the
+# message board posts to the Worker's /api/message):
 #   TELEGRAM_CHAT_ID = "123456789"
 #
 # Secrets (set with `npx wrangler secret put NAME`):
-#   DOWNLOAD_SECRET      signing key for /api/download tokens
-#   TELEGRAM_BOT_TOKEN   bot token from @BotFather
-#   UPSTREAM_API_KEY     optional key for UPSTREAM_PARSER_URL
+#   DOWNLOAD_SECRET          signing key for /api/download tokens
+#   MESSAGE_WEBHOOK_URL      message board → your own webhook receiver (recommended)
+#   MESSAGE_WEBHOOK_SECRET   channel secret used to HMAC-sign webhook requests
+#   TELEGRAM_BOT_TOKEN       bot token from @BotFather (alternative to the webhook)
+#   UPSTREAM_API_KEY         optional key for UPSTREAM_PARSER_URL
 # Optional upstream parser:
 #   UPSTREAM_PARSER_URL = "https://your-parser.example.com/resolve"
