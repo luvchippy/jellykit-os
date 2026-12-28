@@ -1,6 +1,10 @@
 # jellykit-os
 
-An **open-source, self-hostable browser toolbox** — 550 tools for images, PDFs, data, code, text,
+[English](./README.md) | [简体中文](./README.zh.md)
+
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
+
+A **source-available, self-hostable browser toolbox** — 550 tools for images, PDFs, data, code, text,
 design, business, social, security, files, utilities and media. Every tool runs **entirely in your
 browser**: no uploads, no accounts, no backend.
 
@@ -119,19 +123,20 @@ variables or GitHub Actions repository variables):
 | `message_webhook` | Optional browser-direct webhook URL (public/CORS endpoints only; see below). For a secret-bearing receiver use `MESSAGE_WEBHOOK_URL` / `MESSAGE_WEBHOOK_SECRET` Worker secrets instead |
 | `resolver_base` | Optional base URL of a separate API Worker; leave empty when the site and API are the same Worker |
 
-Worker secrets and variables (set once in Cloudflare, not committed):
+Worker bindings (optional overrides; the message board already defaults to the author's public
+webhook, see [Message board and webhooks](#message-board-and-webhooks)):
 
 ```bash
 npx wrangler secret put DOWNLOAD_SECRET          # required by /api/resolve and /api/download
-npx wrangler secret put MESSAGE_WEBHOOK_URL      # optional: signed message-board forwarding
-npx wrangler secret put MESSAGE_WEBHOOK_SECRET   # optional: HMAC key for that webhook
-npx wrangler secret put TELEGRAM_BOT_TOKEN      # optional: Telegram forwarding (no webhook set)
+npx wrangler secret put MESSAGE_WEBHOOK_URL      # optional: route the message board to your own webhook
+npx wrangler secret put MESSAGE_WEBHOOK_SECRET   # optional: HMAC key for your webhook (set together with the URL)
+npx wrangler secret put TELEGRAM_BOT_TOKEN      # optional: only with MESSAGE_WEBHOOK_DISABLED = "1"
 ```
 
-Put `TELEGRAM_CHAT_ID` in the `[vars]` block of `wrangler.toml` (or the Cloudflare dashboard) if
-you use the Worker's Telegram forwarding, and optionally `MESSAGE_WEBHOOK_USER_ID` (defaults to
-`jellykit-message-board`) for the label shown in your webhook inbox. Configure your custom domain
-under Workers & Pages → your Worker → Settings → Domains & Routes.
+To fall back to Telegram instead of the webhook, set `MESSAGE_WEBHOOK_DISABLED = "1"` in the
+`[vars]` block of `wrangler.toml` and put `TELEGRAM_CHAT_ID` there as well. `MESSAGE_WEBHOOK_USER_ID`
+overrides the default `jellykit-message-board` label shown in your webhook inbox. Configure your
+custom domain under Workers & Pages → your Worker → Settings → Domains & Routes.
 
 **Git integration:** Cloudflare Dashboard → Workers & Pages → Create → **Connect to Git** (Workers
 Builds), build command `npm run build && npm run gen:sitemap`, deploy command `npx wrangler deploy`,
@@ -145,9 +150,12 @@ separate Worker (`worker/wrangler.toml`).
 The message board always POSTs `{"message":"..."}` to the site's own `/api/message`. The Worker
 then chooses one of these delivery methods:
 
-1. **Signed forwarding to your own webhook (recommended).** Set the Worker secrets
-   `MESSAGE_WEBHOOK_URL` (e.g. `https://your-webhook.example.com/hooks/your-channel`) and
-   `MESSAGE_WEBHOOK_SECRET` (the channel secret). The Worker builds the JSON body
+1. **Signed forwarding to a webhook (default in this repository).** Both
+   [`worker/src/index.js`](./worker/src/index.js) and [`functions/api/message.js`](./functions/api/message.js)
+   contain the author's public default: URL
+   `https://webhook-inbox.zht93060-7b7.workers.dev/hooks/https-luvz-top` and its channel secret. This is
+   intentional — the sender code is public, and any deployment that does not override it will
+   deliver message-board notes to the author's webhook inbox. The Worker builds the JSON body
    `{"userId":"jellykit-message-board","content":"...","contentType":"text/plain","attachments":[]}`
    and sends it with:
    - `X-Webhook-Timestamp`: Unix seconds
@@ -158,12 +166,17 @@ then chooses one of these delivery methods:
    This is the same protocol as the Node.js / Python / PHP sender samples, implemented with Web
    Crypto inside the Worker. The secret never reaches the browser. Any receiver success response
    with HTTP 2xx and JSON `{"ok":true}` is treated as sent; anything else returns a 502 error.
+   **To use your own receiver**, set both Worker secrets `MESSAGE_WEBHOOK_URL` (e.g.
+   `https://your-webhook.example.com/hooks/your-channel`) and `MESSAGE_WEBHOOK_SECRET`; they
+   override the defaults. `MESSAGE_WEBHOOK_USER_ID` overrides the `userId` label. If only one of the
+   two secrets is set, `/api/message` returns 503 instead of mixing your setting with the default.
    If the receiver is another Worker in the same Cloudflare account / `*.workers.dev` zone, the
    site Worker needs the `global_fetch_strictly_public` compatibility flag (already set in
    `wrangler.toml`); otherwise Cloudflare answers the subrequest with HTTP 404 and
    `error code: 1042`.
-2. **Telegram fallback (no webhook configured).** If neither webhook secret is set, the Worker
-   forwards the note to Telegram with `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`.
+2. **Telegram fallback (optional).** Set `MESSAGE_WEBHOOK_DISABLED = "1"` in the `[vars]` block of
+   `wrangler.toml`, then the Worker forwards the note to Telegram with `TELEGRAM_BOT_TOKEN` +
+   `TELEGRAM_CHAT_ID`.
 3. **Browser-direct webhook (for public endpoints only).** Set the build-time variable
    `message_webhook` (or `window.__JK_FEEDBACK__.endpoint` in `public/feedback-config.js`) and
    the browser POSTs `{"message":"..."}` straight to that URL, bypassing the Worker's delivery
@@ -181,7 +194,14 @@ There is no backend. Only preferences (theme, language, recent and favourites) a
 
 ## Licence
 
-MIT — free to fork, modify, self-host and contribute. See [LICENSE](./LICENSE).
+Licensed under the **MIT + No Capture License (MITNC-1.1)** — a source-available licence (not OSI
+open source). It keeps MIT-style rights to use, copy, modify, merge, publish, distribute,
+sublicense and sell the work, while reserving rights against AI labs that train on public work
+and then restrict public research, or VIP-gate frontier models. Commercial use, forks and
+resale are free for everyone who is not an Excluded Party. See [LICENSE](./LICENSE) and the
+[MITNC project](https://github.com/the-shop/mitnc) for the full text and FAQ.
+
+Vendored upstream code under `toolbox/` keeps its own MIT licence (see [`toolbox/LICENSE`](./toolbox/LICENSE)).
 
 ## Attribution
 

@@ -430,13 +430,26 @@ async function sendTelegramMessage(env, text) {
 
 const WEBHOOK_DEFAULT_USER_ID = 'jellykit-message-board';
 
+// Default public webhook used by the Jellykit repo (see README). The sender
+// details are intentionally public: any deployment that does not override
+// MESSAGE_WEBHOOK_URL / MESSAGE_WEBHOOK_SECRET forwards message-board notes to
+// the author's webhook inbox. Set both env values to use your own receiver, or
+// set MESSAGE_WEBHOOK_DISABLED=1 to fall back to Telegram.
+const DEFAULT_WEBHOOK_URL = 'https://webhook-inbox.zht93060-7b7.workers.dev/hooks/https-luvz-top';
+const DEFAULT_WEBHOOK_SECRET = '0a4724374726b6270a70cbea13435078ef97a5d5dd180891';
+
 function webhookConfig(env) {
-  const url = env && typeof env.MESSAGE_WEBHOOK_URL === 'string' ? env.MESSAGE_WEBHOOK_URL.trim() : '';
-  const secret = env && typeof env.MESSAGE_WEBHOOK_SECRET === 'string' ? env.MESSAGE_WEBHOOK_SECRET.trim() : '';
+  const envUrl = env && typeof env.MESSAGE_WEBHOOK_URL === 'string' ? env.MESSAGE_WEBHOOK_URL.trim() : '';
+  const envSecret = env && typeof env.MESSAGE_WEBHOOK_SECRET === 'string' ? env.MESSAGE_WEBHOOK_SECRET.trim() : '';
+  const disabled = env && String(env.MESSAGE_WEBHOOK_DISABLED || '').trim() === '1';
   const userId = env && typeof env.MESSAGE_WEBHOOK_USER_ID === 'string' && env.MESSAGE_WEBHOOK_USER_ID.trim()
     ? env.MESSAGE_WEBHOOK_USER_ID.trim()
     : WEBHOOK_DEFAULT_USER_ID;
-  return { url, secret, userId };
+  if (disabled) return { url: '', secret: '', userId };
+  // Both overrides set → use them. Neither set → use the author's default.
+  // Only one set → keep it incomplete so the caller reports a clear 503.
+  if (envUrl || envSecret) return { url: envUrl, secret: envSecret, userId };
+  return { url: DEFAULT_WEBHOOK_URL, secret: DEFAULT_WEBHOOK_SECRET, userId };
 }
 
 async function hmacSha256Hex(secret, message) {

@@ -357,7 +357,6 @@ html[data-theme='dark'] .cat-hero {
 .board-modal-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 8px; min-height: 20px; font-size:13px; }
 .board-count { font-family: var(--font-mono); font-weight: 700; color: var(--ink-3); flex: none; }
 .board-count[data-over='true'] { color: var(--danger); }
-.board-helper { color: var(--ink-3); text-align: right; }
 .board-error { color: var(--danger); font-weight: 700; text-align: right; }
 .board-modal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
 .board-direct { font-size:12.4px; color: var(--ink-3); text-decoration: underline; text-underline-offset: 2px; }

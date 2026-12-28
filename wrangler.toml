@@ -31,17 +31,21 @@ run_worker_first = ["/api/*", "/health"]
 # Origins allowed to call /api/* cross-origin. Same-origin requests (the site
 # calling its own Worker) do not need CORS. Replace with your own origins.
 ALLOWED_ORIGINS = "https://your-site.example,http://localhost:3000,http://127.0.0.1:4190"
+# Message board forwarding: by default worker/src/index.js signs and forwards notes
+# to the author's public webhook (see README). To use your own receiver, set BOTH
+# MESSAGE_WEBHOOK_URL and MESSAGE_WEBHOOK_SECRET; to use Telegram instead, set
+# MESSAGE_WEBHOOK_DISABLED = "1" and the Telegram values below.
 # Optional sender label shown as userId in your webhook inbox:
 #   MESSAGE_WEBHOOK_USER_ID = "jellykit-message-board"
-# Telegram delivery (optional; only used when no webhook is configured and the
-# message board posts to the Worker's /api/message):
+# Telegram delivery (only when MESSAGE_WEBHOOK_DISABLED = "1"):
+#   MESSAGE_WEBHOOK_DISABLED = "1"
 #   TELEGRAM_CHAT_ID = "123456789"
 #
 # Secrets (set with `npx wrangler secret put NAME`):
 #   DOWNLOAD_SECRET          signing key for /api/download tokens
-#   MESSAGE_WEBHOOK_URL      message board → your own webhook receiver (recommended)
-#   MESSAGE_WEBHOOK_SECRET   channel secret used to HMAC-sign webhook requests
-#   TELEGRAM_BOT_TOKEN       bot token from @BotFather (alternative to the webhook)
+#   MESSAGE_WEBHOOK_URL      optional override: your own webhook receiver URL
+#   MESSAGE_WEBHOOK_SECRET   optional override: channel secret for HMAC signing
+#   TELEGRAM_BOT_TOKEN       bot token from @BotFather (only with MESSAGE_WEBHOOK_DISABLED = "1")
 #   UPSTREAM_API_KEY         optional key for UPSTREAM_PARSER_URL
 # Optional upstream parser:
 #   UPSTREAM_PARSER_URL = "https://your-parser.example.com/resolve"
