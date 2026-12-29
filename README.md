@@ -142,7 +142,18 @@ custom domain under Workers & Pages → your Worker → Settings → Domains & R
 
 **Git integration:** Cloudflare Dashboard → Workers & Pages → Create → **Connect to Git** (Workers
 Builds), build command `npm run build && npm run gen:sitemap`, deploy command `npx wrangler deploy`,
-`NODE_VERSION=22`, and the build-time variables above.
+`NODE_VERSION=22`, and the build-time variables above. Two caveats that silently keep serving an old
+build: **Connect to Git needs the Cloudflare GitHub App to be granted access to the repository** (a ✕
+next to the repo in Cloudflare means every build is skipped), and changing the *production branch* only
+affects **new** builds — the existing deployment keeps serving until a build actually succeeds, so push
+a commit (or use *Retry deployment*) to trigger one. The `jellykit-os-27o.pages.dev` project is a
+direct-upload project with no Git source, so it never rebuilds by itself.
+
+If Cloudflare's Git integration is unavailable, the checked-in
+[`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) does the same job from GitHub Actions:
+set the `CLOUDFLARE_API_TOKEN` (Workers Scripts:Edit) and `CLOUDFLARE_ACCOUNT_ID` repository secrets
+and enable the job (main ships it disabled with `if: ${{ false }}` so it cannot overwrite the dev Worker;
+delete that line and rename `wrangler.toml`'s `name` to keep both Workers).
 
 **Any static host** works too — upload the `out/` directory; the API routes then need the optional
 separate Worker (`worker/wrangler.toml`).

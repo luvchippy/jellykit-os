@@ -1,16 +1,31 @@
-name: Deploy to Cloudflare Workers
+name: Deploy main to Cloudflare Workers
+
+# The dev branch owns the shared Worker (https://jellykit-os.<subdomain>.workers.dev).
+# main is the generic copy, so it needs its own Worker name here; the whole job is
+# skipped until that Worker exists and the secrets are configured.
+#
+# To publish main:
+#   1. create .github/workflows/deploy.yml with `name = "jellykit-os-main"` (wrangler.toml)
+#   2. add the CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID repository secrets
+#   3. delete `if: ${{ false }}` below
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
+concurrency:
+  group: deploy-worker-main
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    # Disabled by design: main must not overwrite the dev Worker.
+    if: ${{ false }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -20,10 +35,13 @@ jobs:
           imagebed: ${{ vars.imagebed }}
           message_webhook: ${{ vars.message_webhook }}
           resolver_base: ${{ vars.resolver_base }}
-      - run: SITE_ORIGIN=${{ vars.SITE_ORIGIN }} npm run gen:sitemap
+      - run: npm run gen:sitemap
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
       - name: Publish
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4.177.0"
           command: deploy

@@ -125,6 +125,10 @@ npx wrangler secret put TELEGRAM_BOT_TOKEN      # 留言板备选：仅在 MESSA
 
 **Git 集成：** Cloudflare Dashboard → Workers & Pages → Create → **Connect to Git**（Workers Builds），构建命令 `npm run build && npm run gen:sitemap`，部署命令 `npx wrangler deploy`，`NODE_VERSION=22`，并填写上面的构建期变量。
 
+有两个坑会让线上一直显示旧版本：**Connect to Git 需要 Cloudflare 的 GitHub App 被授权访问这个仓库**（Cloudflare 面板里仓库旁边出现 ✕ 就代表每次构建都被跳过）；另外**改「生产分支」只影响之后的新构建**，已有部署会一直提供服务，直到真的有一次构建成功——push 一个提交或点 *Retry deployment* 才会触发。`jellykit-os-27o.pages.dev` 这个 Pages 项目是“直接上传”项目、没有 Git 源，所以它永远不会自己重新构建。
+
+如果 Cloudflare 的 Git 集成用不了，仓库里的 [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) 可以用 GitHub Actions 做同样的事：配置 `CLOUDFLARE_API_TOKEN`（Workers Scripts:Edit）与 `CLOUDFLARE_ACCOUNT_ID` 两个 Secret，并启用这个 job（main 分支默认用 `if: ${{ false }}` 关掉，避免覆盖 dev 的 Worker；需要同时部署时删掉这一行，并把 `wrangler.toml` 的 `name` 改成另一个 Worker 名）。
+
 **任意静态主机**也可以：上传 `out/` 目录即可；但此时 API 路由需要另外部署可选的 API Worker（`worker/wrangler.toml`）。
 
 ### 留言板与 Webhook
