@@ -1,7 +1,7 @@
 import type { Locale } from './i18n';
 
 /** Website categories used for the filter chips on the Navigation tool page. */
-export type NavTag = 'resources' | 'security' | 'developer' | 'tools' | 'learning' | 'fun';
+export type NavTag = 'resources' | 'security' | 'developer' | 'tools' | 'learning' | 'fun' | 'health';
 
 export interface NavText {
   zh: string;
@@ -24,7 +24,7 @@ export interface NavSite {
   desc: NavText;
 }
 
-export const NAV_TAGS: NavTag[] = ['resources', 'security', 'developer', 'tools', 'learning', 'fun'];
+export const NAV_TAGS: NavTag[] = ['resources', 'security', 'developer', 'tools', 'learning', 'fun', 'health'];
 
 /** Filter value used by the navigation page: every site, or one tag. */
 export type NavFilter = 'all' | NavTag;
@@ -83,11 +83,11 @@ export const NAV_CATEGORIES: NavCategory[] = [
   {
     id: 'tools', icon: 'wrench', accent: '#238f88',
     desc: {
-      zh: '简历、通讯、下载、汇率与测速',
-      en: 'Résumés, messaging, downloads, rates and speed tests',
-      ja: '履歴書・メッセージ・ダウンロード・為替・速度測定',
-      ko: '이력서, 메신저, 다운로드, 환율, 속도 측정',
-      ru: 'Резюме, мессенджер, загрузки, курсы и тест скорости',
+      zh: 'AI 工具、简历、通讯、下载、汇率与测速',
+      en: 'AI tools, résumés, messaging, downloads, rates and speed tests',
+      ja: 'AI ツール・履歴書・メッセージ・ダウンロード・為替・速度測定',
+      ko: 'AI 도구, 이력서, 메신저, 다운로드, 환율, 속도 측정',
+      ru: 'AI-инструменты, резюме, мессенджер, загрузки, курсы и тест скорости',
     },
   },
   {
@@ -103,11 +103,21 @@ export const NAV_CATEGORIES: NavCategory[] = [
   {
     id: 'fun', icon: 'play', accent: '#d85288',
     desc: {
-      zh: '个人站点与动漫观看',
-      en: 'Personal site and anime streaming',
-      ja: '個人サイトとアニメ視聴',
-      ko: '개인 사이트와 애니메이션 시청',
-      ru: 'Личный сайт и просмотр аниме',
+      zh: '个人站点、动漫与漫画观看',
+      en: 'Personal site, anime and comics',
+      ja: '個人サイト・アニメ・漫画',
+      ko: '개인 사이트, 애니메이션, 만화',
+      ru: 'Личный сайт, аниме и комиксы',
+    },
+  },
+  {
+    id: 'health', icon: 'heart', accent: '#d9537a',
+    desc: {
+      zh: '女性健康、男性健康与生殖医学科普',
+      en: "Women's health, men's health and reproductive medicine",
+      ja: '女性・男性の健康と生殖医療',
+      ko: '여성·남성 건강과 생식 의학',
+      ru: 'Женское и мужское здоровье, репродуктивная медицина',
     },
   },
 ];
@@ -119,6 +129,7 @@ export const NAV_TAG_LABEL: Record<NavTag, NavText> = {
   tools: { zh: '工具', en: 'Tools', ja: 'ツール', ko: '도구', ru: 'Инструменты' },
   learning: { zh: '学习', en: 'Learning', ja: '学習', ko: '학습', ru: 'Обучение' },
   fun: { zh: '娱乐', en: 'Fun', ja: 'エンタメ', ko: '엔터테인먼트', ru: 'Развлечения' },
+  health: { zh: '健康 · 医学', en: 'Health · Medicine', ja: '健康・医学', ko: '건강 · 의학', ru: 'Здоровье · Медицина' },
 };
 
 export function navText(text: NavText, locale: Locale | string): string {
@@ -150,7 +161,7 @@ export const NAV_SITES: NavSite[] = [
   },
   {
     id: 'dasctf', url: 'https://ctf2.dasctf.com/', host: 'ctf2.dasctf.com', mark: 'C2', accent: '#6d4fe0', tag: 'security',
-    name: { zh: 'CTF 入门', en: 'CTF for Beginners', ja: 'CTF 入門', ko: 'CTF 입문', ru: 'CTF для начинающих' },
+    name: { zh: 'DASCTF', en: 'DASCTF', ja: 'DASCTF', ko: 'DASCTF', ru: 'DASCTF' },
     desc: {
       zh: 'DASCTF 的 CTF 入门平台：长期开放的公开题库、每天一题和 DASCTF 赛季，登录后可开靶机、提交 Flag。',
       en: 'DASCTF\'s beginner-friendly CTF platform: a long-running public question bank, daily challenges and DASCTF seasons — log in to start instances and submit flags.',
@@ -183,7 +194,7 @@ export const NAV_SITES: NavSite[] = [
   },
   {
     id: 'cloudflare', url: 'https://dash.cloudflare.com/', host: 'dash.cloudflare.com', mark: 'CF', accent: '#e06a10', tag: 'developer',
-    name: { zh: '互联网大善人', en: 'Internet Philanthropist', ja: 'ネットの大善人', ko: '인터넷 대선인', ru: 'Интернет-филантроп' },
+    name: { zh: 'Cloudflare', en: 'Cloudflare', ja: 'Cloudflare', ko: 'Cloudflare', ru: 'Cloudflare' },
     desc: {
       zh: 'Cloudflare 控制台：管理域名与 DNS、Cloudflare Workers / Pages、R2 存储、CDN 与安全设置，本站就部署在这里。',
       en: 'The Cloudflare dashboard: manage domains and DNS, Cloudflare Workers / Pages, R2 storage, CDN and security settings — this site is deployed here.',
@@ -194,7 +205,7 @@ export const NAV_SITES: NavSite[] = [
   },
   {
     id: 'github', url: 'https://github.com/', host: 'github.com', mark: 'GH', accent: '#57606a', tag: 'developer',
-    name: { zh: '互联网大善人 x2', en: 'Internet Philanthropist ×2', ja: 'ネットの大善人 ×2', ko: '인터넷 대선인 ×2', ru: 'Интернет-филантроп ×2' },
+    name: { zh: 'GitHub', en: 'GitHub', ja: 'GitHub', ko: 'GitHub', ru: 'GitHub' },
     desc: {
       zh: 'GitHub：全球最大的代码托管与开源协作平台，Jellykit 的源码也在这里。',
       en: 'GitHub: the world\'s largest code hosting and open-source collaboration platform — where Jellykit\'s source lives.',
@@ -282,7 +293,7 @@ export const NAV_SITES: NavSite[] = [
   },
   {
     id: 'bugku', url: 'https://ctf.bugku.com/', host: 'ctf.bugku.com', mark: 'BK', accent: '#18864a', tag: 'security',
-    name: { zh: '也是个 CTF', en: 'Another CTF (Bugku)', ja: 'これも CTF（Bugku）', ko: '이것도 CTF（Bugku）', ru: 'Ещё один CTF (Bugku)' },
+    name: { zh: 'Bugku CTF', en: 'Bugku CTF', ja: 'Bugku CTF', ko: 'Bugku CTF', ru: 'Bugku CTF' },
     desc: {
       zh: 'Bugku CTF：面向初学者的网络安全与 CTF 在线练习平台，包含 Web、逆向、密码学、杂项等题目。',
       en: 'Bugku CTF: a beginner-friendly online security and CTF practice platform with web, reverse engineering, crypto and misc challenges.',
@@ -348,13 +359,90 @@ export const NAV_SITES: NavSite[] = [
   },
   {
     id: 'mxfuns', url: 'https://www.mxfuns.com/', host: 'mxfuns.com', mark: '漫', accent: '#d85288', tag: 'fun',
-    name: { zh: '看动漫', en: 'Watch Anime (MXFuns)', ja: 'アニメ視聴（MXFuns）', ko: '애니메이션 보기（MXFuns）', ru: 'Смотреть аниме (MXFuns)' },
+    name: { zh: 'MXFuns', en: 'MXFuns', ja: 'MXFuns', ko: 'MXFuns', ru: 'MXFuns' },
     desc: {
       zh: 'MXFuns（MX动漫）：提供最新最全的动漫番剧在线观看，涵盖国漫、日漫等，更新及时、播放流畅。',
       en: 'MXFuns (MX Anime): a large collection of anime series to watch online, including Chinese and Japanese animation, updated quickly.',
       ja: 'MXFuns（MX アニメ）。国産アニメ・日本アニメなど、最新のアニメ作品をオンラインで視聴できます。',
       ko: 'MXFuns(MX 애니). 중국 애니메이션과 일본 애니메이션 등 최신 애니메이션을 온라인으로 시청할 수 있습니다.',
       ru: 'MXFuns (MX Аниме): большая подборка аниме-сериалов для онлайн-просмотра, включая китайские и японские.',
+    },
+  },
+  {
+    id: 'labia-library', url: 'https://www.labialibrary.org.au/labia_gallery/', host: 'labialibrary.org.au', mark: '女', accent: '#d9537a', tag: 'health',
+    name: { zh: 'Labia Library 女性健康图库', en: 'Labia Library', ja: 'Labia Library（女性ヘルス）', ko: 'Labia Library (여성 건강)', ru: 'Labia Library (женское здоровье)' },
+    desc: {
+      zh: '由澳大利亚 Women’s Health Victoria 制作的女性外阴科普图库：50 多张真实实拍，涵盖不同年龄、肤色、生育经历与激素变化，帮助了解正常形态的多样性（含生殖器图片，请注意场合）。',
+      en: 'Women’s Health Victoria’s labia gallery: 50+ real photographs across ages, skin tones, births and hormones, showing how varied normal anatomy is (contains genital images).',
+      ja: '豪州 Women’s Health Victoria による女性外陰部の教育ギャラリー。年齢・肌色・出産経験・ホルモン変化の異なる 50 枚以上の実写写真で、正常な形態の多様性を伝えます（性器の画像を含むため閲覧に注意）。',
+      ko: '호주 Women’s Health Victoria가 만든 여성 외음부 교육 갤러리. 연령, 피부색, 출산 경험, 호르몬 변화가 다양한 50여 장의 실제 사진으로 정상 해부의 다양성을 보여 줍니다(성기 이미지 포함).',
+      ru: 'Образовательная галерея женских половых органов от австралийской Women’s Health Victoria: более 50 реальных фотографий разных возрастов, оттенков кожи, родов и гормональных изменений (содержит изображения гениталий).',
+    },
+  },
+  {
+    id: 'thepenis-com', url: 'https://thepenis.com/', host: 'thepenis.com', mark: '男', accent: '#2f7a9c', tag: 'health',
+    name: { zh: 'ThePenis.com 男性健康', en: 'ThePenis.com (Men’s Health)', ja: 'ThePenis.com（男性ヘルス）', ko: 'ThePenis.com (남성 건강)', ru: 'ThePenis.com (мужское здоровье)' },
+    desc: {
+      zh: '男性生殖健康科普网站：介绍阴茎的解剖结构、常见问题与日常健康知识，帮助男性正确认识自己的身体。',
+      en: 'Men’s sexual-health reference: penis anatomy, common conditions and everyday health guidance in plain language.',
+      ja: '男性の生殖健康サイト。陰茎の解剖、よくある悩み、日常の健康知識をわかりやすく解説します。',
+      ko: '남성 생식 건강 정보 사이트. 음경 해부, 흔한 질환, 일상 건강 지식을 알기 쉽게 다룹니다.',
+      ru: 'Справочник по мужскому сексуальному здоровью: строение, частые проблемы и повседневные рекомендации.',
+    },
+  },
+  {
+    id: 'comfortable-in-my-skin', url: 'https://comfortableinmyskin.com.au/blogs/gallery', host: 'comfortableinmyskin.com.au', mark: '肤', accent: '#b8724a', tag: 'health',
+    name: { zh: 'Comfortable in My Skin 身体图库', en: 'Comfortable in My Skin Gallery', ja: 'Comfortable in My Skin ギャラリー', ko: 'Comfortable in My Skin 갤러리', ru: 'Галерея Comfortable in My Skin' },
+    desc: {
+      zh: '身体多样性与生殖健康图库：通过真实照片展示不同的外阴形态，帮助了解生殖医学与健康知识、减少外貌焦虑（含成人内容）。',
+      en: 'Body-diversity and reproductive-health gallery: real photographs of different vulva shapes to support health education and body confidence (adult content).',
+      ja: '身体の多様性と生殖健康のギャラリー。さまざまな外陰部の実写写真を通じて生殖医学と健康を伝え、見た目の不安を和らげます（成人向け）。',
+      ko: '신체 다양성과 생식 건강 갤러리. 다양한 외음부 형태의 실제 사진으로 생식 의학·건강 지식을 전하고 외모 불안을 줄여 줍니다(성인 콘텐츠).',
+      ru: 'Галерея разнообразия тел и репродуктивного здоровья: реальные фотографии разных форм вульвы, образование и снижение тревоги о внешности (контент для взрослых).',
+    },
+  },
+  {
+    id: 'muse-ivia', url: 'https://muse.ivia.uk/', host: 'muse.ivia.uk', mark: 'M', accent: '#7a5cf0', tag: 'tools',
+    name: { zh: 'Muse 自助注册', en: 'Muse Self-Signup', ja: 'Muse セルフ登録', ko: 'Muse 셀프 가입', ru: 'Muse — самостоятельная регистрация' },
+    desc: {
+      zh: 'Muse（muse.ai）自助注册通道：粘贴 X 帖子链接并关注指定账号后解锁，用邮箱验证码自动完成建号，之后可在 muse.ai 验证码登录。',
+      en: 'Self-service signup channel for Muse (muse.ai): paste an X post link and follow the account to unlock, then verify by email to create the account and sign in to muse.ai with a one-time code.',
+      ja: 'Muse（muse.ai）のセルフ登録チャネル。X の投稿リンクを貼り指定アカウントをフォローすると解放され、メール認証コードで自動的にアカウントを作成。その後 muse.ai でワンタイムコードでログインします。',
+      ko: 'Muse(muse.ai) 셀프 가입 채널. X 게시물 링크를 붙여 넣고 지정 계정을 팔로우하면 잠금이 해제되며, 이메일 인증 코드로 계정이 자동 생성된다. 이후 muse.ai에서 일회용 코드로 로그인.',
+      ru: 'Канал самостоятельной регистрации Muse (muse.ai): вставьте ссылку на пост в X и подпишитесь на аккаунт, затем подтвердите почту кодом — аккаунт создаётся автоматически, а вход в muse.ai выполняется по одноразовому коду.',
+    },
+  },
+  {
+    id: 'kwulei-ai', url: 'https://kwulei-ai.deed.page/', host: 'kwulei-ai.deed.page', mark: 'AI', accent: '#d85288', tag: 'tools',
+    name: { zh: '无审查 AI 视频工具站', en: 'Uncensored AI Video Tools (KWULEI LAB)', ja: '無審査 AI 動画ツール（KWULEI LAB）', ko: '무검열 AI 영상 도구(KWULEI LAB)', ru: 'Инструменты AI-видео без цензуры (KWULEI LAB)' },
+    desc: {
+      zh: '夜幕实验室 KWULEI LAB 整理的无审查 AI 图生视频工具站：在线演示、本地模型与 LoRA 下载、ComfyUI 工作流，以及可直接复制的提示词模板（18+）。',
+      en: 'KWULEI LAB’s uncensored AI image-to-video hub: online demos, local models and LoRA downloads, ComfyUI workflows and ready-to-copy prompt templates (18+).',
+      ja: 'KWULEI LAB がまとめた無審査 AI 画像生成動画ツール。オンラインデモ、ローカルモデルと LoRA のダウンロード、ComfyUI ワークフロー、コピーして使えるプロンプトテンプレート（18+）。',
+      ko: 'KWULEI LAB이 정리한 무검열 AI 이미지→영상 도구 사이트. 온라인 데모, 로컬 모델·LoRA 다운로드, ComfyUI 워크플로, 바로 복사할 수 있는 프롬프트 템플릿 제공(18+).',
+      ru: 'Подборка KWULEI LAB для AI-видео без цензуры: онлайн-демо, локальные модели и LoRA, рабочие процессы ComfyUI и готовые шаблоны промптов (18+).',
+    },
+  },
+  {
+    id: 'exhentai', url: 'https://exhentai.org/', host: 'exhentai.org', mark: 'E', accent: '#a04a8c', tag: 'fun',
+    name: { zh: 'ExHentai（无审查漫画）', en: 'ExHentai', ja: 'ExHentai', ko: 'ExHentai', ru: 'ExHentai' },
+    desc: {
+      zh: '在线浏览无审查的成人漫画、同人志与插画图库（18+，部分内容需要登录）。',
+      en: 'Browse uncensored adult manga, doujinshi and illustration galleries online (18+; some content requires a login).',
+      ja: '無審査の成人向け漫画・同人誌・イラストギャラリーをオンラインで閲覧（18+、一部はログインが必要）。',
+      ko: '무검열 성인 만화, 동인지, 일러스트 갤러리를 온라인으로 열람(18+, 일부 콘텐츠는 로그인 필요).',
+      ru: 'Онлайн-просмотр взрослых манги, додзинси и галерей иллюстраций без цензуры (18+, для части материалов нужен вход).',
+    },
+  },
+  {
+    id: 'virustotal', url: 'https://www.virustotal.com/', host: 'virustotal.com', mark: 'VT', accent: '#0f66e0', tag: 'security',
+    name: { zh: 'VirusTotal 在线病毒检测', en: 'VirusTotal Online Malware Scan', ja: 'VirusTotal オンラインウイルス検査', ko: 'VirusTotal 온라인 바이러스 검사', ru: 'VirusTotal — онлайн-проверка на вирусы' },
+    desc: {
+      zh: '免费在线病毒检测：上传文件或粘贴网址、域名、IP、哈希，用数十家杀毒引擎与威胁情报同时扫描，并查看社区分析结果。',
+      en: 'Free online malware scanning: upload a file or paste a URL, domain, IP or hash to check it with dozens of antivirus engines and threat-intelligence sources.',
+      ja: '無料のオンラインウイルス検査。ファイルをアップロードするか URL・ドメイン・IP・ハッシュを貼り付けると、数十のウイルス対策エンジンと脅威情報で一括スキャンします。',
+      ko: '무료 온라인 악성코드 검사. 파일을 업로드하거나 URL, 도메인, IP, 해시를 붙여 넣으면 수십 개의 백신 엔진과 위협 인텔리전스로 동시에 검사합니다.',
+      ru: 'Бесплатная онлайн-проверка на вирусы: загрузите файл или вставьте URL, домен, IP или хеш — проверка десятками антивирусных движков и источников угроз.',
     },
   },
 ];
