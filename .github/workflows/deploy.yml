@@ -1,16 +1,20 @@
-name: Deploy to Cloudflare Workers
+name: Deploy dev to Cloudflare Workers
 
 on:
   push:
-    branches: [main]
+    branches: [dev]
   workflow_dispatch:
+
+concurrency:
+  group: deploy-worker
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -20,10 +24,13 @@ jobs:
           imagebed: ${{ vars.imagebed }}
           message_webhook: ${{ vars.message_webhook }}
           resolver_base: ${{ vars.resolver_base }}
-      - run: SITE_ORIGIN=${{ vars.SITE_ORIGIN }} npm run gen:sitemap
+      - run: npm run gen:sitemap
+        env:
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN || 'https://jellykit-os.zht93060-7b7.workers.dev' }}
       - name: Publish
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4.177.0"
           command: deploy

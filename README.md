@@ -142,9 +142,17 @@ To fall back to Telegram instead of the webhook, set `MESSAGE_WEBHOOK_DISABLED =
 overrides the default `jellykit-message-board` label shown in your webhook inbox. Configure your
 custom domain under Workers & Pages → your Worker → Settings → Domains & Routes.
 
-**Git integration:** Cloudflare Dashboard → Workers & Pages → Create → **Connect to Git** (Workers
-Builds), build command `npm run build && npm run gen:sitemap`, deploy command `npx wrangler deploy`,
-`NODE_VERSION=22`, and the build-time variables above.
+> **Deploy note (dev branch).** The `dev` branch is the author's own deployment: it is built and
+> pushed to the Cloudflare Worker automatically by [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml)
+> on every push. To publish *your* copy, fork the repo, create the two GitHub Actions secrets
+> `CLOUDFLARE_API_TOKEN` (Workers Scripts:Edit) and `CLOUDFLARE_ACCOUNT_ID`, change `name` in
+> `wrangler.toml` if you do not want the Worker id `jellykit-os`, and push.
+**Git integration:** push to the branch the workflow watches ([`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml),
+`dev`) and GitHub Actions builds and deploys the Worker; build command `npm run build`, then
+`npm run gen:sitemap`, deploy command `npx wrangler deploy`, `NODE_VERSION=22`, and the build-time
+variables above. Cloudflare's own *Connect to Git* (Workers Builds) works too, but it needs the Cloudflare
+GitHub App to be authorised with access to the repository — a GitHub ✕ next to the repo in the Cloudflare
+dashboard means every build is skipped and the old deployment keeps serving.
 
 **Any static host** works too — upload the `out/` directory; the API routes then need the optional
 separate Worker (`worker/wrangler.toml`).

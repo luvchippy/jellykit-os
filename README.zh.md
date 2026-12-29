@@ -124,7 +124,9 @@ npx wrangler secret put TELEGRAM_BOT_TOKEN      # 可选：仅在 MESSAGE_WEBHOO
 
 如果想改用 Telegram 而不是 Webhook，在 `wrangler.toml` 的 `[vars]` 中设置 `MESSAGE_WEBHOOK_DISABLED = "1"`，并同时设置 `TELEGRAM_CHAT_ID`。`MESSAGE_WEBHOOK_USER_ID` 可以覆盖 Webhook 收件箱中默认的 `jellykit-message-board` 标签。自定义域名在 Cloudflare 控制台的 Workers & Pages → 你的 Worker → Settings → Domains & Routes 中配置。
 
-**Git 集成：** Cloudflare Dashboard → Workers & Pages → Create → **Connect to Git**（Workers Builds），构建命令 `npm run build && npm run gen:sitemap`，部署命令 `npx wrangler deploy`，`NODE_VERSION=22`，并填写上面的构建期变量。
+> **部署说明（dev 分支）。** `dev` 分支是作者本人的线上分支：每次 push 都会由 [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml) 自动构建并部署到 Cloudflare Worker。要发布你自己的副本，请 Fork 仓库，在 GitHub Actions 里添加两个 Secret：`CLOUDFLARE_API_TOKEN`（Workers Scripts:Edit）和 `CLOUDFLARE_ACCOUNT_ID`；如果不想和作者的 Worker 重名，把 `wrangler.toml` 里的 `name` 改成 `jellykit-os-<你的名字>`；然后再 push。
+
+**Git 集成：** 推送到工作流监听的分支（[`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml)，即 `dev`），GitHub Actions 就会构建并部署这个 Worker。构建命令 `npm run build` 后再跑 `npm run gen:sitemap`，部署命令 `npx wrangler deploy`，`NODE_VERSION=22`，并填写上面的构建期变量。Cloudflare 自带的 *Connect to Git*（Workers Builds）也能用，但需要 Cloudflare 的 GitHub App 获得这个仓库的授权——Cloudflare 面板里仓库旁边出现 ✕ 就代表每次构建都被跳过，线上一直是旧版本。
 
 **任意静态主机**也可以：上传 `out/` 目录即可；但此时 API 路由需要另外部署可选的 API Worker（`worker/wrangler.toml`）。
 
