@@ -315,3 +315,105 @@ dialog.jk-dialog:not([open]) {
     display: none;
   }
 }
+
+/* ---------------------------------------------------------------
+   Interactive crop stage (Image Cropper / geometry tools).
+   The crop frame and dim layer follow the light / dark theme, and the
+   region outside the frame is dimmed (still visible) instead of hidden.
+   --------------------------------------------------------------- */
+.jk-crop-stage {
+  --jk-crop-dim: rgba(24, 22, 20, .46);
+  --jk-crop-edge: #ffffff;
+  --jk-crop-grid: rgba(255, 255, 255, .34);
+  --jk-crop-edge-shadow: 0 0 0 1px rgba(18, 16, 14, .6);
+  --jk-crop-handle: #ffffff;
+  --jk-crop-handle-border: rgba(18, 16, 14, .65);
+  --jk-crop-label-bg: rgba(20, 18, 16, .78);
+  --jk-crop-label-ink: #ffffff;
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+  user-select: none;
+  touch-action: none;
+  border-radius: 8px;
+}
+html[data-theme='dark'] .jk-crop-stage {
+  --jk-crop-dim: rgba(0, 0, 0, .62);
+  --jk-crop-edge: #9dbcf7;
+  --jk-crop-grid: rgba(157, 188, 247, .38);
+  --jk-crop-edge-shadow: 0 0 0 1px rgba(0, 0, 0, .75);
+  --jk-crop-handle: #9dbcf7;
+  --jk-crop-handle-border: #16161a;
+  --jk-crop-label-bg: rgba(0, 0, 0, .8);
+  --jk-crop-label-ink: #f1efec;
+}
+.jk-crop-stage > img {
+  display: block;
+  max-width: 100%;
+  max-height: 52vh;
+  width: auto;
+  height: auto;
+  border-radius: 8px;
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.jk-crop-dim {
+  position: absolute;
+  background: var(--jk-crop-dim);
+  pointer-events: none;
+}
+.jk-crop-box {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid var(--jk-crop-edge);
+  border-radius: 3px;
+  box-shadow: var(--jk-crop-edge-shadow);
+  cursor: move;
+  touch-action: none;
+}
+.jk-crop-box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--jk-crop-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--jk-crop-grid) 1px, transparent 1px);
+  background-size: 33.333% 33.333%;
+  background-position: -1px -1px;
+}
+.jk-crop-handle {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border-radius: 4px;
+  background: var(--jk-crop-handle);
+  border: 1.5px solid var(--jk-crop-handle-border);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+  touch-action: none;
+}
+.jk-crop-handle--nw { left: -8px; top: -8px; cursor: nwse-resize; }
+.jk-crop-handle--n { left: 50%; top: -8px; transform: translateX(-50%); cursor: ns-resize; }
+.jk-crop-handle--ne { right: -8px; top: -8px; cursor: nesw-resize; }
+.jk-crop-handle--w { left: -8px; top: 50%; transform: translateY(-50%); cursor: ew-resize; }
+.jk-crop-handle--e { right: -8px; top: 50%; transform: translateY(-50%); cursor: ew-resize; }
+.jk-crop-handle--sw { left: -8px; bottom: -8px; cursor: nesw-resize; }
+.jk-crop-handle--s { left: 50%; bottom: -8px; transform: translateX(-50%); cursor: ns-resize; }
+.jk-crop-handle--se { right: -8px; bottom: -8px; cursor: nwse-resize; }
+.jk-crop-label {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--jk-crop-label-bg);
+  color: var(--jk-crop-label-ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+}

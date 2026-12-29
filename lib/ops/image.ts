@@ -78,13 +78,24 @@ export async function applyOp(file: File, op: string, opts: Record<string, strin
       return [{ name: baseName + '-resized.png', blob: await toBlob(canvas) }];
     }
     case 'crop': {
-      const w = Math.min(canvas.width, int('width', canvas.width));
-      const h = Math.min(canvas.height, int('height', canvas.height));
-      const x = Math.max(0, Math.min(canvas.width - w, int('x', (canvas.width - w) / 2)));
-      const y = Math.max(0, Math.min(canvas.height - h, int('y', (canvas.height - h) / 2)));
+      const w = Math.max(1, Math.min(canvas.width, Math.round(int('width', canvas.width))));
+      const h = Math.max(1, Math.min(canvas.height, Math.round(int('height', canvas.height))));
+      const x = Math.max(0, Math.min(canvas.width - w, Math.round(int('x', (canvas.width - w) / 2))));
+      const y = Math.max(0, Math.min(canvas.height - h, Math.round(int('y', (canvas.height - h) / 2))));
+      const format = str('format', 'png').toLowerCase();
+      const mime = MIME[format] ?? 'image/png';
+      const quality = Math.min(1, Math.max(0.1, int('quality', 92) / 100));
       const next = canvasOf(w, h);
-      next.getContext('2d')!.drawImage(canvas, x, y, w, h, 0, 0, w, h);
-      return [{ name: baseName + '-cropped.png', blob: await toBlob(next) }];
+      const ctx2 = next.getContext('2d')!;
+      // JPEG has no alpha channel; flatten transparent pixels onto white instead of black.
+      if (mime === 'image/jpeg') { ctx2.fillStyle = '#ffffff'; ctx2.fillRect(0, 0, w, h); }
+      ctx2.drawImage(canvas, x, y, w, h, 0, 0, w, h);
+      const blob = await toBlob(next, mime, quality);
+      // Some browsers cannot encode AVIF/WebP and silently fall back to PNG; keep the
+      // file extension in sync with what was actually produced.
+      const actual = blob.type || mime;
+      const ext = actual === 'image/jpeg' ? 'jpg' : actual === 'image/png' ? 'png' : actual === 'image/webp' ? 'webp' : actual === 'image/avif' ? 'avif' : (format || 'png');
+      return [{ name: baseName + '-cropped.' + ext, blob }];
     }
     case 'rotate': {
       const deg = int('angle', 90);

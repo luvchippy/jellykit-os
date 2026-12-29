@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import {
   Crop,
   Download,
@@ -31,6 +31,18 @@ export type GeometryMode =
   | 'flip'
   | 'transform';
 
+const CROP_HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'] as const;
+type CropHandle = 'move' | (typeof CROP_HANDLES)[number];
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(Math.max(value, min), Math.max(min, max));
+
+interface CropBox {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
 export function ImageGeometryTool({
   mode,
   initialFile,
@@ -59,6 +71,16 @@ export function ImageGeometryTool({
   const [cropW, setCropW] = useState(320);
   const [cropH, setCropH] = useState(240);
   const [cropPreset, setCropPreset] = useState<'custom' | '1:1' | '4:3' | '16:9'>('custom');
+  // Live values while a crop handle is being dragged; committed on pointer up so
+  // the canvas render/encode effect only runs once per drag.
+  const [dragCrop, setDragCrop] = useState<CropBox | null>(null);
+  const cropImgRef = useRef<HTMLImageElement>(null);
+  const dragResultRef = useRef<CropBox | null>(null);
+  const dragCleanupRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => () => {
+    dragCleanupRef.current?.();
+  }, []);
 
   // Rotate & Flip
   const [rotateDeg, setRotateDeg] = useState(mode === 'rotate' ? 90 : 0);
@@ -71,7 +93,7 @@ export function ImageGeometryTool({
   const [bgColor, setBgColor] = useState('#ffffff');
 
   // Export format
-  const [outFormat, setOutFormat] = useState<'png' | 'jpg' | 'webp'>(
+  const [outFormat, setOutFormat] = useState<'png' | 'jpg' | 'webp' | 'avif'>(
     mode === 'circle' || mode === 'rounded' ? 'png' : 'png'
   );
 
@@ -93,6 +115,8 @@ export function ImageGeometryTool({
 
   useEffect(() => {
     if (!image) return;
+    setDragCrop(null);
+    dragResultRef.current = null;
     setTargetW(Math.max(1, Math.round(image.width / 2)));
     setTargetH(Math.max(1, Math.round(image.height / 2)));
     if (mode === 'circle') {
@@ -209,6 +233,81 @@ export function ImageGeometryTool({
     setStatusText
   ]);
 
+  const shown: CropBox = dragCrop ?? { x: cropX, y: cropY, w: cropW, h: cropH };
+  const safeX = image ? clamp(shown.x, 0, image.width - 1) : 0;
+  const safeY = image ? clamp(shown.y, 0, image.height - 1) : 0;
+  const safeW = image ? clamp(shown.w, 1, image.width - safeX) : 1;
+  const safeH = image ? clamp(shown.h, 1, image.height - safeY) : 1;
+
+  const startCropDrag = (handle: CropHandle) => (ev: ReactPointerEvent<HTMLElement>) => {
+    if (!image || !cropImgRef.current) return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    const firstRect = cropImgRef.current.getBoundingClientRect();
+    if (firstRect.width <= 0 || firstRect.height <= 0) return;
+    const originX = ((ev.clientX - firstRect.left) / firstRect.width) * image.width;
+    const originY = ((ev.clientY - firstRect.top) / firstRect.height) * image.height;
+    const start = { x: cropX, y: cropY, w: cropW, h: cropH };
+    const min = 1;
+
+    const move = (e: PointerEvent) => {
+      const img = cropImgRef.current;
+      if (!img) return;
+      const rect = img.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const dx = ((e.clientX - rect.left) / rect.width) * image.width - originX;
+      const dy = ((e.clientY - rect.top) / rect.height) * image.height - originY;
+      let nx = start.x;
+      let ny = start.y;
+      let nw = start.w;
+      let nh = start.h;
+
+      if (handle === 'move') {
+        nx = Math.round(clamp(start.x + dx, 0, image.width - start.w));
+        ny = Math.round(clamp(start.y + dy, 0, image.height - start.h));
+      } else {
+        let left = start.x;
+        let top = start.y;
+        let right = start.x + start.w;
+        let bottom = start.y + start.h;
+        if (handle.includes('w')) left = clamp(start.x + dx, 0, right - min);
+        if (handle.includes('e')) right = clamp(start.x + start.w + dx, left + min, image.width);
+        if (handle.includes('n')) top = clamp(start.y + dy, 0, bottom - min);
+        if (handle.includes('s')) bottom = clamp(start.y + start.h + dy, top + min, image.height);
+        nx = Math.round(clamp(left, 0, image.width - min));
+        ny = Math.round(clamp(top, 0, image.height - min));
+        nw = clamp(Math.round(right - left), min, image.width - nx);
+        nh = clamp(Math.round(bottom - top), min, image.height - ny);
+      }
+
+      dragResultRef.current = { x: nx, y: ny, w: nw, h: nh };
+      setDragCrop(dragResultRef.current);
+    };
+
+    const cleanup = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', cleanup);
+      window.removeEventListener('pointercancel', cleanup);
+      if (dragCleanupRef.current === cleanup) dragCleanupRef.current = null;
+      const next = dragResultRef.current;
+      dragResultRef.current = null;
+      setDragCrop(null);
+      if (next) {
+        setCropPreset('custom');
+        setCropX(next.x);
+        setCropY(next.y);
+        setCropW(next.w);
+        setCropH(next.h);
+      }
+    };
+
+    dragCleanupRef.current?.();
+    dragCleanupRef.current = cleanup;
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', cleanup);
+    window.addEventListener('pointercancel', cleanup);
+  };
+
   return (
     <div className="max-w-6xl mx-auto space-y-4">
       <ImageDropBar
@@ -313,47 +412,63 @@ export function ImageGeometryTool({
               </select>
             )}
             <label className="inline-flex items-center gap-1 text-xs font-bold">
-              <span>X</span>
+              <span>Origin X (px)</span>
               <input
                 type="number"
-                aria-label="Crop X"
+                aria-label="Crop origin X in pixels"
                 min={0}
                 value={cropX}
-                onChange={(e) => setCropX(Math.max(0, Number(e.target.value) || 0))}
-                className="jk-input py-1 px-1.5 text-xs w-16 font-mono-jk"
+                onChange={(e) => {
+                  setCropPreset('custom');
+                  const v = Math.max(0, Math.round(Number(e.target.value) || 0));
+                  setCropX(image ? clamp(v, 0, Math.max(0, image.width - cropW)) : v);
+                }}
+                className="jk-input py-1 px-1.5 text-xs w-20 font-mono-jk"
               />
             </label>
             <label className="inline-flex items-center gap-1 text-xs font-bold">
-              <span>Y</span>
+              <span>Origin Y (px)</span>
               <input
                 type="number"
-                aria-label="Crop Y"
+                aria-label="Crop origin Y in pixels"
                 min={0}
                 value={cropY}
-                onChange={(e) => setCropY(Math.max(0, Number(e.target.value) || 0))}
-                className="jk-input py-1 px-1.5 text-xs w-16 font-mono-jk"
+                onChange={(e) => {
+                  setCropPreset('custom');
+                  const v = Math.max(0, Math.round(Number(e.target.value) || 0));
+                  setCropY(image ? clamp(v, 0, Math.max(0, image.height - cropH)) : v);
+                }}
+                className="jk-input py-1 px-1.5 text-xs w-20 font-mono-jk"
               />
             </label>
             <label className="inline-flex items-center gap-1 text-xs font-bold">
-              <span>W</span>
+              <span>Crop W (px)</span>
               <input
                 type="number"
-                aria-label="Crop width"
+                aria-label="Crop width in pixels"
                 min={1}
                 value={cropW}
-                onChange={(e) => setCropW(Math.max(1, Number(e.target.value) || 1))}
-                className="jk-input py-1 px-1.5 text-xs w-16 font-mono-jk"
+                onChange={(e) => {
+                  setCropPreset('custom');
+                  const v = Math.max(1, Math.round(Number(e.target.value) || 1));
+                  setCropW(image ? clamp(v, 1, Math.max(1, image.width - cropX)) : v);
+                }}
+                className="jk-input py-1 px-1.5 text-xs w-20 font-mono-jk"
               />
             </label>
             <label className="inline-flex items-center gap-1 text-xs font-bold">
-              <span>H</span>
+              <span>Crop H (px)</span>
               <input
                 type="number"
-                aria-label="Crop height"
+                aria-label="Crop height in pixels"
                 min={1}
                 value={cropH}
-                onChange={(e) => setCropH(Math.max(1, Number(e.target.value) || 1))}
-                className="jk-input py-1 px-1.5 text-xs w-16 font-mono-jk"
+                onChange={(e) => {
+                  setCropPreset('custom');
+                  const v = Math.max(1, Math.round(Number(e.target.value) || 1));
+                  setCropH(image ? clamp(v, 1, Math.max(1, image.height - cropY)) : v);
+                }}
+                className="jk-input py-1 px-1.5 text-xs w-20 font-mono-jk"
               />
             </label>
           </>
@@ -469,6 +584,7 @@ export function ImageGeometryTool({
             <option value="png">PNG</option>
             <option value="webp">WebP</option>
             <option value="jpg">JPG</option>
+            <option value="avif">AVIF</option>
           </select>
         </label>
 
@@ -497,12 +613,64 @@ export function ImageGeometryTool({
         </div>
       )}
 
+      {mode === 'crop' && image && (
+        <div data-testid="crop-interactive" className="jk-surface p-4 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono-jk text-xs font-bold">
+            <span>Interactive crop</span>
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span>
+                <span>Original (before crop) W × H:</span>{' '}
+                <b>{`${image.width} × ${image.height} px`}</b>
+              </span>
+              <span>
+                <span>Cropped (after crop) X × Y:</span>{' '}
+                <b>{`${safeW} × ${safeH} px`}</b>
+              </span>
+            </span>
+          </div>
+          <div className="flex items-center justify-center">
+            <div className="jk-crop-stage">
+              <img ref={cropImgRef} src={image.previewUrl} alt="Original image with crop area" draggable={false} />
+              {/* The area outside the crop frame is dimmed (never hidden); the inside stays normal. */}
+              <div className="jk-crop-dim" style={{ left: 0, top: 0, width: '100%', height: `${(safeY / image.height) * 100}%` }} />
+              <div className="jk-crop-dim" style={{ left: 0, top: `${((safeY + safeH) / image.height) * 100}%`, width: '100%', bottom: 0 }} />
+              <div className="jk-crop-dim" style={{ left: 0, top: `${(safeY / image.height) * 100}%`, width: `${(safeX / image.width) * 100}%`, height: `${(safeH / image.height) * 100}%` }} />
+              <div className="jk-crop-dim" style={{ left: `${((safeX + safeW) / image.width) * 100}%`, top: `${(safeY / image.height) * 100}%`, right: 0, height: `${(safeH / image.height) * 100}%` }} />
+              <div
+                className="jk-crop-box"
+                role="group"
+                aria-label="Crop selection: drag inside to move, drag the handles to resize"
+                style={{
+                  left: `${(safeX / image.width) * 100}%`,
+                  top: `${(safeY / image.height) * 100}%`,
+                  width: `${(safeW / image.width) * 100}%`,
+                  height: `${(safeH / image.height) * 100}%`
+                }}
+                onPointerDown={startCropDrag('move')}
+              >
+                {CROP_HANDLES.map((handle) => (
+                  <span
+                    key={handle}
+                    className={`jk-crop-handle jk-crop-handle--${handle}`}
+                    onPointerDown={startCropDrag(handle)}
+                  />
+                ))}
+                <span className="jk-crop-label">{`X ${safeX} · Y ${safeY} · W ${safeW} · H ${safeH} px`}</span>
+              </div>
+            </div>
+          </div>
+          <p className="text-xs text-muted" style={{ margin: 0 }}>
+            Drag inside the frame to move it, or drag the corner / edge handles to stretch it. The area outside the frame is dimmed, not hidden.
+          </p>
+        </div>
+      )}
+
       <div data-testid="geometry-preview" className="jk-surface p-4 space-y-2">
         <div className="flex items-center justify-between font-mono-jk text-xs font-bold">
           <span>LIVE TRANSFORM PREVIEW</span>
           <span>
             {rendered
-              ? `${rendered.width}×${rendered.height} · ${formatBytes(rendered.bytes.length)}`
+              ? `Cropped X × Y: ${rendered.width} × ${rendered.height} px · ${rendered.actualFormat.toUpperCase()} · ${formatBytes(rendered.bytes.length)}`
               : 'Waiting for image'}
           </span>
         </div>
@@ -517,7 +685,7 @@ export function ImageGeometryTool({
               className="max-h-80 max-w-full object-contain"
             />
           ) : (
-            <span className="text-xs font-semibold text-[#4a4740]">
+            <span className="text-xs font-semibold text-[var(--ink-3)]">
               Upload an image or click Load Sample Image to preview &amp; export
             </span>
           )}

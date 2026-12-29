@@ -10,13 +10,19 @@ import {
   type ImageHeaderInfo
 } from '../../engines/image-convert';
 
+/**
+ * Transparency checkerboard for image previews. Uses theme tokens so the canvas
+ * turns dark with dark mode instead of staying light. The tile colour is mixed
+ * from the current foreground ink, which keeps the same subtle contrast in both
+ * themes.
+ */
 export const CHECKERBOARD_STYLE: CSSProperties = {
-  backgroundColor: '#f0ece1',
+  backgroundColor: 'var(--surface-2)',
   backgroundImage:
-    'linear-gradient(45deg, rgba(17,17,17,0.09) 25%, transparent 25%), ' +
-    'linear-gradient(-45deg, rgba(17,17,17,0.09) 25%, transparent 25%), ' +
-    'linear-gradient(45deg, transparent 75%, rgba(17,17,17,0.09) 75%), ' +
-    'linear-gradient(-45deg, transparent 75%, rgba(17,17,17,0.09) 75%)',
+    'linear-gradient(45deg, color-mix(in srgb, var(--ink) 9%, transparent) 25%, transparent 25%), ' +
+    'linear-gradient(-45deg, color-mix(in srgb, var(--ink) 9%, transparent) 25%, transparent 25%), ' +
+    'linear-gradient(45deg, transparent 75%, color-mix(in srgb, var(--ink) 9%, transparent) 75%), ' +
+    'linear-gradient(-45deg, transparent 75%, color-mix(in srgb, var(--ink) 9%, transparent) 75%)',
   backgroundSize: '16px 16px',
   backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0px'
 };

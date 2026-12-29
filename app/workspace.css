@@ -532,6 +532,115 @@ html[data-theme='dark'] .ws-chip, html[data-theme='dark'] .tdoc-chip { backgroun
 .ws-preview-fill { flex: 1; min-height: 160px; display: grid; place-items: center; overflow: hidden; padding: 10px; border-radius: var(--r); border: 1px solid var(--edge); background: repeating-conic-gradient(var(--surface-2) 0% 25%, var(--field) 0% 50%) 50% / 18px 18px; }
 .ws-preview-fill img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; border-radius: 10px; box-shadow: var(--sh); }
 
+/* Image cropper: the selected area stays at normal brightness while everything
+   outside it is dimmed (never hidden). The frame, handles and dim layer follow
+   the light / dark theme, and the stage background switches with it. */
+.crop-stage {
+  --crop-dim: rgba(24, 22, 20, .48);
+  --crop-edge: #ffffff;
+  --crop-grid: rgba(255, 255, 255, .38);
+  --crop-edge-shadow: 0 0 0 1px rgba(18, 16, 14, .6);
+  --crop-handle: #ffffff;
+  --crop-handle-border: rgba(18, 16, 14, .65);
+  --crop-label-bg: rgba(20, 18, 16, .78);
+  --crop-label-ink: #ffffff;
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+  user-select: none;
+  touch-action: none;
+}
+html[data-theme='dark'] .crop-stage {
+  --crop-dim: rgba(0, 0, 0, .62);
+  --crop-edge: #9dbcf7;
+  --crop-grid: rgba(157, 188, 247, .38);
+  --crop-edge-shadow: 0 0 0 1px rgba(0, 0, 0, .75);
+  --crop-handle: #9dbcf7;
+  --crop-handle-border: #16161a;
+  --crop-label-bg: rgba(0, 0, 0, .8);
+  --crop-label-ink: #f1efec;
+}
+.crop-stage > img {
+  display: block;
+  max-width: 100%;
+  max-height: 54vh;
+  width: auto;
+  height: auto;
+  border-radius: 10px;
+  box-shadow: var(--sh);
+  user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+.crop-stage .crop-dim { position: absolute; background: var(--crop-dim); pointer-events: none; }
+.crop-stage .crop-box {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid var(--crop-edge);
+  border-radius: 3px;
+  box-shadow: var(--crop-edge-shadow);
+  cursor: move;
+  touch-action: none;
+}
+.crop-stage .crop-box::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, var(--crop-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--crop-grid) 1px, transparent 1px);
+  background-size: 33.333% 33.333%;
+  background-position: -1px -1px;
+}
+.crop-stage .crop-handle {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border-radius: 4px;
+  background: var(--crop-handle);
+  border: 1.5px solid var(--crop-handle-border);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .35);
+  touch-action: none;
+}
+.crop-handle--nw { left: -8px; top: -8px; cursor: nwse-resize; }
+.crop-handle--n { left: 50%; top: -8px; transform: translateX(-50%); cursor: ns-resize; }
+.crop-handle--ne { right: -8px; top: -8px; cursor: nesw-resize; }
+.crop-handle--w { left: -8px; top: 50%; transform: translateY(-50%); cursor: ew-resize; }
+.crop-handle--e { right: -8px; top: 50%; transform: translateY(-50%); cursor: ew-resize; }
+.crop-handle--sw { left: -8px; bottom: -8px; cursor: nesw-resize; }
+.crop-handle--s { left: 50%; bottom: -8px; transform: translateX(-50%); cursor: ns-resize; }
+.crop-handle--se { right: -8px; bottom: -8px; cursor: nwse-resize; }
+.crop-stage .crop-label {
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--crop-label-bg);
+  color: var(--crop-label-ink);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.crop-readout { display: grid; gap: 8px; }
+.crop-readout > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--edge);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+.crop-readout span { font-size: 12.4px; font-weight: 600; color: var(--ink-3); }
+.crop-readout b { font-family: var(--font-mono); font-size: 12.4px; color: var(--ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
 .ws-inline-drop { flex: none; padding: 10px; border-top: 1px solid var(--edge); background: var(--surface); }
 .ws-inline-drop .dropzone { padding: 14px; min-height: 0; border-radius: var(--r-sm); }
 .ws-inline-drop .dropzone .big { font-size:13.5px; }

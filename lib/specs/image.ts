@@ -12,7 +12,7 @@ export const IMAGE_SPECS: Record<string, Spec> = {
   'image-convert': op('convert', [f.select('format', 'Format', [['png', 'PNG'], ['jpg', 'JPEG'], ['webp', 'WebP'], ['avif', 'AVIF']]), f.range('quality', 'Quality', 90, 20, 100)]),
   'image-optimizer': op('convert', [f.select('format', 'Format', [['webp', 'WebP'], ['avif', 'AVIF']]), f.range('quality', 'Quality', 70, 20, 100)]),
   'image-resize': op('resize', [f.num('width', 'Max width (px)', 1600, 16, 8000), f.num('height', 'Max height (px)', 0, 0, 8000)]),
-  'image-crop': op('crop', [f.num('width', 'Width', 800, 8, 8000), f.num('height', 'Height', 800, 8, 8000), f.num('x', 'X', 0, 0, 8000), f.num('y', 'Y', 0, 0, 8000)]),
+  'image-crop': op('crop', [f.num('width', 'Width (px)', 800, 8, 8000), f.num('height', 'Height (px)', 800, 8, 8000), f.num('x', 'X', 0, 0, 8000), f.num('y', 'Y', 0, 0, 8000), f.select('format', 'Format', [['png', 'PNG'], ['jpg', 'JPEG'], ['webp', 'WebP'], ['avif', 'AVIF']], 'png'), f.range('quality', 'Quality', 92, 20, 100)]),
   'image-rotate': op('rotate', [f.select('angle', 'Angle', [['90', '90° clockwise'], ['180', '180°'], ['270', '270°'], ['-90', '90° counter-clockwise']])]),
   'image-flip': op('flip', [f.select('axis', 'Axis', [['horizontal', 'Horizontal'], ['vertical', 'Vertical']])]),
   'grayscale-image': op('grayscale'),
