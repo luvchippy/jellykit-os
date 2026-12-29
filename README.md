@@ -4,13 +4,13 @@
 
 [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
 
-A **source-available, self-hostable browser toolbox** — 552 tools for images, PDFs, data, code, text,
-design, business, social, security, files, utilities, media and navigation. Every tool runs **entirely in your
+A **source-available, self-hostable browser toolbox** — 551 tools for images, PDFs, data, code, text,
+design, business, social, security, files, utilities and media. Every tool runs **entirely in your
 browser**: no uploads, no accounts, no backend.
 
 > **v0.5** — category-tinted card borders and gradients, LXGW Neo ZhiSong (霞鹜新致宋) + Neo XiHei (霞鹜新晰黑) self-hosted fonts, a hanging message-board widget on the home page, a top-bar personalization menu with a Liquid Glass skin (blue water-glass hover glow), a floating back-to-top / back-to-bottom + message-board dock, and a roomier All Tools grid. Category hub pages now share the home page's centred content width, while tool workspaces stay full-bleed. The 546 catalogue tools now use the full upstream ToolBox implementations vendored under `toolbox/` (MIT), and Photo Editor + Screenshot Studio were rebuilt to match the live site's before/after workflows.
 >
-> **v0.4** — all 552 tools now render their own standalone page component (no generic Runner fallback), with original-site-style layouts, 5-language UI copy, GIF/LaTeX/PDF analysers, and real browser recording/encoding where the engine was previously a placeholder.
+> **v0.4** — all 551 tools now render their own standalone page component (no generic Runner fallback), with original-site-style layouts, 5-language UI copy, GIF/LaTeX/PDF analysers, and real browser recording/encoding where the engine was previously a placeholder.
 >
 > **v0.1 · 内测 0.1** — establishes the visual language (warm grey paper + warm blue accent, bright
 > category colours, rounder corners, dark theme) and the site's navigation model: collapsible
@@ -19,7 +19,7 @@ browser**: no uploads, no accounts, no backend.
 
 ## Highlights
 
-- **552 tools**, each with its own standalone page component under `tools/pages/`
+- **551 tools**, each with its own standalone page component under `tools/pages/`
 - **Sidebar tree** — every top-level tool group expands to show its most used sub-tools
 - **Category hub** — representative-colour hero, Featured cards, Popular chips, and *All tools*
   with search, sort and format filters
@@ -27,8 +27,6 @@ browser**: no uploads, no accounts, no backend.
   brush and text, undo/redo, export PNG or JPG, all in Canvas
 - **PlantUML editor** — write PlantUML and render UML diagrams locally with `@plantuml/core`:
   live SVG/PNG preview, templates, dark diagrams, import/export and share links
-- **Navigation hub** — a new “Navigation” category with a curated grid of useful website cards
-  (resources, CTF, developer tools, learning, fun); click a card to open the site
 - **Five UI languages** — English, 简体中文, 日本語, 한국어, Русский (per-locale pages, missing strings fall back to English)
 - **100% client-side** — no API routes, no uploads, no accounts
 - **Static export** — deploys as one Cloudflare Worker (Static Assets) or to any static host; no VPS
@@ -65,7 +63,7 @@ components/
   DocsView.tsx             docs page content
   ToolShell.tsx, ToolCard.tsx, Runner.tsx, DropZone.tsx, ...
 lib/
-  registry.ts              552 catalogue entries (id, category, en/zh title + description)
+  registry.ts              551 catalogue entries (id, category, en/zh title + description)
   categories.ts            category order, colours, icons, taglines, featured & popular ids
   specs/*.ts               declarative tool specs (input kind, fields, run())
   ops/*.ts                 engines: text, codec, json, csv, units, calc, date, color, css, net,
@@ -127,14 +125,14 @@ variables or GitHub Actions repository variables):
 | `message_webhook` | Optional browser-direct webhook URL (public/CORS endpoints only; see below). For a secret-bearing receiver use `MESSAGE_WEBHOOK_URL` / `MESSAGE_WEBHOOK_SECRET` Worker secrets instead |
 | `resolver_base` | Optional base URL of a separate API Worker; leave empty when the site and API are the same Worker |
 
-Worker bindings (optional overrides; the message board already defaults to the author's public
-webhook, see [Message board and webhooks](#message-board-and-webhooks)):
+Worker bindings (message-board delivery is opt-in — configure a webhook or Telegram, see
+[Message board and webhooks](#message-board-and-webhooks)):
 
 ```bash
 npx wrangler secret put DOWNLOAD_SECRET          # required by /api/resolve and /api/download
-npx wrangler secret put MESSAGE_WEBHOOK_URL      # optional: route the message board to your own webhook
-npx wrangler secret put MESSAGE_WEBHOOK_SECRET   # optional: HMAC key for your webhook (set together with the URL)
-npx wrangler secret put TELEGRAM_BOT_TOKEN      # optional: only with MESSAGE_WEBHOOK_DISABLED = "1"
+npx wrangler secret put MESSAGE_WEBHOOK_URL      # message board: your webhook receiver URL
+npx wrangler secret put MESSAGE_WEBHOOK_SECRET   # message board: HMAC key (set together with the URL)
+npx wrangler secret put TELEGRAM_BOT_TOKEN      # message board alternative: only with MESSAGE_WEBHOOK_DISABLED = "1"
 ```
 
 To fall back to Telegram instead of the webhook, set `MESSAGE_WEBHOOK_DISABLED = "1"` in the
@@ -151,15 +149,14 @@ separate Worker (`worker/wrangler.toml`).
 
 ### Message board and webhooks
 
-The message board always POSTs `{"message":"..."}` to the site's own `/api/message`. The Worker
-then chooses one of these delivery methods:
+The message board always POSTs `{"message":"..."}` to the site's own `/api/message`. Delivery is
+**opt-in**: with nothing configured the Worker answers HTTP 503 with
+`未设置 Webhook 或其他留言功能（请配置 MESSAGE_WEBHOOK_URL / MESSAGE_WEBHOOK_SECRET，或 TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID）`
+and the board shows a "not configured" hint. Configure one of these delivery methods:
 
-1. **Signed forwarding to a webhook (default in this repository).** Both
-   [`worker/src/index.js`](./worker/src/index.js) and [`functions/api/message.js`](./functions/api/message.js)
-   contain the author's public default: URL
-   `https://webhook-inbox.zht93060-7b7.workers.dev/hooks/https-luvz-top` and its channel secret. This is
-   intentional — the sender code is public, and any deployment that does not override it will
-   deliver message-board notes to the author's webhook inbox. The Worker builds the JSON body
+1. **Signed forwarding to your webhook (recommended).** Set both Worker secrets
+   `MESSAGE_WEBHOOK_URL` (e.g. `https://your-webhook.example.com/hooks/your-channel`) and
+   `MESSAGE_WEBHOOK_SECRET`. The Worker builds the JSON body
    `{"userId":"jellykit-message-board","content":"...","contentType":"text/plain","attachments":[]}`
    and sends it with:
    - `X-Webhook-Timestamp`: Unix seconds
@@ -170,17 +167,14 @@ then chooses one of these delivery methods:
    This is the same protocol as the Node.js / Python / PHP sender samples, implemented with Web
    Crypto inside the Worker. The secret never reaches the browser. Any receiver success response
    with HTTP 2xx and JSON `{"ok":true}` is treated as sent; anything else returns a 502 error.
-   **To use your own receiver**, set both Worker secrets `MESSAGE_WEBHOOK_URL` (e.g.
-   `https://your-webhook.example.com/hooks/your-channel`) and `MESSAGE_WEBHOOK_SECRET`; they
-   override the defaults. `MESSAGE_WEBHOOK_USER_ID` overrides the `userId` label. If only one of the
-   two secrets is set, `/api/message` returns 503 instead of mixing your setting with the default.
-   If the receiver is another Worker in the same Cloudflare account / `*.workers.dev` zone, the
-   site Worker needs the `global_fetch_strictly_public` compatibility flag (already set in
-   `wrangler.toml`); otherwise Cloudflare answers the subrequest with HTTP 404 and
-   `error code: 1042`.
-2. **Telegram fallback (optional).** Set `MESSAGE_WEBHOOK_DISABLED = "1"` in the `[vars]` block of
-   `wrangler.toml`, then the Worker forwards the note to Telegram with `TELEGRAM_BOT_TOKEN` +
-   `TELEGRAM_CHAT_ID`.
+   `MESSAGE_WEBHOOK_USER_ID` overrides the `userId` label. If only one of the two secrets is set,
+   `/api/message` returns 503. If the receiver is another Worker in the same Cloudflare account /
+   `*.workers.dev` zone, the site Worker needs the `global_fetch_strictly_public` compatibility
+   flag (already set in `wrangler.toml`); otherwise Cloudflare answers the subrequest with HTTP 404
+   and `error code: 1042`.
+2. **Telegram alternative (optional).** Set `MESSAGE_WEBHOOK_DISABLED = "1"` in the `[vars]` block
+   of `wrangler.toml` and configure `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`, then the Worker
+   forwards the note to Telegram.
 3. **Browser-direct webhook (for public endpoints only).** Set the build-time variable
    `message_webhook` (or `window.__JK_FEEDBACK__.endpoint` in `public/feedback-config.js`) and
    the browser POSTs `{"message":"..."}` straight to that URL, bypassing the Worker's delivery

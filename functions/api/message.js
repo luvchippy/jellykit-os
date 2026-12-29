@@ -13,13 +13,10 @@
 // posts the message to your own webhook receiver directly.
 const MAX_MESSAGE_LENGTH = 2000;
 const WEBHOOK_DEFAULT_USER_ID = 'jellykit-message-board';
-// Default public webhook used by the Jellykit repo (see README). The sender
-// details are intentionally public: any deployment that does not override
-// MESSAGE_WEBHOOK_URL / MESSAGE_WEBHOOK_SECRET forwards message-board notes to
-// the author's webhook inbox. Set both env values to use your own receiver, or
-// set MESSAGE_WEBHOOK_DISABLED=1 to fall back to Telegram.
-const DEFAULT_WEBHOOK_URL = 'https://webhook-inbox.zht93060-7b7.workers.dev/hooks/https-luvz-top';
-const DEFAULT_WEBHOOK_SECRET = '0a4724374726b6270a70cbea13435078ef97a5d5dd180891';
+// Message-board delivery is opt-in: set BOTH MESSAGE_WEBHOOK_URL and
+// MESSAGE_WEBHOOK_SECRET to forward signed notes to your own receiver, or set
+// MESSAGE_WEBHOOK_DISABLED=1 plus TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID to use
+// Telegram. With nothing configured, /api/message answers 503.
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -71,8 +68,7 @@ function webhookConfig(env) {
     ? env.MESSAGE_WEBHOOK_USER_ID.trim()
     : WEBHOOK_DEFAULT_USER_ID;
   if (disabled) return { url: '', secret: '', userId };
-  if (envUrl || envSecret) return { url: envUrl, secret: envSecret, userId };
-  return { url: DEFAULT_WEBHOOK_URL, secret: DEFAULT_WEBHOOK_SECRET, userId };
+  return { url: envUrl, secret: envSecret, userId };
 }
 
 async function hmacSha256Hex(secret, message) {
@@ -141,9 +137,12 @@ export async function onRequest(context) {
   if (Array.from(message).length > MAX_MESSAGE_LENGTH) return json({ ok: false, error: '留言不能超过 2000 字' }, 400);
   const cfg = env || {};
   const { url, secret } = webhookConfig(cfg);
+  const telegram = telegramConfig(cfg);
   const result = (url || secret)
     ? await sendWebhookMessage(cfg, message)
-    : await sendTelegramMessage(cfg, '📮 Jellykit 留言板\n\n' + message);
+    : (telegram.token && telegram.chatId)
+      ? await sendTelegramMessage(cfg, '📮 Jellykit 留言板\n\n' + message)
+      : { ok: false, status: 503, error: '未设置 Webhook 或其他留言功能（请配置 MESSAGE_WEBHOOK_URL / MESSAGE_WEBHOOK_SECRET，或 TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID）' };
   if (!result.ok) return json({ ok: false, error: result.error }, result.status);
   return json({ ok: true });
 }

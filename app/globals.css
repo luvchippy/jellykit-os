@@ -56,7 +56,6 @@
   --magenta: #d7b2f0;
   --tan: #d9cdb8;
   --rose: #f2b3bc;
-  --teal: #9fe0d0;
 
   --accent: #2f5fd0;
   --accent-2: #5a86e8;
@@ -129,7 +128,6 @@ html[data-theme='dark'] {
   --magenta: #7f66a8;
   --tan: #8a806c;
   --rose: #9c646e;
-  --teal: #4f9a8a;
 
   --accent: #9dbcf7;
   --accent-2: #b4cdfa;
@@ -996,7 +994,6 @@ html[data-theme='dark'] .privacy-row span { color: var(--ink-3); }
 .cat-hero[data-cat='files'] { --hue: var(--tan); }
 .cat-hero[data-cat='utilities'] { --hue: var(--magenta); }
 .cat-hero[data-cat='media'] { --hue: var(--rose); }
-.cat-hero[data-cat='navigation'] { --hue: var(--teal); }
 .cat-hero-art { position: absolute; inset-inline-end: -18px; top: 50%; transform: translateY(-50%); color: color-mix(in srgb, var(--hue) 78%, var(--ink) 22%); opacity: .16; pointer-events: none; }
 .cat-hero-art svg { display: block; }
 .cat-hero-art i { position: absolute; border-radius: 50%; border: 2px solid currentColor; opacity: .5; }
@@ -1131,13 +1128,11 @@ html[data-theme='dark'] .seg[data-active='true'], html[data-theme='dark'] .chip-
   --blue-edge: #3f6fd0; --coral-edge: #d06a52; --acid-edge: #6f9a2f; --yellow-edge: #c99a1f;
   --lavender-edge: #5d54c9; --pink-edge: #c94f99; --mint-edge: #3f9a68; --orange-edge: #cc7a2a;
   --cyan-edge: #2f8fa8; --magenta-edge: #9a5cc9; --tan-edge: #9a8560; --rose-edge: #d0506a;
-  --teal-edge: #2f9a86;
 }
 html[data-theme='dark'] {
   --blue-edge: #8fb2f5; --coral-edge: #e08a78; --acid-edge: #a9c66a; --yellow-edge: #e0c060;
   --lavender-edge: #a59df0; --pink-edge: #e08ac0; --mint-edge: #7fd0a0; --orange-edge: #e0a860;
   --cyan-edge: #7fc6d8; --magenta-edge: #c090e8; --tan-edge: #c0b090; --rose-edge: #e08a9c;
-  --teal-edge: #7fd8c8;
 }
 /* per-category mapping: fill + deeper edge, applied to sidebar dot & swatches */
 [data-cat='images'] { --cat-bg: var(--blue); --cat-edge: var(--blue-edge); }
@@ -1152,7 +1147,6 @@ html[data-theme='dark'] {
 [data-cat='files'] { --cat-bg: var(--tan); --cat-edge: var(--tan-edge); }
 [data-cat='utilities'] { --cat-bg: var(--magenta); --cat-edge: var(--magenta-edge); }
 [data-cat='media'] { --cat-bg: var(--rose); --cat-edge: var(--rose-edge); }
-[data-cat='navigation'] { --cat-bg: var(--teal); --cat-edge: var(--teal-edge); }
 
 /* ---- slimmer scrollbars so the tool list is the hero of the sidebar ---- */
 @supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 22%, transparent) transparent; } }

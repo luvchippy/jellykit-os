@@ -28,31 +28,31 @@ const COPY: Record<string, BoardCopy> = {
   zh: {
     board: '留言板', hint: '路过就留句话吧', modalTitle: '留言板', placeholder: '写下你对 Jellykit 的意见、建议或想说的话（最多 2000 字）…',
     send: '发送留言', sending: '发送中…', sent: '留言已发送，谢谢你的反馈！', empty: '先写下你的留言再发送。', tooLong: '留言不能超过 2000 字。',
-    failed: '发送失败，请稍后重试，或直接在 GitHub Issues 留言。', notConfigured: '留言服务尚未配置，请稍后再试。',
+    failed: '发送失败，请稍后重试，或直接在 GitHub Issues 留言。', notConfigured: '未设置 Webhook 或其他留言功能，请配置后再试。',
     close: '关闭', fallbackLink: '也可以直接在 github.com/luvchippy/jellykit-os/issues 发表自己的想法',
   },
   en: {
     board: 'Message board', hint: 'Leave a note on your way through', modalTitle: 'Message board', placeholder: 'Tell us what you think about Jellykit — ideas, bugs, anything (up to 2000 characters)…',
     send: 'Send message', sending: 'Sending…', sent: 'Your message has been sent. Thank you!', empty: 'Write a message first.', tooLong: 'Messages can be at most 2000 characters.',
-    failed: 'Sending failed. Please try again later, or leave a note on GitHub Issues.', notConfigured: 'The message service is not configured yet. Please try again later.',
+    failed: 'Sending failed. Please try again later, or leave a note on GitHub Issues.', notConfigured: 'No webhook or other message delivery is configured. Please set one up and try again.',
     close: 'Close', fallbackLink: 'Or share your ideas at github.com/luvchippy/jellykit-os/issues',
   },
   ja: {
     board: '伝言板', hint: '通りがかりにひとことどうぞ', modalTitle: '伝言板', placeholder: 'Jellykit へのご意見・ご要望・気づいたことをどうぞ（2000 文字まで）…',
     send: '送信する', sending: '送信中…', sent: '送信しました。ありがとうございます！', empty: '先にメッセージを入力してください。', tooLong: 'メッセージは 2000 文字以内でお願いします。',
-    failed: '送信に失敗しました。しばらくしてから再試行するか、GitHub Issues に書き込んでください。', notConfigured: 'メッセージ送信サービスはまだ設定されていません。しばらくしてからお試しください。',
+    failed: '送信に失敗しました。しばらくしてから再試行するか、GitHub Issues に書き込んでください。', notConfigured: 'Webhook などのメッセージ送信機能がまだ設定されていません。設定してからお試しください。',
     close: '閉じる', fallbackLink: 'github.com/luvchippy/jellykit-os/issues で直接アイデアを共有することもできます',
   },
   ko: {
     board: '게시판', hint: '지나가다 한마디 남겨 주세요', modalTitle: '게시판', placeholder: 'Jellykit에 대한 의견, 제안, 느낀 점을 적어 주세요 (최대 2000자)…',
     send: '보내기', sending: '보내는 중…', sent: '메시지를 보냈습니다. 감사합니다!', empty: '먼저 메시지를 입력해 주세요.', tooLong: '메시지는 2000자를 넘을 수 없습니다.',
-    failed: '전송에 실패했습니다. 잠시 후 다시 시도하거나 GitHub Issues에 남겨 주세요.', notConfigured: '메시지 서비스가 아직 설정되지 않았습니다. 잠시 후 다시 시도해 주세요.',
+    failed: '전송에 실패했습니다. 잠시 후 다시 시도하거나 GitHub Issues에 남겨 주세요.', notConfigured: 'Webhook 또는 기타 메시지 기능이 아직 설정되지 않았습니다. 설정 후 다시 시도해 주세요.',
     close: '닫기', fallbackLink: 'github.com/luvchippy/jellykit-os/issues 에서 직접 의견을 남길 수도 있습니다',
   },
   ru: {
     board: 'Доска сообщений', hint: 'Оставьте пару слов на память', modalTitle: 'Доска сообщений', placeholder: 'Расскажите, что вы думаете о Jellykit — идеи, ошибки, пожелания (до 2000 символов)…',
     send: 'Отправить', sending: 'Отправляем…', sent: 'Сообщение отправлено. Спасибо!', empty: 'Сначала напишите сообщение.', tooLong: 'Сообщение не должно превышать 2000 символов.',
-    failed: 'Не удалось отправить. Попробуйте позже или напишите в GitHub Issues.', notConfigured: 'Сервис сообщений ещё не настроен. Попробуйте позже.',
+    failed: 'Не удалось отправить. Попробуйте позже или напишите в GitHub Issues.', notConfigured: 'Webhook или другой способ доставки сообщений не настроен. Настройте его и попробуйте снова.',
     close: 'Закрыть', fallbackLink: 'Также можно поделиться идеями на github.com/luvchippy/jellykit-os/issues',
   },
 };

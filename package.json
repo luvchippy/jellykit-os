@@ -67,5 +67,5 @@
     "@types/react-dom": "^19.0.4",
     "typescript": "^5.7.3"
   },
-  "description": "Open, self-hostable rebuild of jellykit.site: 552 browser tools, 5 locales, 100% client-side."
+  "description": "Open, self-hostable rebuild of jellykit.site: 551 browser tools, 5 locales, 100% client-side."
 }

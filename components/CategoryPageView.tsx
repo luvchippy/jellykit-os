@@ -4,8 +4,7 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { ToolCard } from '@/components/ToolCard';
 import { CATEGORY_MAP, categoryName, categoryTagline } from '@/lib/categories';
-import { DICT, localeBase, type Locale } from '@/lib/i18n';
-import { NavigationCategoryView } from '@/components/UsefulSitesView';
+import { DICT, localeBase } from '@/lib/i18n';
 import { uiText } from '@/lib/custom-i18n';
 import { toolTitle, toolDesc } from '@/lib/tool-i18n';
 import { toolsByCategory, type Tool } from '@/lib/registry';
@@ -44,14 +43,6 @@ function toolTags(tool: Tool): string[] {
 }
 
 export function CategoryPageView({ cat, locale }: { cat: CategoryId; locale: string }) {
-  // The Navigation category is a curated website collection: show the category
-  // cards and website cards straight on the category page instead of a single
-  // intermediate tool card.
-  if (cat === 'navigation') return <NavigationCategoryView locale={locale as Locale} />;
-  return <CategoryToolsView cat={cat} locale={locale} />;
-}
-
-function CategoryToolsView({ cat, locale }: { cat: CategoryId; locale: string }) {
   const t = DICT[locale] ?? DICT.zh;
   const base = localeBase(locale);
   const meta = CATEGORY_MAP.get(cat)!;

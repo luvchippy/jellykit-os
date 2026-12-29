@@ -20,8 +20,8 @@ preview_urls = false
 
 [vars]
 ALLOWED_ORIGINS = "https://your-site.pages.dev,http://127.0.0.1:4190,http://localhost:4190"
-# Message board forwarding defaults to the author's public webhook (see README);
-# set both MESSAGE_WEBHOOK_URL / MESSAGE_WEBHOOK_SECRET secrets to override it,
+# Message board forwarding is opt-in: set both MESSAGE_WEBHOOK_URL /
+# MESSAGE_WEBHOOK_SECRET secrets to forward notes to your own webhook,
 # or set MESSAGE_WEBHOOK_DISABLED = "1" to use Telegram instead:
 #   MESSAGE_WEBHOOK_DISABLED = "1"
 #   TELEGRAM_CHAT_ID = "123456789"

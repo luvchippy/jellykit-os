@@ -25,7 +25,6 @@ const pick = (ids: string[]) => ids.map((id) => TOOL_MAP.get(id)).filter((x): x 
 const LAYOUTS: Record<CategoryId, 'A' | 'B' | 'C' | 'D'> = {
   images: 'A', pdf: 'B', data: 'B', developer: 'C', text: 'D', design: 'B',
   business: 'B', social: 'C', security: 'A', files: 'C', utilities: 'C', media: 'C',
-  navigation: 'C',
 };
 
 function Swatch({ cat, size = 13, name, icon }: { cat: CategoryMeta; size?: number; name?: string; icon?: boolean }) {

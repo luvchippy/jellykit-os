@@ -112,12 +112,11 @@ ALLOWED_ORIGINS = "https://your-site.pages.dev,http://127.0.0.1:4190,http://loca
 
 把你的站点域名也加进去（逗号分隔）。改完 `wrangler.toml` 后要重新执行一次 `npx wrangler deploy`。
 
-### 留言板转发（默认转发到作者 Webhook，可覆盖或改用 Telegram）
+### 留言板转发（需自行配置 Webhook 或 Telegram）
 
-浏览器始终把 `{"message":"..."}` POST 到站点同源的 `/api/message`，由 Worker 决定投递方式：
+浏览器始终把 `{"message":"..."}` POST 到站点同源的 `/api/message`，由 Worker 决定投递方式。留言投递是**可选配置**：什么都不配置时，`/api/message` 返回 HTTP 503 和「未设置 Webhook 或其他留言功能」的说明。
 
-1. **Worker 签名转发到 Webhook（默认：作者的公开 Webhook）**：`worker/src/index.js` 与 `functions/api/message.js` 中内置了作者的公开默认配置（URL 为 `https://webhook-inbox.zht93060-7b7.workers.dev/hooks/https-luvz-top` 及对应通道密钥）。这是有意公开的发送端配置：任何没有覆盖它的部署都会把留言转发到作者的 Webhook 收件箱。
-   如果要换成你自己的接收端，同时配置 Worker Secret `MESSAGE_WEBHOOK_URL`（如 `https://webhook-inbox.zht93060-7b7.workers.dev/hooks/你的通道`）和 `MESSAGE_WEBHOOK_SECRET`（通道密钥）；只设置其中一个时 `/api/message` 会返回 503，不会把自定义值与默认值混用。
+1. **Worker 签名转发到你的 Webhook（推荐）**：同时配置 Worker Secret `MESSAGE_WEBHOOK_URL`（如 `https://your-webhook.example.com/hooks/你的通道`）和 `MESSAGE_WEBHOOK_SECRET`（通道密钥）；只设置其中一个时 `/api/message` 会返回 503。
    Worker 会构造 `{"userId":"jellykit-message-board","content":"...","contentType":"text/plain","attachments":[]}`（`userId` 可用明文变量 `MESSAGE_WEBHOOK_USER_ID` 覆盖），并用 HMAC-SHA256 签名后发送：
    - `X-Webhook-Timestamp`：Unix 秒
    - `X-Webhook-Signature`：`sha256=` + hex(HMAC_SHA256(secret, timestamp + "." + 原始请求体))
@@ -130,7 +129,7 @@ ALLOWED_ORIGINS = "https://your-site.pages.dev,http://127.0.0.1:4190,http://loca
 2. **Telegram 兜底（需显式开启）**：在根目录 `wrangler.toml` 的 `[vars]` 中设置 `MESSAGE_WEBHOOK_DISABLED = "1"` 时，Worker 使用 `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` 调用 Telegram Bot API。
 3. **浏览器直连 Webhook（仅公开接收端）**：构建时设置 `message_webhook=https://你的接收端/...`，或在 `public/feedback-config.js` 里设置 `window.__JK_FEEDBACK__.endpoint`。浏览器会直接向该地址发送 `POST` JSON `{"message":"..."}`，绕过 Worker 的投递逻辑；接收端返回任意 2xx 即视为成功（返回 JSON `{"ok":false}` 视为失败）。由于是跨域请求，接收端必须返回 `Access-Control-Allow-Origin` 允许站点来源，并处理 `OPTIONS` 预检请求。**不要**用它来发送需要保密的通道密钥（URL 和请求会暴露在浏览器里）。
 
-如需把默认的作者 Webhook 换成你自己的，在仓库根目录（默认的站点+API 一体 Worker）配置签名 Webhook：
+在仓库根目录（默认的站点+API 一体 Worker）配置签名 Webhook：
 
 ```powershell
 npx -y wrangler@4 secret put MESSAGE_WEBHOOK_URL
@@ -237,7 +236,7 @@ curl -X POST "$BASE/api/resolve" \
 
 请求：`{"message":"留言内容"}`（1–2000 字）。
 
-默认情况下，Worker 会把留言按签名协议转发到代码中内置的作者公开 Webhook（请求体 `{"userId","content","contentType","attachments"}`，请求头 `X-Webhook-Timestamp`、`X-Webhook-Signature`、`X-Delivery-Id`），接收端返回 2xx + `{"ok":true}` 时成功返回 `{"ok":true}`。同时配置了 `MESSAGE_WEBHOOK_URL` 与 `MESSAGE_WEBHOOK_SECRET` 时改为转发到你自己的 Webhook；只配置其中一个时返回 HTTP 503。设置了 `MESSAGE_WEBHOOK_DISABLED = "1"` 时，Worker 使用服务端的 `TELEGRAM_BOT_TOKEN` 与 `TELEGRAM_CHAT_ID` 调用 Telegram Bot API。上游调用失败返回 HTTP 502，并带 `error` 说明。
+同时配置了 `MESSAGE_WEBHOOK_URL` 与 `MESSAGE_WEBHOOK_SECRET` 时，Worker 会把留言按签名协议转发到你的 Webhook（请求体 `{"userId","content","contentType","attachments"}`，请求头 `X-Webhook-Timestamp`、`X-Webhook-Signature`、`X-Delivery-Id`），接收端返回 2xx + `{"ok":true}` 时成功返回 `{"ok":true}`；只配置其中一个时返回 HTTP 503。设置了 `MESSAGE_WEBHOOK_DISABLED = "1"` 时，Worker 使用服务端的 `TELEGRAM_BOT_TOKEN` 与 `TELEGRAM_CHAT_ID` 调用 Telegram Bot API。未配置任何投递方式时返回 HTTP 503「未设置 Webhook 或其他留言功能」。上游调用失败返回 HTTP 502，并带 `error` 说明。
 
 如果前端配置了 `message_webhook`（或 `public/feedback-config.js` 的 `window.__JK_FEEDBACK__.endpoint`），浏览器会直接请求你的 webhook，不再经过本接口。自建接收端的约定：接收 `POST` JSON `{"message":"..."}`，返回 2xx 即成功；需要允许站点来源的 CORS（`Access-Control-Allow-Origin`）并处理 `OPTIONS` 预检。
 
@@ -295,7 +294,7 @@ npx wrangler dev
 ## 8. 安全与合规提醒
 
 - 不要将 `DOWNLOAD_SECRET`、`TELEGRAM_BOT_TOKEN` 写进仓库或发给别人；它们只保存在 Cloudflare。
-- 留言板默认的作者 Webhook 地址与通道密钥按作者要求公开写在 `worker/src/index.js` 与 `functions/api/message.js` 中（未覆盖配置的部署会把留言发给作者）；如果不想使用该默认值，请同时设置自己的 `MESSAGE_WEBHOOK_URL` 与 `MESSAGE_WEBHOOK_SECRET`。
+- 留言板默认不投递到任何地方：未配置 `MESSAGE_WEBHOOK_URL` / `MESSAGE_WEBHOOK_SECRET`（或 Telegram）时，发送留言会返回 503。请配置你自己的 Webhook 或 Telegram 机器人。
 - 仅用于获取公开内容；不要绕过登录、付费墙或 DRM。
 - Worker 已拒绝内网地址和非法协议；如需限制访问频率，可在 Cloudflare 控制台给 Worker 添加 Rate Limiting 规则。
 - 下载令牌 15 分钟过期；如泄露可立即重新 `wrangler secret put DOWNLOAD_SECRET` 让旧令牌全部失效。

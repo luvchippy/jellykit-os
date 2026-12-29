@@ -214,21 +214,6 @@ export const CATEGORIES: CategoryMeta[] = [
     featured: ['hot-platform-parser', 'video-trim', 'audio-trimmer', 'video-to-gif', 'audio-converter'],
     popular: ['hot-platform-parser', 'video-trim', 'video-to-gif', 'audio-trimmer', 'video-frames', 'voice-recorder'],
   },
-  {
-    id: 'navigation',
-    name: { en: 'Navigation', zh: '导航', ja: 'ナビゲーション', ko: '내비게이션', ru: 'Навигация' },
-    tagline: {
-      en: 'Hand-picked websites worth keeping in your bookmarks — click a card to open it.',
-      zh: '精选值得收藏的实用网站，点击卡片即可跳转。',
-      ja: 'ブックマークしておきたい厳選サイト。カードをクリックして開けます。',
-      ko: '북마크해 둘 만한 엄선된 유용한 사이트. 카드를 클릭하면 바로 열립니다.',
-      ru: 'Отобранные полезные сайты, которые стоит добавить в закладки — нажмите на карточку, чтобы открыть.',
-    },
-    color: 'var(--teal)',
-    icon: 'link',
-    featured: ['useful-sites'],
-    popular: ['useful-sites'],
-  },
 ];
 
 export const CATEGORY_MAP = new Map(CATEGORIES.map((c) => [c.id, c]));

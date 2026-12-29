@@ -1,7 +1,6 @@
 export type CategoryId =
   | 'images' | 'pdf' | 'data' | 'developer' | 'text' | 'design'
-  | 'business' | 'social' | 'security' | 'files' | 'utilities' | 'media'
-  | 'navigation';
+  | 'business' | 'social' | 'security' | 'files' | 'utilities' | 'media';
 
 export interface Tool {
   id: string;
@@ -525,7 +524,6 @@ export const TOOLS: Tool[] = [
   t("url-decoder", "developer", "URL Decoder", "URL 解码", "Decode percent-encoded URLs and parameters.", "解码百分号编码的网址和参数。"),
   t("url-encoder", "developer", "URL Encoder", "URL 编码", "Percent-encode text and parse query strings.", "对文本进行百分号编码并解析查询字符串。"),
   t("url-parser", "developer", "URL Parser", "URL 解析", "Break a URL into protocol, host, path, query and fragment.", "把网址拆成协议、主机、路径、查询和片段。"),
-  t("useful-sites", "navigation", "Useful Sites", "实用导航", "Hand-picked websites for resources, CTF, tools, learning and fun.", "精选实用网站卡片：资源、CTF、工具、学习与娱乐，点击即可跳转。"),
   t("user-agent", "developer", "User-Agent Inspector", "User-Agent 解析", "Parse browser, engine, OS and device from a UA string.", "从 UA 字符串解析浏览器、引擎、系统和设备。"),
   t("utm-builder", "developer", "UTM Link Builder", "UTM 链接生成", "Campaign URLs with utm_source, medium and campaign.", "生成带 utm_source、medium 和 campaign 的推广链接。"),
   t("utm-cleaner", "developer", "UTM Cleaner", "UTM 清理", "Remove UTM campaign parameters from a link.", "移除链接中的 UTM 活动参数。"),

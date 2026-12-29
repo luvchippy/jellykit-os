@@ -11,7 +11,6 @@ import { MEDIA_SPECS } from './media';
 import { SOCIAL_SPECS } from './social';
 import { DESIGN_SPECS } from './design';
 import { BUSINESS_SPECS } from './business';
-import { NAVIGATION_SPECS } from './navigation';
 
 /** Every engine-backed tool, keyed by its catalogue id. */
 export const SPECS: Record<string, Spec> = {
@@ -27,5 +26,4 @@ export const SPECS: Record<string, Spec> = {
   ...SOCIAL_SPECS,
   ...DESIGN_SPECS,
   ...BUSINESS_SPECS,
-  ...NAVIGATION_SPECS,
 };

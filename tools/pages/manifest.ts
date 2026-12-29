@@ -496,7 +496,6 @@ export const PAGES: Record<string, React.ComponentType<{ locale: import('@/lib/i
   'url-decoder': dynamic(() => import('./developer/url-decoder')),
   'url-encoder': dynamic(() => import('./developer/url-encoder')),
   'url-parser': dynamic(() => import('./developer/url-parser')),
-  'useful-sites': dynamic(() => import('./navigation/useful-sites')),
   'user-agent': dynamic(() => import('./developer/user-agent')),
   'utm-builder': dynamic(() => import('./developer/utm-builder')),
   'utm-cleaner': dynamic(() => import('./developer/utm-cleaner')),

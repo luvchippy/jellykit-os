@@ -4,22 +4,21 @@
 
 [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
 
-一个**源码开放（source-available）、可自托管**的浏览器工具箱：**552 个工具**覆盖图片、PDF、数据、代码、文本、设计、商务、社交、安全、文件、实用、媒体与导航。所有工具都**完全在你的浏览器中运行**：不上传文件、不需要账号、没有后端。
+一个**源码开放（source-available）、可自托管**的浏览器工具箱：**551 个工具**覆盖图片、PDF、数据、代码、文本、设计、商务、社交、安全、文件、实用与媒体。所有工具都**完全在你的浏览器中运行**：不上传文件、不需要账号、没有后端。
 
 > **v0.5** — 分类配色的卡片描边与渐变、霞鹜新致宋 + 霞鹜新晰黑自托管字体、首页悬挂式留言板、顶栏个性化菜单与液态玻璃皮肤（蓝色水玻璃悬停光晕）、悬浮的回到顶部/回到底部 + 留言板停靠栏，以及更宽松的「全部工具」网格。分类首页现在与首页共用居中内容宽度，工具工作区保持全宽。546 个目录工具现在使用从上游 ToolBox 复刻的完整实现（MIT，位于 `toolbox/`），图片编辑器与截图工作室也按原站的前后对比流程重做。
 >
-> **v0.4** — 全部 552 个工具都有自己的独立页面组件（不再使用通用 Runner 兜底），带有原站风格的布局、五语界面文案、GIF/LaTeX/PDF 分析器，以及原先只是占位实现的浏览器端录制/编码功能。
+> **v0.4** — 全部 551 个工具都有自己的独立页面组件（不再使用通用 Runner 兜底），带有原站风格的布局、五语界面文案、GIF/LaTeX/PDF 分析器，以及原先只是占位实现的浏览器端录制/编码功能。
 >
 > **v0.1 · 内测 0.1** — 确立视觉语言（暖灰纸张底 + 暖调蓝强调色、明亮分类色、更圆的圆角、深色主题）和站点的导航模型：可折叠的侧栏工具分组、带精选/热门/可搜索全部内容的分类首页、浏览器内图片编辑器，以及站内文档页。
 
 ## 亮点
 
-- **552 个工具**：每个工具在 `tools/pages/` 下都有自己的独立页面组件
+- **551 个工具**：每个工具在 `tools/pages/` 下都有自己的独立页面组件
 - **侧栏树**：每个顶层工具分组都可以展开，显示最常用的子工具
 - **分类首页**：代表性配色的 Hero 区、精选卡片、热门标签，以及支持搜索、排序和格式筛选的*全部工具*
 - **图片编辑器**：裁剪、旋转/翻转、滤镜、亮度/对比度/饱和度/色温/模糊、画笔和文字、撤销/重做、导出 PNG 或 JPG，全部在 Canvas 中完成
 - **PlantUML 编辑器**：用 `@plantuml/core` 在浏览器本地渲染 PlantUML 图表，支持 SVG/PNG 实时预览、示例模板、深色图表、导入导出与分享链接
-- **导航分类**：新增「导航」分类，聚合精选实用网站卡片（资源、CTF、开发工具、学习、娱乐），点击卡片即可跳转
 - **五种界面语言**：English、简体中文、日本語、한국어、Русский（按语言生成页面，缺失文案回退英文）
 - **100% 客户端运行**：没有上传、没有账号
 - **纯静态导出**：可作为单个 Cloudflare Worker（Static Assets）部署，也可以部署到任意静态主机；不需要 VPS
@@ -56,7 +55,7 @@ components/
   DocsView.tsx             docs page content
   ToolShell.tsx, ToolCard.tsx, Runner.tsx, DropZone.tsx, ...
 lib/
-  registry.ts              552 catalogue entries (id, category, en/zh title + description)
+  registry.ts              551 catalogue entries (id, category, en/zh title + description)
   categories.ts            category order, colours, icons, taglines, featured & popular ids
   specs/*.ts               declarative tool specs (input kind, fields, run())
   ops/*.ts                 engines: text, codec, json, csv, units, calc, date, color, css, net,
@@ -113,13 +112,13 @@ npx wrangler deploy
 | `message_webhook` | 可选的浏览器直连 Webhook 地址（仅适用于公开且支持 CORS 的接收端，见下文）。需要保密密钥的接收端请改用 Worker Secret `MESSAGE_WEBHOOK_URL` / `MESSAGE_WEBHOOK_SECRET` |
 | `resolver_base` | 可选：单独部署的 API Worker 地址；站点和 API 是同一个 Worker 时留空 |
 
-Worker 绑定（可选覆盖项；留言板默认已转发到作者的公开 Webhook，见[留言板与 Webhook](#留言板与-webhook)）：
+Worker 绑定（留言板投递为可选配置，需要自行配置 Webhook 或 Telegram，见[留言板与 Webhook](#留言板与-webhook)）：
 
 ```bash
 npx wrangler secret put DOWNLOAD_SECRET          # /api/resolve 与 /api/download 需要
-npx wrangler secret put MESSAGE_WEBHOOK_URL      # 可选：把留言板改发到你自己的 Webhook
-npx wrangler secret put MESSAGE_WEBHOOK_SECRET   # 可选：你的 Webhook 通道密钥（与 URL 同时设置）
-npx wrangler secret put TELEGRAM_BOT_TOKEN      # 可选：仅在 MESSAGE_WEBHOOK_DISABLED = "1" 时使用
+npx wrangler secret put MESSAGE_WEBHOOK_URL      # 留言板：你的 Webhook 接收地址
+npx wrangler secret put MESSAGE_WEBHOOK_SECRET   # 留言板：你的 Webhook 通道密钥（与 URL 同时设置）
+npx wrangler secret put TELEGRAM_BOT_TOKEN      # 留言板备选：仅在 MESSAGE_WEBHOOK_DISABLED = "1" 时使用
 ```
 
 如果想改用 Telegram 而不是 Webhook，在 `wrangler.toml` 的 `[vars]` 中设置 `MESSAGE_WEBHOOK_DISABLED = "1"`，并同时设置 `TELEGRAM_CHAT_ID`。`MESSAGE_WEBHOOK_USER_ID` 可以覆盖 Webhook 收件箱中默认的 `jellykit-message-board` 标签。自定义域名在 Cloudflare 控制台的 Workers & Pages → 你的 Worker → Settings → Domains & Routes 中配置。
@@ -130,16 +129,16 @@ npx wrangler secret put TELEGRAM_BOT_TOKEN      # 可选：仅在 MESSAGE_WEBHOO
 
 ### 留言板与 Webhook
 
-留言板始终把 `{"message":"..."}` POST 到站点同源的 `/api/message`，然后由 Worker 选择以下投递方式：
+留言板始终把 `{"message":"..."}` POST 到站点同源的 `/api/message`。留言投递是**可选配置**：什么都不配置时，Worker 会返回 HTTP 503 和 `未设置 Webhook 或其他留言功能（请配置 MESSAGE_WEBHOOK_URL / MESSAGE_WEBHOOK_SECRET，或 TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID）`，留言板会提示“尚未配置”。请配置以下任意一种投递方式：
 
-1. **签名转发到 Webhook（本仓库默认）。** [`worker/src/index.js`](./worker/src/index.js) 和 [`functions/api/message.js`](./functions/api/message.js) 内置了作者的公开默认配置：URL 为 `https://webhook-inbox.zht93060-7b7.workers.dev/hooks/https-luvz-top`，并附带对应通道密钥。这是有意为之——发送端代码是公开的，任何没有覆盖该配置的部署都会把留言板消息投递到作者的 Webhook 收件箱。Worker 会构造 JSON 请求体 `{"userId":"jellykit-message-board","content":"...","contentType":"text/plain","attachments":[]}`，并带上以下请求头：
+1. **签名转发到你的 Webhook（推荐）。** 同时设置 Worker Secret `MESSAGE_WEBHOOK_URL`（例如 `https://your-webhook.example.com/hooks/your-channel`）和 `MESSAGE_WEBHOOK_SECRET`。Worker 会构造 JSON 请求体 `{"userId":"jellykit-message-board","content":"...","contentType":"text/plain","attachments":[]}`，并带上以下请求头：
    - `X-Webhook-Timestamp`：Unix 秒
    - `X-Webhook-Signature`：`sha256=` + hex(HMAC_SHA256(secret, timestamp + "." + rawBody))
    - `X-Delivery-Id`：随机 UUID（用于幂等投递）
    - `Content-Type: application/json`
 
-   这与 Node.js / Python / PHP 发送端示例是同一套协议，只是在 Worker 里用 Web Crypto 在服务端实现。密钥不会发送到浏览器。接收端返回 HTTP 2xx 且 JSON 为 `{"ok":true}` 时视为发送成功；其他情况返回 HTTP 502 和错误说明。**要使用你自己的接收端**，请同时设置 Worker Secret `MESSAGE_WEBHOOK_URL`（例如 `https://your-webhook.example.com/hooks/your-channel`）和 `MESSAGE_WEBHOOK_SECRET`，它们会覆盖默认值；`MESSAGE_WEBHOOK_USER_ID` 可覆盖 `userId` 标签。如果只设置了其中一个，`/api/message` 会返回 503，而不会把你的配置与默认值混用。如果接收端是同一个 Cloudflare 账号 / `*.workers.dev` 区域下的另一个 Worker，站点 Worker 必须开启 `global_fetch_strictly_public` 兼容性标志（`wrangler.toml` 已开启）；否则 Cloudflare 会让子请求返回 HTTP 404 和 `error code: 1042`。
-2. **Telegram 兜底（可选）。** 在 `wrangler.toml` 的 `[vars]` 中设置 `MESSAGE_WEBHOOK_DISABLED = "1"` 后，Worker 会用 `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` 把留言转发到 Telegram。
+   这与 Node.js / Python / PHP 发送端示例是同一套协议，只是在 Worker 里用 Web Crypto 在服务端实现。密钥不会发送到浏览器。接收端返回 HTTP 2xx 且 JSON 为 `{"ok":true}` 时视为发送成功；其他情况返回 HTTP 502 和错误说明。`MESSAGE_WEBHOOK_USER_ID` 可覆盖 `userId` 标签。如果只设置了其中一个密钥，`/api/message` 会返回 503。如果接收端是同一个 Cloudflare 账号 / `*.workers.dev` 区域下的另一个 Worker，站点 Worker 必须开启 `global_fetch_strictly_public` 兼容性标志（`wrangler.toml` 已开启）；否则 Cloudflare 会让子请求返回 HTTP 404 和 `error code: 1042`。
+2. **Telegram 备选（可选）。** 在 `wrangler.toml` 的 `[vars]` 中设置 `MESSAGE_WEBHOOK_DISABLED = "1"`，并配置 `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` 后，Worker 会用 Telegram 把留言转发出去。
 3. **浏览器直连 Webhook（仅公开接收端）。** 构建时设置 `message_webhook`（或在 `public/feedback-config.js` 中设置 `window.__JK_FEEDBACK__.endpoint`），浏览器会直接向该地址 POST `{"message":"..."}`，绕过 Worker 的投递逻辑。这会把地址暴露在前端产物里，并且接收端必须支持 CORS（`Access-Control-Allow-Origin`）和 `OPTIONS` 预检，所以**不要**用于带密钥的接收端。
 
 Telegram 自己的“Webhook”与此无关：它是 Telegram 把机器人收到的更新推给你的服务器。留言板只需要出站请求（你的 Webhook 或 Bot API 的 `sendMessage`）。
