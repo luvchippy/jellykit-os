@@ -175,7 +175,7 @@ export function GifMakerTool({
             <div className="space-y-2 max-h-72 overflow-y-auto jk-scroll-area">
               {items.map((item, idx) => (
                 <div key={item.id} className="flex items-center gap-2 p-2 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]">
-                  <img src={item.previewUrl} alt={item.file.name} className="w-12 h-10 object-contain rounded border border-[var(--ink)] bg-white" />
+                  <img src={item.previewUrl} alt={item.file.name} className="w-12 h-10 object-contain rounded border border-[var(--ink)]" style={CHECKERBOARD_STYLE} />
                   <div className="min-w-0 flex-1 font-mono-jk text-xs">
                     <div className="font-bold truncate">#{idx + 1} · {item.file.name}</div>
                     <div className="text-[11px] text-[var(--ink-muted)]">{item.width}×{item.height}</div>
@@ -201,7 +201,7 @@ export function GifMakerTool({
             {gifResult ? (
               <img src={gifResult.previewUrl} alt="Animated GIF preview" className="max-h-64 max-w-full object-contain" />
             ) : (
-              <span className="text-xs text-[#4a4740]">Animated GIF preview renders here</span>
+              <span className="text-xs text-[var(--ink-3)]">Animated GIF preview renders here</span>
             )}
           </div>
         </div>

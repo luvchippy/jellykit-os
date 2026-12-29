@@ -17,6 +17,7 @@ import {
   triggerDownloadBytes,
   useVideoFileState
 } from './m10-2-shared';
+import { CHECKERBOARD_STYLE } from '../images/m8-1-shared';
 
 interface DecodedPngFrameView {
   index: number;
@@ -455,7 +456,7 @@ export function GifMakerMediaTool({
             <div className="space-y-2 max-h-80 overflow-y-auto jk-scroll-area">
               {items.map((item, idx) => (
                 <div key={item.id} className="flex items-center gap-2 p-2 bg-[var(--bg-subtle)] rounded border border-[var(--ink)]">
-                  <img src={item.previewUrl} alt={item.name} className="w-12 h-10 object-contain rounded border border-[var(--ink)] bg-white" />
+                  <img src={item.previewUrl} alt={item.name} className="w-12 h-10 object-contain rounded border border-[var(--ink)]" style={CHECKERBOARD_STYLE} />
                   <div className="min-w-0 flex-1 font-mono-jk text-xs">
                     <div className="font-bold truncate">#{idx + 1} · {item.name}</div>
                     <div className="text-[11px] text-[var(--ink-muted)]">{item.width}×{item.height}</div>

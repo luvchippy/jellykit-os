@@ -195,7 +195,7 @@ export function ImageCompressTool({
             {image ? (
               <img src={image.previewUrl} alt="Original before compression" className="max-h-64 max-w-full object-contain" />
             ) : (
-              <span className="text-xs text-[#4a4740]">Load an image to compress</span>
+              <span className="text-xs text-[var(--ink-3)]">Load an image to compress</span>
             )}
           </div>
         </div>
@@ -213,7 +213,7 @@ export function ImageCompressTool({
             {output ? (
               <img src={output.previewUrl} alt="Compressed preview" className="max-h-64 max-w-full object-contain" />
             ) : (
-              <span className="text-xs text-[#4a4740]">Compressed result appears here</span>
+              <span className="text-xs text-[var(--ink-3)]">Compressed result appears here</span>
             )}
           </div>
         </div>
