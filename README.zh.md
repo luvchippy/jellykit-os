@@ -109,7 +109,7 @@ npx wrangler deploy
 | 变量 | 用途 |
 | --- | --- |
 | `SITE_ORIGIN` | `npm run gen:sitemap` 使用的站点正式地址 |
-| `imagebed` | 首页「图床」按钮地址；未设置或非法时默认 `https://example.com` |
+| `imagebed` | 首页「图床」按钮地址；未设置或非法时默认 `https://img.luvz.top`（dev 分支自带的地址） |
 | `message_webhook` | 可选的浏览器直连 Webhook 地址（仅适用于公开且支持 CORS 的接收端，见下文）。需要保密密钥的接收端请改用 Worker Secret `MESSAGE_WEBHOOK_URL` / `MESSAGE_WEBHOOK_SECRET` |
 | `resolver_base` | 可选：单独部署的 API Worker 地址；站点和 API 是同一个 Worker 时留空 |
 

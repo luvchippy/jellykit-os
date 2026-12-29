@@ -3,7 +3,7 @@ import { IMAGEBED_URL, imagebedHost } from '@/lib/imagebed-client';
 
 /**
  * Link to the image host configured by the build-time `imagebed` environment
- * variable (see lib/imagebed-client.ts); defaults to https://example.com.
+ * variable (see lib/imagebed-client.ts); defaults to https://img.luvz.top.
  * `labelTemplate` may contain `{host}`, replaced with the configured hostname.
  */
 export function ImageHostLink({

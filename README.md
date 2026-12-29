@@ -123,7 +123,7 @@ variables or GitHub Actions repository variables):
 | Variable | Purpose |
 | --- | --- |
 | `SITE_ORIGIN` | Canonical site URL used by `npm run gen:sitemap` |
-| `imagebed` | Homepage image-host button URL; defaults to `https://example.com` when unset/invalid |
+| `imagebed` | Homepage image-host button URL; defaults to `https://img.luvz.top` (the dev deployment's host) when unset/invalid |
 | `message_webhook` | Optional browser-direct webhook URL (public/CORS endpoints only; see below). For a secret-bearing receiver use `MESSAGE_WEBHOOK_URL` / `MESSAGE_WEBHOOK_SECRET` Worker secrets instead |
 | `resolver_base` | Optional base URL of a separate API Worker; leave empty when the site and API are the same Worker |
 

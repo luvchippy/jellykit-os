@@ -7,7 +7,7 @@ const nextConfig = {
   trailingSlash: true,
   // Build-time configuration (set as Cloudflare Worker build variables or CI env):
   //   imagebed      URL the homepage image-host button links to; defaults to
-  //                   https://example.com when unset or invalid.
+  //                   https://img.luvz.top when unset or invalid.
   //   message_webhook optional URL that receives message-board posts directly
   //                   ({ "message": "..." } as JSON) so no Worker/Telegram bot is
   //                   needed; unset means POST to the same-origin /api/message.
