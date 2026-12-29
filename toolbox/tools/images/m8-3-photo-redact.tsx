@@ -16,6 +16,7 @@ import {
   type PhotoTextAnnotation
 } from '../../engines/image-studio';
 import { useToolShell } from '../../components/shell/ToolShell';
+import { CHECKERBOARD_STYLE } from './m8-1-shared';
 import {
   EmptyImageDropPrompt,
   exportCanvasDownload,
@@ -217,8 +218,8 @@ export function PhotoEditorTool({
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
               onPointerUp={onPointerUp}
-              className="max-w-full max-h-[540px] object-contain border-2 border-[#111111] bg-white"
-              style={{ cursor: mode === 'brush' ? 'crosshair' : mode === 'text' ? 'text' : 'default' }}
+              className="max-w-full max-h-[540px] object-contain border-2 border-[#111111]"
+              style={{ cursor: mode === 'brush' ? 'crosshair' : mode === 'text' ? 'text' : 'default', ...CHECKERBOARD_STYLE }}
             />
           </div>
 

@@ -175,7 +175,7 @@ export function ImageViewerTool({
             }}
           />
         ) : (
-          <div className="text-center space-y-1 text-xs font-semibold text-[#4a4740]">
+          <div className="text-center space-y-1 text-xs font-semibold text-[var(--ink-3)]">
             <Maximize2 className="w-6 h-6 mx-auto opacity-60" aria-hidden="true" />
             <div>Open an image or click Load Sample Image to pan, zoom, and inspect transparency</div>
           </div>

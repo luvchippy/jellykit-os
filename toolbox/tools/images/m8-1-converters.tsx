@@ -218,7 +218,7 @@ export function ImageConvertTool({
                 className="max-h-64 max-w-full object-contain"
               />
             ) : (
-              <span className="text-xs font-semibold text-[#4a4740]">
+              <span className="text-xs font-semibold text-[var(--ink-3)]">
                 Choose an image or click Load Sample Image
               </span>
             )}
@@ -245,7 +245,7 @@ export function ImageConvertTool({
                 className="max-h-64 max-w-full object-contain"
               />
             ) : (
-              <span className="text-xs font-semibold text-[#4a4740]">Output preview appears here</span>
+              <span className="text-xs font-semibold text-[var(--ink-3)]">Output preview appears here</span>
             )}
           </div>
         </div>

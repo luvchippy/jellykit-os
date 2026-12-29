@@ -166,7 +166,7 @@ export function SpriteSheetTool({
             {sheet ? (
               <img src={sheet.previewUrl} alt="Generated sprite sheet" className="max-h-72 max-w-full object-contain" />
             ) : (
-              <span className="text-xs text-[#4a4740]">Add sprites or click Load Sample Image</span>
+              <span className="text-xs text-[var(--ink-3)]">Add sprites or click Load Sample Image</span>
             )}
           </div>
         </div>

@@ -6,6 +6,7 @@ import { rgbToHex, type PaletteColor, type PixelBuffer } from '../../engines/ima
 import { M82ExtractPanel } from './m8-2-extract-panel';
 import { M82FiltersPanel } from './m8-2-filters-panel';
 import { createSamplePixelBuffer } from './m8-2-samples';
+import { CHECKERBOARD_STYLE } from './m8-1-shared';
 import {
   computeAlphaCoverage,
   decodeImageFile,
@@ -232,14 +233,6 @@ export default function BatchM82Ui({
     }
   };
 
-  const checkerboardBg = {
-    backgroundImage:
-      'linear-gradient(45deg, #d8d4ca 25%, transparent 25%), linear-gradient(-45deg, #d8d4ca 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #d8d4ca 75%), linear-gradient(-45deg, transparent 75%, #d8d4ca 75%)',
-    backgroundSize: '18px 18px',
-    backgroundPosition: '0 0, 0 9px, 9px -9px, -9px 0px',
-    backgroundColor: '#f7f5f0'
-  };
-
   const pixelArtPalette: PaletteColor[] =
     toolId === 'pixel-art-maker' && processed ? processed.palette : [];
 
@@ -435,7 +428,7 @@ export default function BatchM82Ui({
 
               <div
                 className="relative overflow-hidden border-2 border-[var(--ink)] rounded-md flex items-center justify-center min-h-[260px] p-2"
-                style={checkerboardBg}
+                style={CHECKERBOARD_STYLE}
               >
                 <canvas
                   ref={canvasRef}
