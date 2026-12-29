@@ -10,6 +10,7 @@ import { uiText } from '@/lib/custom-i18n';
 import { toolTitle, toolDesc } from '@/lib/tool-i18n';
 import { toolsByCategory, type Tool } from '@/lib/registry';
 import type { CategoryId } from '@/lib/registry';
+import { formatConversionTools } from '@/lib/tool-groups';
 import { Icon } from './icons';
 import { shortDesc } from '@/lib/format';
 
@@ -58,6 +59,7 @@ function CategoryToolsView({ cat, locale }: { cat: CategoryId; locale: string })
   const all = toolsByCategory(cat);
   const [query, setQuery] = useState('');
   const [tag, setTag] = useState<string>('');
+  const [convertOnly, setConvertOnly] = useState(false);
   const [sort, setSort] = useState<SortKey>('recommended');
 
   const featured = useMemo(
@@ -68,6 +70,8 @@ function CategoryToolsView({ cat, locale }: { cat: CategoryId; locale: string })
     () => meta.popular.map((id) => all.find((x) => x.id === id)).filter(Boolean) as Tool[],
     [meta, all],
   );
+  const conversions = useMemo(() => formatConversionTools(cat), [cat]);
+  const conversionIds = useMemo(() => new Set(conversions.map((x) => x.id)), [conversions]);
   const featuredIds = new Set(featured.map((x) => x.id));
   const popularIds = new Set(popular.map((x) => x.id));
 
@@ -87,6 +91,7 @@ function CategoryToolsView({ cat, locale }: { cat: CategoryId; locale: string })
       );
     }
     if (tag) list = list.filter((tool) => toolTags(tool).includes(tag));
+    if (convertOnly) list = list.filter((tool) => conversionIds.has(tool.id));
     const rank = (tool: Tool) => {
       if (featuredIds.has(tool.id)) return meta.featured.indexOf(tool.id);
       if (popularIds.has(tool.id)) return 100 + meta.popular.indexOf(tool.id);
@@ -96,9 +101,9 @@ function CategoryToolsView({ cat, locale }: { cat: CategoryId; locale: string })
       sort === 'az' ? toolTitle(a, locale).localeCompare(toolTitle(b, locale)) : rank(a) - rank(b) || toolTitle(a, locale).localeCompare(toolTitle(b, locale)),
     );
     return list;
-  }, [all, query, tag, sort, meta, featuredIds, popularIds]);
+  }, [all, query, tag, convertOnly, conversionIds, sort, meta, featuredIds, popularIds]);
 
-  const anyFilter = Boolean(query.trim() || tag);
+  const anyFilter = Boolean(query.trim() || tag || convertOnly);
   const title = categoryName(meta, locale);
 
   return (
@@ -175,6 +180,26 @@ function CategoryToolsView({ cat, locale }: { cat: CategoryId; locale: string })
         </section>
       )}
 
+      <section className="cat-section" id="format-conversion">
+        <div className="rail-head">
+          <h2>{uiText(locale, '格式转换', 'Format conversion')}</h2>
+          <span className="hint">{conversions.length}</span>
+        </div>
+        {conversions.length > 0 ? (
+          <div className="cat-popular">
+            {conversions.map((tool) => (
+              <Link key={tool.id} href={base + '/tools/' + tool.id + '/'} className="card press cat-pop">
+                <span className="swatch" style={{ background: meta.color }}><Icon name={meta.icon} size={13} strokeWidth={2.4} /></span>
+                <span className="cat-pop-name">{toolTitle(tool, locale)}</span>
+                <Icon name="chevron" size={13} />
+              </Link>
+            ))}
+          </div>
+        ) : (
+          <p className="ws-aside-hint">{uiText(locale, '该分类暂无格式转换工具。', 'No format conversion tools in this category yet.')}</p>
+        )}
+      </section>
+
       <section className="cat-section" id="all-tools">
         <div className="rail-head">
           <h2>{t.cat.all.replace('{cat}', title)}</h2>
@@ -204,13 +229,20 @@ function CategoryToolsView({ cat, locale }: { cat: CategoryId; locale: string })
               <button key={tg} type="button" className="chip-btn" data-active={tag === tg} onClick={() => setTag(tg)}>{formatLabel(tg, locale)}</button>
             ))}
           </div>
+          <div className="cat-tags" id="subcategories">
+            <span className="label">{uiText(locale, '小分类', 'Subcategory')}</span>
+            <button type="button" className="chip-btn" data-active={!convertOnly} onClick={() => setConvertOnly(false)}>{uiText(locale, '全部', 'All')}</button>
+            <button type="button" className="chip-btn" data-active={convertOnly} onClick={() => setConvertOnly(true)}>
+              {uiText(locale, '格式转换', 'Format conversion')}{conversions.length ? ` (${conversions.length})` : ''}
+            </button>
+          </div>
         </div>
 
         {visible.length === 0 ? (
           <div className="card stub" style={{ marginTop: 14 }}>
             <h2>{t.cat.searchEmpty}</h2>
             {anyFilter && (
-              <button className="btn" type="button" style={{ marginTop: 12 }} onClick={() => { setQuery(''); setTag(''); }}>
+              <button className="btn" type="button" style={{ marginTop: 12 }} onClick={() => { setQuery(''); setTag(''); setConvertOnly(false); }}>
                 {t.cat.reset}
               </button>
             )}
