@@ -17,8 +17,9 @@ import { EditorView } from '@codemirror/view';
 import type { Extension } from '@codemirror/state';
 import { shell } from '@codemirror/legacy-modes/mode/shell';
 import { powerShell } from '@codemirror/legacy-modes/mode/powershell';
+import { plantumlLanguage } from '@/lib/plantuml-mode';
 
-export type CodeLanguage = 'json' | 'javascript' | 'html' | 'css' | 'sql' | 'xml' | 'markdown' | 'yaml' | 'python' | 'shell' | 'powershell' | 'text';
+export type CodeLanguage = 'json' | 'javascript' | 'html' | 'css' | 'sql' | 'xml' | 'markdown' | 'yaml' | 'python' | 'shell' | 'powershell' | 'plantuml' | 'text';
 
 function languageExtension(language: CodeLanguage) {
   switch (language) {
@@ -33,6 +34,7 @@ function languageExtension(language: CodeLanguage) {
     case 'python': return [python()];
     case 'shell': return [StreamLanguage.define(shell)];
     case 'powershell': return [StreamLanguage.define(powerShell)];
+    case 'plantuml': return [StreamLanguage.define(plantumlLanguage)];
     default: return [];
   }
 }

@@ -4,20 +4,22 @@
 
 [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
 
-一个**源码开放（source-available）、可自托管**的浏览器工具箱：**550 个工具**覆盖图片、PDF、数据、代码、文本、设计、商务、社交、安全、文件、实用与媒体。所有工具都**完全在你的浏览器中运行**：不上传文件、不需要账号、没有后端。
+一个**源码开放（source-available）、可自托管**的浏览器工具箱：**552 个工具**覆盖图片、PDF、数据、代码、文本、设计、商务、社交、安全、文件、实用、媒体与导航。所有工具都**完全在你的浏览器中运行**：不上传文件、不需要账号、没有后端。
 
 > **v0.5** — 分类配色的卡片描边与渐变、霞鹜新致宋 + 霞鹜新晰黑自托管字体、首页悬挂式留言板、顶栏个性化菜单与液态玻璃皮肤（蓝色水玻璃悬停光晕）、悬浮的回到顶部/回到底部 + 留言板停靠栏，以及更宽松的「全部工具」网格。分类首页现在与首页共用居中内容宽度，工具工作区保持全宽。546 个目录工具现在使用从上游 ToolBox 复刻的完整实现（MIT，位于 `toolbox/`），图片编辑器与截图工作室也按原站的前后对比流程重做。
 >
-> **v0.4** — 全部 550 个工具都有自己的独立页面组件（不再使用通用 Runner 兜底），带有原站风格的布局、五语界面文案、GIF/LaTeX/PDF 分析器，以及原先只是占位实现的浏览器端录制/编码功能。
+> **v0.4** — 全部 552 个工具都有自己的独立页面组件（不再使用通用 Runner 兜底），带有原站风格的布局、五语界面文案、GIF/LaTeX/PDF 分析器，以及原先只是占位实现的浏览器端录制/编码功能。
 >
 > **v0.1 · 内测 0.1** — 确立视觉语言（暖灰纸张底 + 暖调蓝强调色、明亮分类色、更圆的圆角、深色主题）和站点的导航模型：可折叠的侧栏工具分组、带精选/热门/可搜索全部内容的分类首页、浏览器内图片编辑器，以及站内文档页。
 
 ## 亮点
 
-- **550 个工具**：每个工具在 `tools/pages/` 下都有自己的独立页面组件
+- **552 个工具**：每个工具在 `tools/pages/` 下都有自己的独立页面组件
 - **侧栏树**：每个顶层工具分组都可以展开，显示最常用的子工具
 - **分类首页**：代表性配色的 Hero 区、精选卡片、热门标签，以及支持搜索、排序和格式筛选的*全部工具*
 - **图片编辑器**：裁剪、旋转/翻转、滤镜、亮度/对比度/饱和度/色温/模糊、画笔和文字、撤销/重做、导出 PNG 或 JPG，全部在 Canvas 中完成
+- **PlantUML 编辑器**：用 `@plantuml/core` 在浏览器本地渲染 PlantUML 图表，支持 SVG/PNG 实时预览、示例模板、深色图表、导入导出与分享链接
+- **导航分类**：新增「导航」分类，聚合精选实用网站卡片（资源、CTF、开发工具、学习、娱乐），点击卡片即可跳转
 - **五种界面语言**：English、简体中文、日本語、한국어、Русский（按语言生成页面，缺失文案回退英文）
 - **100% 客户端运行**：没有上传、没有账号
 - **纯静态导出**：可作为单个 Cloudflare Worker（Static Assets）部署，也可以部署到任意静态主机；不需要 VPS
@@ -54,7 +56,7 @@ components/
   DocsView.tsx             docs page content
   ToolShell.tsx, ToolCard.tsx, Runner.tsx, DropZone.tsx, ...
 lib/
-  registry.ts              550 catalogue entries (id, category, en/zh title + description)
+  registry.ts              552 catalogue entries (id, category, en/zh title + description)
   categories.ts            category order, colours, icons, taglines, featured & popular ids
   specs/*.ts               declarative tool specs (input kind, fields, run())
   ops/*.ts                 engines: text, codec, json, csv, units, calc, date, color, css, net,

@@ -1852,6 +1852,11 @@ export const TOOL_TRANSLATIONS: Record<string, Partial<Record<Locale, { title: s
     ko: { title: "플레이스홀더 이미지 생성기", desc: "모든 크기의 PNG, JPG, WebP 또는 SVG 더미 이미지." },
     ru: { title: "Генератор изображений-заглушек", desc: "Пустые изображения любого размера в PNG, JPG, WebP или SVG." },
   },
+  "plantuml": {
+    ja: { title: "PlantUML 図エディター", desc: "PlantUML コードから UML 図をブラウザ内でローカルに描画します。" },
+    ko: { title: "PlantUML 다이어그램 편집기", desc: "PlantUML 코드로 UML 다이어그램을 브라우저에서 로컬로 렌더링합니다." },
+    ru: { title: "Редактор диаграмм PlantUML", desc: "Пишите код PlantUML и рисуйте UML-диаграммы локально в браузере." },
+  },
   "png-to-jpg": {
     ja: { title: "PNG を JPG に変換", desc: "PNG 画像を JPG に変換します。1枚でも複数枚でも対応。" },
     ko: { title: "PNG → JPG", desc: "PNG 이미지를 JPG로 변환합니다. 하나 또는 여러 개." },
@@ -2521,6 +2526,11 @@ export const TOOL_TRANSLATIONS: Record<string, Partial<Record<Locale, { title: s
     ja: { title: "URLエンコーダー", desc: "テキストをパーセントエンコードし、クエリ文字列を解析。" },
     ko: { title: "URL 인코딩", desc: "텍스트를 퍼센트 인코딩하고 쿼리 문자열을 분석합니다." },
     ru: { title: "Кодирование URL", desc: "Процентное кодирование текста и разбор строк запроса." },
+  },
+  "useful-sites": {
+    ja: { title: "おすすめサイト", desc: "リソース、CTF、ツール、学習、エンタメなどの厳選サイトカード。クリックで開けます。" },
+    ko: { title: "유용한 사이트", desc: "리소스, CTF, 도구, 학습, 엔터테인먼트 등 엄선한 유용한 사이트 카드. 클릭하면 바로 열립니다." },
+    ru: { title: "Полезные сайты", desc: "Отобранные карточки полезных сайтов: ресурсы, CTF, инструменты, обучение и развлечения — нажмите, чтобы открыть." },
   },
   "url-parser": {
     ja: { title: "URLパーサー", desc: "URLをプロトコル、ホスト、パス、クエリ、フラグメントに分解。" },

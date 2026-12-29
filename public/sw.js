@@ -1,5 +1,5 @@
 /* jellykit-os service worker — offline shell + static asset cache */
-const VERSION = 'jk-v1';
+const VERSION = 'jk-v2';
 const SHELL = VERSION + '-shell';
 const ASSETS = VERSION + '-assets';
 const PRECACHE = ['/', '/manifest.webmanifest', '/icon.svg'];

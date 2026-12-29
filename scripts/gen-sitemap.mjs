@@ -10,7 +10,7 @@ const origin = (process.env.SITE_ORIGIN || 'https://example.com').replace(/\/$/,
 const root = fileURLToPath(new URL('..', import.meta.url));
 const registry = readFileSync(root + 'lib/registry.ts', 'utf8');
 const ids = [...registry.matchAll(/t\("([a-z0-9-]+)"/g)].map((m) => m[1]);
-const cats = ['images', 'pdf', 'data', 'developer', 'text', 'design', 'business', 'social', 'security', 'files', 'utilities', 'media'];
+const cats = [...readFileSync(root + 'lib/categories.ts', 'utf8').matchAll(/^\s+id: '([a-z0-9-]+)',/gm)].map((m) => m[1]);
 const locales = [...readFileSync(root + 'lib/i18n.ts', 'utf8').matchAll(/\{ code: '([a-z]{2})'/g)].map((m) => m[1]);
 
 const urls = new Set();

@@ -4,13 +4,13 @@
 
 [![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](https://github.com/the-shop/mitnc/blob/v1.1/LICENSE)
 
-A **source-available, self-hostable browser toolbox** — 550 tools for images, PDFs, data, code, text,
-design, business, social, security, files, utilities and media. Every tool runs **entirely in your
+A **source-available, self-hostable browser toolbox** — 552 tools for images, PDFs, data, code, text,
+design, business, social, security, files, utilities, media and navigation. Every tool runs **entirely in your
 browser**: no uploads, no accounts, no backend.
 
 > **v0.5** — category-tinted card borders and gradients, LXGW Neo ZhiSong (霞鹜新致宋) + Neo XiHei (霞鹜新晰黑) self-hosted fonts, a hanging message-board widget on the home page, a top-bar personalization menu with a Liquid Glass skin (blue water-glass hover glow), a floating back-to-top / back-to-bottom + message-board dock, and a roomier All Tools grid. Category hub pages now share the home page's centred content width, while tool workspaces stay full-bleed. The 546 catalogue tools now use the full upstream ToolBox implementations vendored under `toolbox/` (MIT), and Photo Editor + Screenshot Studio were rebuilt to match the live site's before/after workflows.
 >
-> **v0.4** — all 550 tools now render their own standalone page component (no generic Runner fallback), with original-site-style layouts, 5-language UI copy, GIF/LaTeX/PDF analysers, and real browser recording/encoding where the engine was previously a placeholder.
+> **v0.4** — all 552 tools now render their own standalone page component (no generic Runner fallback), with original-site-style layouts, 5-language UI copy, GIF/LaTeX/PDF analysers, and real browser recording/encoding where the engine was previously a placeholder.
 >
 > **v0.1 · 内测 0.1** — establishes the visual language (warm grey paper + warm blue accent, bright
 > category colours, rounder corners, dark theme) and the site's navigation model: collapsible
@@ -19,12 +19,16 @@ browser**: no uploads, no accounts, no backend.
 
 ## Highlights
 
-- **550 tools**, each with its own standalone page component under `tools/pages/`
+- **552 tools**, each with its own standalone page component under `tools/pages/`
 - **Sidebar tree** — every top-level tool group expands to show its most used sub-tools
 - **Category hub** — representative-colour hero, Featured cards, Popular chips, and *All tools*
   with search, sort and format filters
 - **Photo Editor** — crop, rotate/flip, filters, brightness/contrast/saturation/warmth/blur,
   brush and text, undo/redo, export PNG or JPG, all in Canvas
+- **PlantUML editor** — write PlantUML and render UML diagrams locally with `@plantuml/core`:
+  live SVG/PNG preview, templates, dark diagrams, import/export and share links
+- **Navigation hub** — a new “Navigation” category with a curated grid of useful website cards
+  (resources, CTF, developer tools, learning, fun); click a card to open the site
 - **Five UI languages** — English, 简体中文, 日本語, 한국어, Русский (per-locale pages, missing strings fall back to English)
 - **100% client-side** — no API routes, no uploads, no accounts
 - **Static export** — deploys as one Cloudflare Worker (Static Assets) or to any static host; no VPS
@@ -61,7 +65,7 @@ components/
   DocsView.tsx             docs page content
   ToolShell.tsx, ToolCard.tsx, Runner.tsx, DropZone.tsx, ...
 lib/
-  registry.ts              550 catalogue entries (id, category, en/zh title + description)
+  registry.ts              552 catalogue entries (id, category, en/zh title + description)
   categories.ts            category order, colours, icons, taglines, featured & popular ids
   specs/*.ts               declarative tool specs (input kind, fields, run())
   ops/*.ts                 engines: text, codec, json, csv, units, calc, date, color, css, net,

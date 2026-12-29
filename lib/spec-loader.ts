@@ -15,6 +15,7 @@ export const SPEC_LOADERS: Record<CategoryId, () => Promise<Record<string, Spec>
   files: () => import('./specs/files').then((m) => m.FILE_SPECS),
   utilities: () => import('./specs/utilities').then((m) => m.UTILITY_SPECS),
   media: () => import('./specs/media').then((m) => m.MEDIA_SPECS),
+  navigation: () => import('./specs/navigation').then((m) => m.NAVIGATION_SPECS),
 };
 
 /** Load a tool's spec, falling back to the aggregate map for cross-category ids. */

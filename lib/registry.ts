@@ -1,6 +1,7 @@
 export type CategoryId =
   | 'images' | 'pdf' | 'data' | 'developer' | 'text' | 'design'
-  | 'business' | 'social' | 'security' | 'files' | 'utilities' | 'media';
+  | 'business' | 'social' | 'security' | 'files' | 'utilities' | 'media'
+  | 'navigation';
 
 export interface Tool {
   id: string;
@@ -388,6 +389,7 @@ export const TOOLS: Tool[] = [
   t("pin-generator", "security", "PIN Generator", "PIN 码生成器", "Random numeric PINs.", "随机数字 PIN 码。"),
   t("pixel-art-maker", "images", "Pixelate Image", "图片像素风", "Blocky pixel-art look for the whole image.", "整张图片变成方块像素风。"),
   t("placeholder-image", "images", "Placeholder Image Generator", "占位图生成器", "Dummy images of any size as PNG, JPG, WebP or SVG.", "生成任意尺寸的 PNG、JPG、WebP 或 SVG 占位图。"),
+  t("plantuml", "developer", "PlantUML Diagram Editor", "PlantUML 图表编辑器", "Write PlantUML and render UML diagrams locally in your browser.", "用 PlantUML 代码绘制 UML 图表，完全在浏览器本地渲染。"),
   t("png-to-jpg", "images", "PNG to JPG", "PNG 转 JPG", "Convert PNG images to JPG, one or many.", "把 PNG 图片转换为 JPG，支持批量。"),
   t("png-to-webp", "images", "PNG to WebP", "PNG 转 WebP", "Convert PNG images to WebP, one or many.", "把 PNG 图片转换为 WebP，支持批量。"),
   t("pomodoro-timer", "utilities", "Pomodoro Timer", "番茄钟", "Focus and break rounds (25/5/15) with sound.", "专注与休息轮换（25/5/15），带提示音。"),
@@ -523,6 +525,7 @@ export const TOOLS: Tool[] = [
   t("url-decoder", "developer", "URL Decoder", "URL 解码", "Decode percent-encoded URLs and parameters.", "解码百分号编码的网址和参数。"),
   t("url-encoder", "developer", "URL Encoder", "URL 编码", "Percent-encode text and parse query strings.", "对文本进行百分号编码并解析查询字符串。"),
   t("url-parser", "developer", "URL Parser", "URL 解析", "Break a URL into protocol, host, path, query and fragment.", "把网址拆成协议、主机、路径、查询和片段。"),
+  t("useful-sites", "navigation", "Useful Sites", "实用导航", "Hand-picked websites for resources, CTF, tools, learning and fun.", "精选实用网站卡片：资源、CTF、工具、学习与娱乐，点击即可跳转。"),
   t("user-agent", "developer", "User-Agent Inspector", "User-Agent 解析", "Parse browser, engine, OS and device from a UA string.", "从 UA 字符串解析浏览器、引擎、系统和设备。"),
   t("utm-builder", "developer", "UTM Link Builder", "UTM 链接生成", "Campaign URLs with utm_source, medium and campaign.", "生成带 utm_source、medium 和 campaign 的推广链接。"),
   t("utm-cleaner", "developer", "UTM Cleaner", "UTM 清理", "Remove UTM campaign parameters from a link.", "移除链接中的 UTM 活动参数。"),

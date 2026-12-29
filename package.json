@@ -23,6 +23,7 @@
     "@codemirror/legacy-modes": "^6.5.5",
     "@fontpkg/lxgw-neo-xi-hei": "^1.110.0",
     "@pdfsmaller/pdf-encrypt-lite": "^1.2.0",
+    "@plantuml/core": "^1.2026.10",
     "@siglum/engine": "^0.2.2",
     "@tailwindcss/postcss": "^4.3.5",
     "@uiw/codemirror-theme-github": "^4.25.15",
@@ -66,5 +67,5 @@
     "@types/react-dom": "^19.0.4",
     "typescript": "^5.7.3"
   },
-  "description": "Open, self-hostable rebuild of jellykit.site: 550 browser tools, 5 locales, 100% client-side."
+  "description": "Open, self-hostable rebuild of jellykit.site: 552 browser tools, 5 locales, 100% client-side."
 }

@@ -7,6 +7,15 @@ const root = process.cwd();
 const targets = [
   ['node_modules/pdfjs-dist/build/pdf.worker.min.mjs', 'public/vendor/pdfjs/pdf.worker.min.mjs'],
   ['node_modules/pdfjs-dist/build/pdf.min.mjs', 'public/vendor/pdfjs/pdf.min.mjs'],
+  // PlantUML browser engine (@plantuml/core, MIT). Loaded on demand by the
+  // PlantUML tool page: viz-global.js as a classic script, plantuml.js via a
+  // native dynamic import; themes/emoji/openiconic are fetched lazily by the
+  // engine from PLANTUML_STDLIB_BASE.
+  ['node_modules/@plantuml/core/plantuml.js', 'public/vendor/plantuml/plantuml.js'],
+  ['node_modules/@plantuml/core/viz-global.js', 'public/vendor/plantuml/viz-global.js'],
+  ['node_modules/@plantuml/core/themes.js', 'public/vendor/plantuml/themes.js'],
+  ['node_modules/@plantuml/core/emoji.js', 'public/vendor/plantuml/emoji.js'],
+  ['node_modules/@plantuml/core/openiconic.js', 'public/vendor/plantuml/openiconic.js'],
 ];
 
 for (const [from, to] of targets) {
