@@ -1,7 +1,7 @@
 import type { Locale } from './i18n';
 
 /** Website categories used for the filter chips on the Navigation tool page. */
-export type NavTag = 'resources' | 'security' | 'developer' | 'tools' | 'learning' | 'fun' | 'health';
+export type NavTag = 'resources' | 'security' | 'developer' | 'tools' | 'learning' | 'fun' | 'health' | 'ai';
 
 export interface NavText {
   zh: string;
@@ -24,7 +24,7 @@ export interface NavSite {
   desc: NavText;
 }
 
-export const NAV_TAGS: NavTag[] = ['resources', 'security', 'developer', 'tools', 'learning', 'fun', 'health'];
+export const NAV_TAGS: NavTag[] = ['resources', 'ai', 'security', 'developer', 'tools', 'learning', 'fun', 'health'];
 
 /** Filter value used by the navigation page: every site, or one tag. */
 export type NavFilter = 'all' | NavTag;
@@ -120,6 +120,16 @@ export const NAV_CATEGORIES: NavCategory[] = [
       ru: 'Женское и мужское здоровье, репродуктивная медицина',
     },
   },
+  {
+    id: 'ai', icon: 'sparkles', accent: '#6d4fe0',
+    desc: {
+      zh: 'AI 模型 API、中转站与公益额度',
+      en: 'AI model APIs, relay gateways and free credits',
+      ja: 'AI モデル API・中継サービス・無料枠',
+      ko: 'AI 모델 API, 중계 서비스, 무료 크레딧',
+      ru: 'API моделей ИИ, шлюзы-посредники и бесплатные кредиты',
+    },
+  },
 ];
 
 export const NAV_TAG_LABEL: Record<NavTag, NavText> = {
@@ -130,6 +140,7 @@ export const NAV_TAG_LABEL: Record<NavTag, NavText> = {
   learning: { zh: '学习', en: 'Learning', ja: '学習', ko: '학습', ru: 'Обучение' },
   fun: { zh: '娱乐', en: 'Fun', ja: 'エンタメ', ko: '엔터테인먼트', ru: 'Развлечения' },
   health: { zh: '健康 · 医学', en: 'Health · Medicine', ja: '健康・医学', ko: '건강 · 의학', ru: 'Здоровье · Медицина' },
+  ai: { zh: 'AI · 模型接口', en: 'AI · Model APIs', ja: 'AI · モデル API', ko: 'AI · 모델 API', ru: 'ИИ · API моделей' },
 };
 
 export function navText(text: NavText, locale: Locale | string): string {
@@ -190,17 +201,6 @@ export const NAV_SITES: NavSite[] = [
       ja: 'オンライン履歴書作成サイト。業種別の美しいテンプレート、レイアウト、AI による履歴書生成に対応しています。',
       ko: '온라인 이력서 제작 사이트. 다양한 업종의 이력서 템플릿과 레이아웃, AI 이력서 생성을 지원합니다.',
       ru: 'Онлайн-конструктор резюме: красивые шаблоны для разных сфер, оформление и генерация резюме с помощью ИИ.',
-    },
-  },
-  {
-    id: 'luvz', url: 'https://luvz.top', host: 'luvz.top', mark: 'LZ', accent: '#2f4be0', tag: 'fun',
-    name: { zh: '我自己', en: 'My Own Site', ja: '作者のサイト', ko: '제 사이트', ru: 'Мой сайт' },
-    desc: {
-      zh: '作者自己的站点：luvz.top。',
-      en: 'The author\'s own site: luvz.top.',
-      ja: '作者本人のサイト：luvz.top。',
-      ko: '작성자 본인의 사이트: luvz.top.',
-      ru: 'Сайт автора: luvz.top.',
     },
   },
   {
@@ -618,7 +618,139 @@ export const NAV_SITES: NavSite[] = [
       en: 'Online JSON Web Token debugger: decode and inspect the header, payload and signature, with signing and verification for many algorithms.',
       ja: 'JSON Web Token のオンラインデバッガー。ヘッダー・ペイロード・署名をデコードして確認でき、多くのアルゴリズムでの署名と検証に対応します。',
       ko: 'JSON Web Token 온라인 디버거. 헤더, 페이로드, 서명을 디코딩해 확인하고 다양한 알고리즘으로 서명·검증할 수 있습니다.',
-      ru: 'Онлайн-отладчик JSON Web Token: декодирование и просмотр заголовка, полезной нагрузки и подписи, подпись и проверка для множества алгоритмов.',
+      ru: 'Онлайн-отладчик JSON Web Token: декодирование и просмотр заголовка, полезной нагрузки и подписи, подпись и проверка для многих алгоритмов.',
+    },
+  },
+  {
+    id: 'priceai', url: 'https://priceai.cc/', host: 'priceai.cc', mark: '价', accent: '#e2763f', tag: 'resources',
+    name: { zh: 'PriceAI AI 订阅比价', en: 'PriceAI — AI Subscription Price Radar', ja: 'PriceAI AI サブスク価格比較', ko: 'PriceAI AI 구독 가격 비교', ru: 'PriceAI — сравнение цен на ИИ-подписки' },
+    desc: {
+      zh: 'AI 订阅与 API 比价雷达：把官方订阅地区价、卡网订阅、官方 API 与中转 API 放在同一入口，比较有货最低价、来源、库存与更新时间；平台本身不卖货、不收款。',
+      en: 'An AI subscription and API price radar: official regional prices, card-shop subscriptions, official APIs and relay APIs in one place, comparing the lowest in-stock price, source, stock and last update. PriceAI itself does not sell or collect payment.',
+      ja: 'AI サブスクと API の価格比較レーダー。公式の地域価格、カードサイトのサブスク、公式 API、中継 API を 1 か所にまとめ、在庫ありの最安値・出所・在庫・更新日時を比較できます（当サイトは販売も決済もしません）。',
+      ko: 'AI 구독 및 API 가격 비교 레이더. 공식 지역 가격, 카드샵 구독, 공식 API, 중계 API를 한곳에 모아 재고 있는 최저가와 출처, 재고, 갱신 시각을 비교합니다(사이트는 판매·결제를 하지 않습니다).',
+      ru: 'Радар цен на подписки и API ИИ: официальные региональные цены, подписки в сторонних магазинах, официальные API и шлюзы-посредники в одном месте — сравнение минимальной цены в наличии, источника, наличия и даты обновления. Сам PriceAI ничего не продаёт и не принимает платежи.',
+    },
+  },
+  {
+    id: 'gifnom', url: 'https://gifnom.com/', host: 'gifnom.com', mark: 'GF', accent: '#d85288', tag: 'tools',
+    name: { zh: 'GifNom X 视频转 GIF', en: 'GifNom — Save GIFs from X', ja: 'GifNom — X 動画を GIF 保存', ko: 'GifNom — X 영상 GIF 저장', ru: 'GifNom — сохранение GIF из X' },
+    desc: {
+      zh: '把公开的 X（Twitter）帖子视频保存为动图 GIF 或 MP4，可在浏览器里裁剪片段、拼接多个镜头，无需注册。',
+      en: 'Save videos from public X (Twitter) posts as animated GIFs or MP4, trim clips and join several scenes in the browser — no sign-up required.',
+      ja: '公開された X（Twitter）投稿の動画をアニメーション GIF や MP4 として保存し、ブラウザ内で切り出しやシーン結合ができます（登録不要）。',
+      ko: '공개된 X(Twitter) 게시물 영상을 애니메이션 GIF 또는 MP4로 저장하고 브라우저에서 구간 자르기와 장면 이어붙이기를 할 수 있습니다(가입 불필요).',
+      ru: 'Сохранение видео из публичных постов X (Twitter) в анимированный GIF или MP4, обрезка фрагментов и склейка сцен в браузере — без регистрации.',
+    },
+  },
+  {
+    id: 'salgr-router', url: 'https://api.ai.salgr.top/', host: 'api.ai.salgr.top', mark: 'AI', accent: '#6d4fe0', tag: 'ai',
+    name: { zh: 'Salgrouter 中转站', en: 'Salgrouter AI Gateway', ja: 'Salgrouter AI ゲートウェイ', ko: 'Salgrouter AI 게이트웨이', ru: 'Salgrouter — AI-шлюз' },
+    desc: {
+      zh: 'OpenAI 兼容的多模型中转站：一个 API Key 调用不同厂商的模型，按 Token 从余额扣费，注册后赠送 $1 额度；需先关注其 Telegram 频道验证。',
+      en: 'OpenAI-compatible multi-model relay: one API key for models from several providers, token-based billing from your balance and a $1 sign-up credit; subscribing to their Telegram channel is required first.',
+      ja: 'OpenAI 互換のマルチモデル中継サービス。1 つの API キーで複数プロバイダーのモデルを呼び出せ、トークン単位で残高から課金され、登録時に $1 のクレジットが付きます（先に Telegram チャンネルの購読が必要）。',
+      ko: 'OpenAI 호환 멀티 모델 중계 서비스. 하나의 API 키로 여러 공급자 모델을 호출하고 토큰 단위로 잔액에서 차감되며 가입 시 $1 크레딧을 제공합니다(먼저 텔레그램 채널 구독 필요).',
+      ru: 'Мультимодельный шлюз, совместимый с OpenAI: один API-ключ для моделей разных провайдеров, списание по токенам с баланса и $1 кредита при регистрации; сначала нужно подписаться на их канал в Telegram.',
+    },
+  },
+  {
+    id: 'linkai-cdn01', url: 'https://token.cdn01.us/', host: 'token.cdn01.us', mark: 'LK', accent: '#0f66e0', tag: 'ai',
+    name: { zh: 'LinkAI 中转站', en: 'LinkAI API Gateway', ja: 'LinkAI API ゲートウェイ', ko: 'LinkAI API 게이트웨이', ru: 'LinkAI — API-шлюз' },
+    desc: {
+      zh: 'LinkAI 的 AI API 网关：OpenAI 兼容接口，一个 Key 调用多种主流模型，支持注册、兑换码与额度计费。',
+      en: 'LinkAI’s AI API gateway: an OpenAI-compatible endpoint where one key reaches many mainstream models, with registration, redemption codes and credit-based billing.',
+      ja: 'LinkAI の AI API ゲートウェイ。OpenAI 互換エンドポイントで 1 つのキーから主要モデルを呼び出せ、登録・引換コード・クレジット課金に対応します。',
+      ko: 'LinkAI AI API 게이트웨이. OpenAI 호환 엔드포인트로 하나의 키에서 주요 모델을 호출하며 가입, 교환 코드, 크레딧 과금을 지원합니다.',
+      ru: 'API-шлюз LinkAI: совместимая с OpenAI точка входа, где один ключ открывает доступ ко многим популярным моделям; есть регистрация, коды активации и оплата кредитами.',
+    },
+  },
+  {
+    id: 'mingzhu-ai', url: 'https://mz.rqez.cn/', host: 'mz.rqez.cn', mark: '明', accent: '#238f88', tag: 'ai',
+    name: { zh: '明珠 Ai 中转站', en: 'Mingzhu AI Gateway', ja: '明珠 AI ゲートウェイ', ko: '밍주 AI 게이트웨이', ru: 'Mingzhu AI — шлюз' },
+    desc: {
+      zh: '明珠 Ai 的 AI API 网关：OpenAI 兼容的中转接口，注册后创建 Key 即可调用站内模型，按额度计费。',
+      en: 'Mingzhu AI’s AI API gateway: an OpenAI-compatible relay where you register, create a key and call the hosted models with credit-based billing.',
+      ja: '明珠 Ai の AI API ゲートウェイ。OpenAI 互換の中継で、登録してキーを作成すれば站内のモデルをクレジット課金で利用できます。',
+      ko: '밍주 AI의 AI API 게이트웨이. OpenAI 호환 중계로 가입 후 키를 만들면 사이트 내 모델을 크레딧 과금으로 사용할 수 있습니다.',
+      ru: 'API-шлюз Mingzhu AI: совместимый с OpenAI посредник — регистрация, создание ключа и работа с размещёнными моделями по кредитам.',
+    },
+  },
+  {
+    id: 'maids-ink', url: 'https://maids.ink/', host: 'maids.ink', mark: '茉', accent: '#d9537a', tag: 'ai',
+    name: { zh: '茉莉 AI 中转站', en: 'Maids (茉莉) AI Gateway', ja: '茉莉 AI ゲートウェイ', ko: '모리(茉莉) AI 게이트웨이', ru: 'Maids (茉莉) — AI-шлюз' },
+    desc: {
+      zh: '茉莉的 AI API 网关：OpenAI 兼容中转，注册后创建 Key 使用，支持签到与兑换码领取额度。',
+      en: 'Maids’ AI API gateway: an OpenAI-compatible relay with registration, API keys and credit via check-ins and redemption codes.',
+      ja: '茉莉の AI API ゲートウェイ。OpenAI 互換の中継で、登録後にキーを作成して利用し、チェックインや引換コードでクレジットを受け取れます。',
+      ko: '茉莉의 AI API 게이트웨이. OpenAI 호환 중계로 가입 후 키를 만들어 사용하고 체크인과 교환 코드로 크레딧을 받을 수 있습니다.',
+      ru: 'AI-шлюз Maids (茉莉): совместимый с OpenAI посредник; после регистрации создаётся ключ, кредиты начисляются за ежедневные отметки и коды активации.',
+    },
+  },
+  {
+    id: 'jarvisai', url: 'https://jarvisai.to/', host: 'jarvisai.to', mark: '贾', accent: '#5a86e8', tag: 'ai',
+    name: { zh: '贾维斯公益站', en: 'Jarvis AI (Public Welfare Relay)', ja: '贾维斯 公益リレー', ko: '자비스 공익 중계', ru: 'Jarvis AI — общественный шлюз' },
+    desc: {
+      zh: '主打 Codex 编程的公益 AI 中转站：OpenAI 兼容（Responses 接口、需流式），每天签到可领约 $300 额度，支持 GPT-6 系列模型。',
+      en: 'A community AI relay focused on Codex: OpenAI-compatible (Responses endpoint, streaming required), around $300 of daily check-in credit and GPT-6 series models.',
+      ja: 'Codex プログラミング向けの公益 AI 中継。OpenAI 互換（Responses エンドポイント、ストリーミング必須）で、毎日のチェックインで約 $300 分のクレジットが得られ、GPT-6 系モデルに対応します。',
+      ko: 'Codex 프로그래밍 중심의 공익 AI 중계. OpenAI 호환(Responses 엔드포인트, 스트리밍 필수)이며 매일 체크인으로 약 $300 크레딧을 받고 GPT-6 계열 모델을 사용할 수 있습니다.',
+      ru: 'Общественный AI-шлюз для работы с Codex: совместим с OpenAI (endpoint Responses, обязателен стриминг), ежедневная отметка даёт около $300 кредита, доступны модели серии GPT-6.',
+    },
+  },
+  {
+    id: 'keyruo', url: 'https://keyruo.com/', host: 'keyruo.com', mark: 'KR', accent: '#18864a', tag: 'ai',
+    name: { zh: 'KEY RUO 公益站', en: 'KEY RUO Community Relay', ja: 'KEY RUO 公益リレー', ko: 'KEY RUO 공익 중계', ru: 'KEY RUO — общественный шлюз' },
+    desc: {
+      zh: 'KEY RUO 公益 AI 中转站：OpenAI 与 Anthropic 双协议兼容，支持 Linux.do 账号登录，注册送额度、每日签到，并提供 GPT 与 Claude 系列模型。',
+      en: 'KEY RUO’s community AI relay: compatible with both OpenAI and Anthropic protocols, Linux.do login, sign-up credit and daily check-ins, serving GPT and Claude series models.',
+      ja: 'KEY RUO の公益 AI 中継サービス。OpenAI と Anthropic の両プロトコルに対応し、Linux.do アカウントでログイン、登録クレジットと毎日のチェックインがあり、GPT と Claude 系モデルを提供します。',
+      ko: 'KEY RUO 공익 AI 중계. OpenAI와 Anthropic 프로토콜을 모두 지원하고 Linux.do 계정 로그인, 가입 크레딧과 매일 체크인을 제공하며 GPT와 Claude 계열 모델을 서비스합니다.',
+      ru: 'Общественный AI-шлюз KEY RUO: поддерживает протоколы OpenAI и Anthropic, вход через Linux.do, кредиты за регистрацию и ежедневные отметки, модели серий GPT и Claude.',
+    },
+  },
+  {
+    id: 'openminds', url: 'https://openminds.one/', host: 'openminds.one', mark: 'OM', accent: '#6d4fe0', tag: 'ai',
+    name: { zh: 'OpenMinds 公益站', en: 'OpenMinds Community Relay', ja: 'OpenMinds 公益リレー', ko: 'OpenMinds 공익 중계', ru: 'OpenMinds — общественный шлюз' },
+    desc: {
+      zh: 'OpenMinds 公益 AI 中转站：一个 Key 调用多个已接入的 AI 模型，OpenAI 兼容，适合 Codex CLI / Claude Code 等编程客户端，每天可领免费额度。',
+      en: 'OpenMinds’ community AI relay: one API key for all connected AI models, OpenAI-compatible, aimed at coding clients such as Codex CLI and Claude Code, with free credit to claim every day.',
+      ja: 'OpenMinds の公益 AI 中継サービス。1 つのキーで接続済みの AI モデルをまとめて利用でき、OpenAI 互換で Codex CLI や Claude Code などのコーディング向けクライアントに適しています。毎日無料クレジットを受け取れます。',
+      ko: 'OpenMinds 공익 AI 중계. 하나의 키로 연결된 여러 AI 모델을 사용하는 OpenAI 호환 서비스로 Codex CLI, Claude Code 같은 코딩 클라이언트에 적합하며 매일 무료 크레딧을 받을 수 있습니다.',
+      ru: 'Общественный AI-шлюз OpenMinds: один ключ для всех подключённых моделей, совместим с OpenAI, рассчитан на клиенты разработчика вроде Codex CLI и Claude Code; бесплатные кредиты можно получать ежедневно.',
+    },
+  },
+  {
+    id: 'groq', url: 'https://groq.com/', host: 'groq.com', mark: 'GQ', accent: '#d43f2c', tag: 'ai',
+    name: { zh: 'Groq 官方推理云', en: 'Groq Official Inference Cloud', ja: 'Groq 公式推論クラウド', ko: 'Groq 공식 추론 클라우드', ru: 'Groq — официальное облако инференса' },
+    desc: {
+      zh: '官方 AI 推理云：自研 LPU 提供极低延迟的大模型推理，OpenAI 兼容 API，适合实时对话、语音与 Agent 应用。',
+      en: 'The official AI inference cloud: the LPU architecture delivers very low-latency LLM inference through an OpenAI-compatible API, suited to real-time chat, voice and agent apps.',
+      ja: '公式の AI 推論クラウド。独自の LPU により超低遅延な LLM 推論を提供し、OpenAI 互換 API でリアルタイム対話・音声・エージェントに適しています。',
+      ko: '공식 AI 추론 클라우드. 자체 LPU로 초저지연 LLM 추론을 제공하며 OpenAI 호환 API로 실시간 대화, 음성, 에이전트에 적합합니다.',
+      ru: 'Официальное облако инференса: архитектура LPU обеспечивает очень низкую задержку вывода LLM через API, совместимый с OpenAI; подходит для чатов реального времени, голоса и агентов.',
+    },
+  },
+  {
+    id: 'sanyue-imghub', url: 'https://img.luvz.top/', host: 'img.luvz.top', mark: '图', accent: '#2f5fd0', tag: 'tools',
+    name: { zh: 'Sanyue ImgHub 图床', en: 'Sanyue ImgHub', ja: 'Sanyue ImgHub 画像ホスト', ko: 'Sanyue ImgHub 이미지 호스팅', ru: 'Sanyue ImgHub — хостинг картинок' },
+    desc: {
+      zh: '本站首页「图床」按钮指向的图床服务：上传图片或文件后获得直链，用于博客、文档和站内配图。',
+      en: 'The image host behind the homepage “image host” button: upload pictures or files to get direct links for blogs, docs and tool pages.',
+      ja: 'トップページの「画像ホスト」ボタンの遷移先となる画像ホスティング。画像やファイルをアップロードして、ブログ・ドキュメント・当サイトの画像に使える直リンクを取得できます。',
+      ko: '홈페이지의 “이미지 호스팅” 버튼이 가리키는 이미지 호스트. 이미지나 파일을 업로드해 블로그, 문서, 사이트 이미지에 쓸 직접 링크를 얻습니다.',
+      ru: 'Хостинг изображений, на который ведёт кнопка «图床» на главной: загрузите картинку или файл и получите прямую ссылку для блога, документации и картинок на сайте.',
+    },
+  },
+  {
+    id: 'efur-openlist', url: 'https://res.efur.top/', host: 'res.efur.top', mark: '仓', accent: '#7a5d2e', tag: 'resources',
+    name: { zh: '未来的小小仓库', en: 'Future Little Repository', ja: '未来の小さな倉庫', ko: '미래의 작은 창고', ru: 'Маленький склад будущего' },
+    desc: {
+      zh: '基于 OpenList 搭建的个人资源索引站（「未来的小小仓库」）：在线浏览网盘与挂载目录里的文件并直接下载，带建站时长统计与深浅色主题。',
+      en: 'A personal file index built on OpenList (“Future Little Repository”): browse and download files from mounted storage online, with an uptime counter and light/dark themes.',
+      ja: 'OpenList で構築された個人用ファイルインデックス（「未来の小さな倉庫」）。マウントしたストレージ内のファイルをオンラインで閲覧・ダウンロードでき、稼働時間の表示とライト/ダークテーマを備えます。',
+      ko: 'OpenList로 만든 개인 파일 인덱스(‘미래의 작은 창고’). 마운트한 저장소의 파일을 온라인에서 둘러보고 내려받을 수 있으며 개설 경과 시간과 라이트/다크 테마를 제공합니다.',
+      ru: 'Личный файловый индекс на базе OpenList («Маленький склад будущего»): просмотр и скачивание файлов из подключённых хранилищ онлайн, со счётчиком времени работы и светлой/тёмной темой.',
     },
   },
 ];
