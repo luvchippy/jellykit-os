@@ -36,7 +36,7 @@ export function localeHref(locale: string, path: string): string {
 }
 
 const en = {
-  brand: 'Jellykit',
+  brand: 'Luv\'s Hub',
   search: { placeholder: 'Search tools and categories…', empty: 'No tools match that query.', title: 'Search', recent: 'Recent', recentSearches: 'Recent searches', recentTools: 'Recent tools', categories: 'Categories', tools: 'Tools', suggested: 'Popular tools', hintMove: 'Navigate', hintOpen: 'Open', hintClose: 'Close', noRecent: 'No recent searches yet.', clear: 'Clear', close: 'Close search' },
   localBadge: 'Local',
   localeSwitch: 'English',
@@ -123,15 +123,15 @@ const en = {
     howItWorks: 'How it works',
     faqTitle: 'Frequently asked questions',
     faq: [
-      ['What is Jellykit OS?', 'Jellykit OS is a free, open-source collection of 551 browser tools for images, PDFs, data, code, text and files. Every tool runs inside your browser tab — nothing is uploaded.'],
+      ['What is Luv\'s Hub?', 'Luv\'s Hub is a free, open-source collection of 551 browser tools for images, PDFs, data, code, text and files. Every tool runs inside your browser tab — nothing is uploaded.'],
       ['Is it really free?', 'Yes. No paid plan, no account, no watermark. The project is open source under the MIT licence and is kept alive by contributors.'],
       ['Are my files uploaded to a server?', 'No. Files are read with the browser File API and processed on your own device with Canvas, WebAssembly and Web Workers. Results are saved straight back to you.'],
       ['Why does it say 0 uploads?', 'Because there is no backend. The only thing stored on your device is your preferences (theme, language, recent tools) in localStorage.'],
       ['I need a tool that is not here. What can I do?', 'Open an issue or a pull request on the author’s GitHub repository — new tools and fixes from the community are very welcome. You can also suggest a tool through the repo’s Issues tab.'],
       ['Can I use it offline?', 'Yes. Once a page has loaded, it keeps working without a connection thanks to a service worker.'],
     ],
-    aboutTitle: 'About Jellykit OS',
-    aboutBody1: 'Jellykit OS gathers hundreds of small everyday tools into one calm, private place. Everything runs in your browser, so private photos, contracts and spreadsheets never have to leave your device.',
+    aboutTitle: 'About Luv\'s Hub',
+    aboutBody1: 'Luv\'s Hub gathers hundreds of small everyday tools into one calm, private place. Everything runs in your browser, so private photos, contracts and spreadsheets never have to leave your device.',
     aboutBody2: 'It is open source, and it is meant to be built together. Users from every country and every profession are welcome to get in touch, suggest tools and help make the project better.',
     aboutCta: 'Join on GitHub',
     imageHost: 'Image hosting',
@@ -141,7 +141,7 @@ const en = {
   },
   nav: { home: 'Home', recent: 'Recent', favorites: 'Favorites', tools: 'Tools', menu: 'Menu', expand: 'Show tools in', collapse: 'Hide tools in', allOf: 'All {cat} tools', about: 'About' },
   hero: {
-    eyebrow: 'Jellykit OS · running in your browser',
+    eyebrow: 'Luv\'s Hub · running in your browser',
     title1: 'Everything you need.',
     title2: 'Right in your browser.',
     sub: '551 free tools for images, PDFs, data, code and files. Everything is processed on your device - your files never leave it. No sign-up, no install.',
@@ -212,7 +212,7 @@ const en = {
 
 
 const ja: Messages = {
-  brand: 'Jellykit',
+  brand: 'Luv\'s Hub',
   search: { placeholder: 'ツールやカテゴリを検索…', empty: '一致するツールがありません。', title: '検索', recent: '最近', recentSearches: '最近の検索', recentTools: '最近使ったツール', categories: 'カテゴリ', tools: 'ツール', suggested: '人気のツール', hintMove: '移動', hintOpen: '開く', hintClose: '閉じる', noRecent: '最近の検索はまだありません。', clear: 'クリア', close: '検索を閉じる' },
   localBadge: 'ローカル',
   localeSwitch: '日本語',
@@ -296,15 +296,15 @@ const ja: Messages = {
     howItWorks: '仕組み',
     faqTitle: 'よくある質問',
     faq: [
-      ['Jellykit OS とは？', 'Jellykit OS は画像・PDF・データ・コード・テキスト・ファイル向けの無料オープンソースツール集（551 個）です。すべてブラウザのタブ内で動作し、何もアップロードしません。'],
+      ['Luv\'s Hub とは？', 'Luv\'s Hub は画像・PDF・データ・コード・テキスト・ファイル向けの無料オープンソースツール集（551 個）です。すべてブラウザのタブ内で動作し、何もアップロードしません。'],
       ['本当に無料ですか？', 'はい。有料プラン・アカウント・透かしはありません。MIT ライセンスのオープンソースで、コミュニティの貢献で支えられています。'],
       ['ファイルはサーバーにアップロードされますか？', 'いいえ。ブラウザの File API で読み込み、Canvas・WebAssembly・Web Workers で端末内処理し、結果をそのまま返します。'],
       ['なぜ 0 アップロードなのですか？', 'バックエンドが無いからです。端末に残るのは設定（テーマ・言語・最近使ったツール）だけです。'],
       ['使いたいツールが見つからないときは？', '作者の GitHub リポジトリで Issue や Pull Request を作成してください。コミュニティからの新ツールや修正を歓迎します。'],
       ['オフラインで使えますか？', 'はい。一度読み込めば、Service Worker によりオフラインでも動作します。'],
     ],
-    aboutTitle: 'Jellykit OS について',
-    aboutBody1: 'Jellykit OS は数百の日常ツールを、静かでプライベートな場所にまとめました。処理はすべてブラウザ内で行われるので、写真や契約書、表計算が端末の外に出ることはありません。',
+    aboutTitle: 'Luv\'s Hub について',
+    aboutBody1: 'Luv\'s Hub は数百の日常ツールを、静かでプライベートな場所にまとめました。処理はすべてブラウザ内で行われるので、写真や契約書、表計算が端末の外に出ることはありません。',
     aboutBody2: 'このプロジェクトはオープンソースで、みんなで育てていくものです。どこの国・どんな職業の方も、連絡やツールの提案、プロジェクトへの参加を歓迎します。',
     aboutCta: 'GitHub に参加',
     imageHost: '画像ホスト',
@@ -314,7 +314,7 @@ const ja: Messages = {
   },
   nav: { home: 'ホーム', recent: '最近', favorites: 'お気に入り', tools: 'ツール', menu: 'メニュー', expand: 'ツールを表示', collapse: 'ツールを隠す', allOf: '{cat}のツールをすべて表示', about: '紹介' },
   hero: {
-    eyebrow: 'Jellykit OS · ブラウザで動作',
+    eyebrow: 'Luv\'s Hub · ブラウザで動作',
     title1: '必要なものは、すべて。',
     title2: 'ブラウザの中で。',
     sub: '画像・PDF・データ・コード・ファイルのための無料ツール 551 個。処理はすべて端末上で行われ、ファイルは外部に出ません。登録もインストールも不要です。',
@@ -384,7 +384,7 @@ const ja: Messages = {
 };
 
 const ko: Messages = {
-  brand: 'Jellykit',
+  brand: 'Luv\'s Hub',
   search: { placeholder: '도구와 카테고리 검색…', empty: '일치하는 도구가 없습니다.', title: '검색', recent: '최근', recentSearches: '최근 검색', recentTools: '최근 사용 도구', categories: '카테고리', tools: '도구', suggested: '인기 도구', hintMove: '이동', hintOpen: '열기', hintClose: '닫기', noRecent: '최근 검색이 없습니다.', clear: '지우기', close: '검색 닫기' },
   localBadge: '로컬',
   localeSwitch: '한국어',
@@ -468,15 +468,15 @@ const ko: Messages = {
     howItWorks: '작동 방식',
     faqTitle: '자주 묻는 질문',
     faq: [
-      ['Jellykit OS는 무엇인가요?', 'Jellykit OS는 이미지, PDF, 데이터, 코드, 텍스트, 파일을 위한 551개의 무료 오픈소스 브라우저 도구 모음입니다. 모든 도구는 브라우저 탭 안에서 실행되며 아무것도 업로드하지 않습니다.'],
+      ['Luv\'s Hub는 무엇인가요?', 'Luv\'s Hub는 이미지, PDF, 데이터, 코드, 텍스트, 파일을 위한 551개의 무료 오픈소스 브라우저 도구 모음입니다. 모든 도구는 브라우저 탭 안에서 실행되며 아무것도 업로드하지 않습니다.'],
       ['정말 무료인가요?', '네. 유료 요금제, 계정, 워터마크가 없습니다. MIT 라이선스 오픈소스이며 커뮤니티의 기여로 유지됩니다.'],
       ['파일이 서버에 업로드되나요?', '아니요. 브라우저 File API로 읽고 Canvas, WebAssembly, Web Workers로 기기에서 처리합니다.'],
       ['왜 0 업로드인가요?', '백엔드가 없기 때문입니다. 기기에 남는 것은 설정(테마, 언어, 최근 도구)뿐입니다.'],
       ['원하는 도구가 없으면 어떻게 하나요?', '작성자의 GitHub 저장소에 Issue나 Pull Request를 올려 주세요. 커뮤니티의 새 도구와 수정을 환영합니다.'],
       ['오프라인으로 쓸 수 있나요?', '네. 한 번 열면 Service Worker 덕분에 오프라인에서도 동작합니다.'],
     ],
-    aboutTitle: 'Jellykit OS 소개',
-    aboutBody1: 'Jellykit OS는 수백 개의 일상 도구를 조용하고 사적인 한곳에 모았습니다. 모든 처리가 브라우저에서 이루어져 사진, 계약서, 스프레드시트가 기기를 떠나지 않습니다.',
+    aboutTitle: 'Luv\'s Hub 소개',
+    aboutBody1: 'Luv\'s Hub는 수백 개의 일상 도구를 조용하고 사적인 한곳에 모았습니다. 모든 처리가 브라우저에서 이루어져 사진, 계약서, 스프레드시트가 기기를 떠나지 않습니다.',
     aboutBody2: '이 프로젝트는 오픈소스이며 함께 키워 가는 것이 목표입니다. 어느 나라, 어떤 직업이든 연락하고 도구를 제안하며 프로젝트에 참여해 주세요.',
     aboutCta: 'GitHub에서 참여',
     imageHost: '이미지 호스팅',
@@ -486,7 +486,7 @@ const ko: Messages = {
   },
   nav: { home: '홈', recent: '최근', favorites: '즐겨찾기', tools: '도구', menu: '메뉴', expand: '도구 펼치기', collapse: '도구 접기', allOf: '{cat} 도구 전체 보기', about: '소개' },
   hero: {
-    eyebrow: 'Jellykit OS · 브라우저에서 실행',
+    eyebrow: 'Luv\'s Hub · 브라우저에서 실행',
     title1: '필요한 모든 것.',
     title2: '브라우저 안에서.',
     sub: '이미지, PDF, 데이터, 코드, 파일을 위한 무료 도구 551개. 모든 처리는 기기에서 이루어지고 파일은 외부로 나가지 않습니다. 가입도 설치도 필요 없습니다.',
@@ -556,7 +556,7 @@ const ko: Messages = {
 };
 
 const ru: Messages = {
-  brand: 'Jellykit',
+  brand: 'Luv\'s Hub',
   search: { placeholder: 'Поиск инструментов и категорий…', empty: 'Ничего не найдено.', title: 'Поиск', recent: 'Недавние', recentSearches: 'Недавние запросы', recentTools: 'Недавние инструменты', categories: 'Категории', tools: 'Инструменты', suggested: 'Популярные инструменты', hintMove: 'Перемещение', hintOpen: 'Открыть', hintClose: 'Закрыть', noRecent: 'Недавних запросов пока нет.', clear: 'Очистить', close: 'Закрыть поиск' },
   localBadge: 'Локально',
   localeSwitch: 'Русский',
@@ -640,15 +640,15 @@ const ru: Messages = {
     howItWorks: 'Как это работает',
     faqTitle: 'Частые вопросы',
     faq: [
-      ['Что такое Jellykit OS?', 'Jellykit OS — бесплатный открытый набор из 551 браузерных инструментов для изображений, PDF, данных, кода, текста и файлов. Все инструменты работают во вкладке браузера и ничего не загружают.'],
+      ['Что такое Luv\'s Hub?', 'Luv\'s Hub — бесплатный открытый набор из 551 браузерных инструментов для изображений, PDF, данных, кода, текста и файлов. Все инструменты работают во вкладке браузера и ничего не загружают.'],
       ['Это действительно бесплатно?', 'Да. Нет платных тарифов, аккаунтов и водяных знаков. Проект открыт по лицензии MIT и живёт за счёт вклада сообщества.'],
       ['Мои файлы загружаются на сервер?', 'Нет. Файлы читаются через File API и обрабатываются на вашем устройстве с помощью Canvas, WebAssembly и Web Workers.'],
       ['Почему указано 0 загрузок?', 'Потому что бэкенда нет. На устройстве хранятся только настройки (тема, язык, недавние инструменты).'],
       ['Мне нужен инструмент, которого здесь нет. Что делать?', 'Создайте issue или pull request в репозитории автора на GitHub — новым инструментам и исправлениям из сообщества мы очень рады.'],
       ['Можно ли использовать офлайн?', 'Да. После первой загрузки страница продолжает работать без соединения благодаря Service Worker.'],
     ],
-    aboutTitle: 'О Jellykit OS',
-    aboutBody1: 'Jellykit OS собирает сотни небольших повседневных инструментов в одном спокойном и приватном месте. Всё работает в браузере, поэтому личные фото, договоры и таблицы не покидают устройство.',
+    aboutTitle: 'О Luv\'s Hub',
+    aboutBody1: 'Luv\'s Hub собирает сотни небольших повседневных инструментов в одном спокойном и приватном месте. Всё работает в браузере, поэтому личные фото, договоры и таблицы не покидают устройство.',
     aboutBody2: 'Проект открытый, и мы строим его вместе. Пользователи из любой страны и любой профессии могут связаться, предложить инструменты и помочь сделать проект лучше.',
     aboutCta: 'Присоединиться на GitHub',
     imageHost: 'Хостинг изображений',
@@ -658,7 +658,7 @@ const ru: Messages = {
   },
   nav: { home: 'Главная', recent: 'Недавние', favorites: 'Избранное', tools: 'Инструменты', menu: 'Меню', expand: 'Показать инструменты', collapse: 'Скрыть инструменты', allOf: 'Все инструменты: {cat}', about: 'О проекте' },
   hero: {
-    eyebrow: 'Jellykit OS · работает в браузере',
+    eyebrow: 'Luv\'s Hub · работает в браузере',
     title1: 'Всё, что нужно.',
     title2: 'Прямо в браузере.',
     sub: '551 бесплатных инструментов для изображений, PDF, данных, кода и файлов. Всё обрабатывается на вашем устройстве, файлы никуда не отправляются. Без регистрации и установки.',
@@ -730,7 +730,7 @@ const ru: Messages = {
 export type Messages = typeof en;
 
 const zh: Messages = {
-  brand: 'Jellykit',
+  brand: 'Luv\'s Hub',
   search: { placeholder: '搜索工具、分类…', empty: '没有匹配的工具。', title: '搜索', recent: '最近', recentSearches: '最近搜索', recentTools: '最近使用工具', categories: '分类', tools: '工具', suggested: '热门工具', hintMove: '切换', hintOpen: '打开', hintClose: '关闭', noRecent: '暂无最近搜索。', clear: '清空', close: '关闭搜索' },
   localBadge: '本地',
   localeSwitch: '简体中文',
@@ -813,15 +813,15 @@ const zh: Messages = {
     howItWorks: '它如何工作',
     faqTitle: '常见问题',
     faq: [
-      ['Jellykit OS 是什么？', 'Jellykit OS 是一个免费开源的浏览器工具合集，包含 551 个图片、PDF、数据、代码、文本和文件工具。所有工具都在浏览器标签页内运行，不上传任何内容。'],
+      ['Luv\'s Hub 是什么？', 'Luv\'s Hub 是一个免费开源的浏览器工具合集，包含 551 个图片、PDF、数据、代码、文本和文件工具。所有工具都在浏览器标签页内运行，不上传任何内容。'],
       ['真的免费吗？', '是的。没有付费套餐、没有账号、没有水印。项目以 MIT 协议开源，靠社区贡献持续维护。'],
       ['我的文件会上传到服务器吗？', '不会。文件由浏览器 File API 读取，在设备上用 Canvas、WebAssembly 和 Web Workers 处理，结果直接保存回你手里。'],
       ['为什么写着 0 上传？', '因为没有后端。设备上唯一保存的是你的偏好（主题、语言、最近使用）在 localStorage 里。'],
       ['我还需要某些工具，但在这网站找不到，怎么办？', '可以去作者的 GitHub 仓库提 Issue 或 Pull Request——社区贡献的新工具和修复都非常欢迎。也可以在仓库的 Issues 页提出建议。'],
       ['可以离线使用吗？', '可以。页面加载一次后，借助 Service Worker，断网也能继续用。'],
     ],
-    aboutTitle: '关于 Jellykit OS',
-    aboutBody1: 'Jellykit OS 把数百个日常小工具安静地集中到一个私密的地方。所有处理都在你的浏览器里完成，私人照片、合同和表格不必离开你的设备。',
+    aboutTitle: '关于 Luv\'s Hub',
+    aboutBody1: 'Luv\'s Hub 把数百个日常小工具安静地集中到一个私密的地方。所有处理都在你的浏览器里完成，私人照片、合同和表格不必离开你的设备。',
     aboutBody2: '这个项目是开源的，也欢迎大家一起建设。无论身在哪个国家、从事哪一种职业，都欢迎联系我、推荐工具、一起把项目做得更好。',
     aboutCta: '在 GitHub 参与',
     imageHost: '图床',
@@ -831,7 +831,7 @@ const zh: Messages = {
   },
   nav: { home: '首页', recent: '最近', favorites: '收藏', tools: '工具', menu: '菜单', expand: '展开工具', collapse: '收起工具', allOf: '全部{cat}工具', about: '关于' },
   hero: {
-    eyebrow: 'Jellykit OS · 在浏览器中运行',
+    eyebrow: 'Luv\'s Hub · 在浏览器中运行',
     title1: '你需要的一切。',
     title2: '就在你的浏览器。',
     sub: '551 个免费工具，覆盖图片、PDF、数据、代码与文件。全部在本地处理，文件永不离开设备。无需注册，无需安装。',

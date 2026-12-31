@@ -1,7 +1,7 @@
 {
-  "name": "jellykit-os",
-  "short_name": "jellykit-os",
-  "description": "548 browser tools, everything processed locally.",
+  "name": "Luv's Hub",
+  "short_name": "Luv's Hub",
+  "description": "552 browser tools, everything processed locally.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f4f7fe",

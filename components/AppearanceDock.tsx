@@ -7,11 +7,11 @@ import { Icon } from './icons';
 export type SkinId = 'default' | 'glass';
 
 const COPY: Record<string, Record<string, string>> = {
-  zh: { theme: '切换深浅色', skin: '个性化', title: '个性化', current: '当前风格', def: '默认', defDesc: '暖灰纸张 + 蓝色主色，经典 Jellykit 风格。', glass: '液态玻璃', glassDesc: '仿照 Apple 液态玻璃：半透明卡片、柔和折射与高光；深色模式带霓虹光晕。', close: '关闭' },
-  en: { theme: 'Toggle light / dark', skin: 'Personalize', title: 'Personalize', current: 'Current style', def: 'Default', defDesc: 'Warm paper and blue accent — the classic Jellykit look.', glass: 'Liquid Glass', glassDesc: 'Apple-inspired liquid glass: translucent cards, soft refraction and highlights; a neon aurora in dark mode.', close: 'Close' },
-  ja: { theme: 'ライト / ダークを切り替え', skin: 'パーソナライズ', title: 'パーソナライズ', current: '現在のスタイル', def: 'デフォルト', defDesc: '温かみのある紙色とブルーのアクセント。従来の Jellykit スタイル。', glass: 'リキッドガラス', glassDesc: 'Apple 風のリキッドガラス：半透明のカード、やわらかな屈折とハイライト。ダークモードはネオンのオーロラ。', close: '閉じる' },
-  ko: { theme: '라이트 / 다크 전환', skin: '개인화', title: '개인화', current: '현재 스타일', def: '기본', defDesc: '따뜻한 종이색과 파랑 포인트의 클래식 Jellykit 스타일.', glass: '리퀴드 글래스', glassDesc: 'Apple 스타일 리퀴드 글래스: 반투명 카드와 부드러운 굴절·하이라이트, 다크 모드에서는 네온 오로라.', close: '닫기' },
-  ru: { theme: 'Переключить светлую / тёмную тему', skin: 'Персонализация', title: 'Персонализация', current: 'Текущий стиль', def: 'По умолчанию', defDesc: 'Тёплая бумага и синий акцент — классический стиль Jellykit.', glass: 'Жидкое стекло', glassDesc: 'Стиль Liquid Glass в духе Apple: полупрозрачные карточки, мягкое преломление и блики; в тёмной теме — неоновая аврора.', close: 'Закрыть' },
+  zh: { theme: '切换深浅色', skin: '个性化', title: '个性化', current: '当前风格', def: '默认', defDesc: '暖灰纸张 + 蓝色主色，经典 Luv\'s Hub 风格。', glass: '液态玻璃', glassDesc: '仿照 Apple 液态玻璃：半透明卡片、柔和折射与高光；深色模式带霓虹光晕。', close: '关闭' },
+  en: { theme: 'Toggle light / dark', skin: 'Personalize', title: 'Personalize', current: 'Current style', def: 'Default', defDesc: 'Warm paper and blue accent — the classic Luv\'s Hub look.', glass: 'Liquid Glass', glassDesc: 'Apple-inspired liquid glass: translucent cards, soft refraction and highlights; a neon aurora in dark mode.', close: 'Close' },
+  ja: { theme: 'ライト / ダークを切り替え', skin: 'パーソナライズ', title: 'パーソナライズ', current: '現在のスタイル', def: 'デフォルト', defDesc: '温かみのある紙色とブルーのアクセント。従来の Luv\'s Hub スタイル。', glass: 'リキッドガラス', glassDesc: 'Apple 風のリキッドガラス：半透明のカード、やわらかな屈折とハイライト。ダークモードはネオンのオーロラ。', close: '閉じる' },
+  ko: { theme: '라이트 / 다크 전환', skin: '개인화', title: '개인화', current: '현재 스타일', def: '기본', defDesc: '따뜻한 종이색과 파랑 포인트의 클래식 Luv\'s Hub 스타일.', glass: '리퀴드 글래스', glassDesc: 'Apple 스타일 리퀴드 글래스: 반투명 카드와 부드러운 굴절·하이라이트, 다크 모드에서는 네온 오로라.', close: '닫기' },
+  ru: { theme: 'Переключить светлую / тёмную тему', skin: 'Персонализация', title: 'Персонализация', current: 'Текущий стиль', def: 'По умолчанию', defDesc: 'Тёплая бумага и синий акцент — классический стиль Luv\'s Hub.', glass: 'Жидкое стекло', glassDesc: 'Стиль Liquid Glass в духе Apple: полупрозрачные карточки, мягкое преломление и блики; в тёмной теме — неоновая аврора.', close: 'Закрыть' },
 };
 
 /** Topbar control: opens the skin picker (default / liquid glass). */

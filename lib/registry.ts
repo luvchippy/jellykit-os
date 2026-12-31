@@ -207,7 +207,7 @@ export const TOOLS: Tool[] = [
   t("http-headers-reference", "developer", "HTTP Headers Reference", "HTTP 头参考", "What every common request and response header does.", "常见请求头和响应头的作用。"),
   t("http-status", "developer", "HTTP Status Codes", "HTTP 状态码", "Every status code with meaning and usage.", "所有状态码的含义和用法。"),
   t("httpie-generator", "developer", "HTTPie Command Generator", "HTTPie 命令生成器", "HTTPie commands for any request.", "为任意请求生成 HTTPie 命令。"),
-  t("hot-platform-parser", "media", "Hot Platform Link Parser", "主流热门平台解析", "Parse share links and text from Douyin, Xiaohongshu, Bilibili, Kuaishou, Weibo, TikTok, YouTube and more. Link detection, tracking cleanup and direct no-watermark downloads run through the Jellykit Cloudflare Worker.", "解析抖音、小红书、哔哩哔哩、快手、微博、TikTok、YouTube 等主流平台的分享链接与文本，清理跟踪参数；直链无水印下载通过 Jellykit 的 Cloudflare Worker 服务端完成。"),
+  t("hot-platform-parser", "media", "Hot Platform Link Parser", "主流热门平台解析", "Parse share links and text from Douyin, Xiaohongshu, Bilibili, Kuaishou, Weibo, TikTok, YouTube and more. Link detection, tracking cleanup and direct no-watermark downloads run through the Luv\'s Hub Cloudflare Worker; X/Twitter videos and NetEase Cloud Music can also be handed to public Telegram bots.", "解析抖音、小红书、哔哩哔哩、快手、微博、TikTok、YouTube 等主流平台的分享链接与文本，清理跟踪参数；直链无水印下载通过 Luv\'s Hub 的 Cloudflare Worker 服务端完成，X（推特）视频与网易云音乐还可一键转交公开的 Telegram 机器人解析。"),
   t("hue-shift", "images", "Hue Shift", "色相偏移", "Rotate every color around the color wheel.", "让所有颜色沿色轮旋转。"),
   t("image-border", "images", "Add Border & Frame", "添加边框和相框", "Borders, padding, shadows and a background around photos.", "为照片添加边框、留白、阴影和背景。"),
   t("image-color-blindness", "images", "Color Blindness Check (Image)", "色盲模拟（图片）", "Preview a screenshot or chart under four types of color blindness.", "预览截图或图表在四种色盲下的效果。"),
@@ -567,8 +567,8 @@ export const TOOLS: Tool[] = [
   t("youtube-banner-image", "social", "YouTube Banner (2560×1440)", "YouTube 横幅（2560×1440）", "Channel art with the TV/desktop/mobile safe area.", "带电视/电脑/手机安全区域的频道横幅。"),
   t("youtube-thumbnail-image", "social", "YouTube Thumbnail (1280×720)", "YouTube 缩略图（1280×720）", "Bold thumbnails with big readable text.", "文字醒目易读的缩略图。"),
   t("zip-browser", "files", "Archive Browser", "压缩包浏览", "Look inside ZIP files without extracting.", "无需解压即可查看 ZIP 内容。"),
-  t("zip-create", "files", "ZIP Creator", "ZIP 压缩", "Bundle files and folders into a ZIP.", "把文件和文件夹打包成 ZIP。"),
-  t("zip-tool", "files", "ZIP Extractor", "ZIP 解压", "Browse a ZIP and extract selected files.", "浏览 ZIP 并提取选中的文件。"),
+  t("zip-create", "files", "Archive Creator", "压缩打包", "Create ZIP, 7Z, TAR, TAR.GZ or GZ archives from files and folders by drag and drop.", "拖拽文件或文件夹，创建 ZIP、7Z、TAR、TAR.GZ、GZ 压缩包。"),
+  t("zip-tool", "files", "Archive Extractor", "压缩包解压预览", "Open ZIP, 7Z, RAR, TAR, GZ and more, list every file, preview images, PDFs, media, code and text online, and extract selected files.", "打开 ZIP、7Z、RAR、TAR、GZ 等压缩包，列出全部文件，在线预览图片、PDF、音视频、代码与文本，并提取选中的文件。"),
 ];
 
 export const TOOL_MAP: Map<string, Tool> = new Map(TOOLS.map((tool) => [tool.id, tool]));
