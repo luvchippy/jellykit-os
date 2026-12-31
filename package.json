@@ -28,6 +28,7 @@
     "@tailwindcss/postcss": "^4.3.5",
     "@uiw/codemirror-theme-github": "^4.25.15",
     "@uiw/react-codemirror": "^4.25.15",
+    "7z-wasm": "^1.2.0",
     "diff": "^9.0.0",
     "dompurify": "^3.5.2",
     "exceljs": "^4.4.0",

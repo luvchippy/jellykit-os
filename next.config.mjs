@@ -22,6 +22,16 @@ const nextConfig = {
   reactStrictMode: true,
   webpack(config) {
     config.resolve.alias['blake3-wasm/browser.js'] = path.resolve(process.cwd(), 'toolbox/utils/blake3-shim.ts');
+    // 7z-wasm contains Node-only branches (fs / path / module / crypto / url);
+    // the browser path never touches them, so stub them out for the client bundle.
+    config.resolve.fallback = {
+      ...(config.resolve.fallback ?? {}),
+      module: false,
+      fs: false,
+      path: false,
+      url: false,
+      crypto: false,
+    };
     return config;
   },
 };

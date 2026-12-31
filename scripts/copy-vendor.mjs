@@ -16,6 +16,9 @@ const targets = [
   ['node_modules/@plantuml/core/themes.js', 'public/vendor/plantuml/themes.js'],
   ['node_modules/@plantuml/core/emoji.js', 'public/vendor/plantuml/emoji.js'],
   ['node_modules/@plantuml/core/openiconic.js', 'public/vendor/plantuml/openiconic.js'],
+  // 7-Zip WASM engine (LGPL / unRAR restriction): powers archive creation and
+  // extraction for ZIP, 7Z, TAR, GZIP, TAR.GZ, RAR, XZ, BZIP2 and more.
+  ['node_modules/7z-wasm/7zz.wasm', 'public/vendor/7z/7zz.wasm'],
 ];
 
 for (const [from, to] of targets) {
