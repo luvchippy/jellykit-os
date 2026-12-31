@@ -15,11 +15,24 @@ import { SkinMenu, type SkinId } from './AppearanceDock';
 import { PageDock } from './PageDock';
 import { LocalBadge } from './LocalBadge';
 import { registerServiceWorker } from '@/lib/sw';
+import { NAV_CATEGORIES, NAV_TAG_LABEL, NAV_SITES, navText, type NavTag } from '@/lib/nav-sites';
 
 export const GITHUB_URL = 'https://github.com/luvchippy/jellykit-os';
 
 /** How many tools a sidebar dropdown shows before "see all". */
 const MENU_LIMIT = 6;
+
+/** Footer link of the navigation category submenu. */
+function uiTextNavAll(locale: Locale): string {
+  const map: Record<string, string> = {
+    zh: '全部导航站点',
+    en: 'All navigation sites',
+    ja: 'すべてのナビサイト',
+    ko: '모든 내비게이션 사이트',
+    ru: 'Все сайты навигации',
+  };
+  return map[locale] ?? map.en;
+}
 
 function useCounts() {
   return useMemo(() => {
@@ -177,6 +190,8 @@ export function ShellClient({
               const tools = byCat[cat.id] ?? [];
               const shown = tools.slice(0, MENU_LIMIT);
               const subId = 'side-sub-' + cat.id;
+              const isNav = cat.id === 'navigation';
+              const catCount = isNav ? NAV_SITES.length : (counts[cat.id] ?? 0);
               return (
                 <div className="side-group" key={cat.id} data-cat={cat.id} data-open={open} data-active={catActive === cat.id}>
                   <div className="side-cat">
@@ -190,7 +205,7 @@ export function ShellClient({
                         <Icon name={cat.icon} size={12} strokeWidth={2.6} />
                       </span>
                       <span className="side-cat-name">{categoryName(cat, locale)}</span>
-                      <span className="count">{counts[cat.id] ?? 0}</span>
+                      <span className="count">{catCount}</span>
                     </Link>
                     <button
                       className="side-cat-toggle"
@@ -205,23 +220,38 @@ export function ShellClient({
                   </div>
                   {open && (
                     <div className="side-sub" id={subId}>
-                      {shown.map((tool) => (
-                        <Link
-                          key={tool.id}
-                          className="side-sub-link"
-                          href={base + '/tools/' + tool.id + '/'}
-                          onClick={() => setNavOpen(false)}
-                        >
-                          <i data-cat={cat.id} style={{ background: cat.color }} />
-                          <span>{toolTitle(tool, locale)}</span>
-                        </Link>
-                      ))}
+                      {isNav
+                        ? NAV_CATEGORIES.filter((item) => item.id !== 'all').map((item) => {
+                            const tag = item.id as NavTag;
+                            return (
+                              <Link
+                                key={tag}
+                                className="side-sub-link"
+                                href={base + '/navigation/#cat-' + tag}
+                                onClick={() => setNavOpen(false)}
+                              >
+                                <i style={{ background: item.accent }} />
+                                <span>{navText(NAV_TAG_LABEL[tag], locale)}</span>
+                              </Link>
+                            );
+                          })
+                        : shown.map((tool) => (
+                            <Link
+                              key={tool.id}
+                              className="side-sub-link"
+                              href={base + '/tools/' + tool.id + '/'}
+                              onClick={() => setNavOpen(false)}
+                            >
+                              <i data-cat={cat.id} style={{ background: cat.color }} />
+                              <span>{toolTitle(tool, locale)}</span>
+                            </Link>
+                          ))}
                       <Link
                         className="side-sub-all"
                         href={base + '/' + cat.id + '/'}
                         onClick={() => setNavOpen(false)}
                       >
-                        {t.nav.allOf.replace('{cat}', categoryName(cat, locale))} →
+                        {isNav ? uiTextNavAll(locale) : t.nav.allOf.replace('{cat}', categoryName(cat, locale))} →
                       </Link>
                     </div>
                   )}

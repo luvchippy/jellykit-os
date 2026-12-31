@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '@/components/icons';
 import { CATEGORY_MAP, categoryName, categoryTagline } from '@/lib/categories';
 import { DICT, type Locale } from '@/lib/i18n';
@@ -81,10 +81,43 @@ function matchesQuery(site: (typeof NAV_SITES)[number], query: string): boolean 
  * 学习 / 娱乐) plus the matching website cards. Used both on /navigation/ and on
  * the /tools/useful-sites/ workspace page.
  */
+function filterFromLocation(): NavFilter {
+  if (typeof window === 'undefined') return 'all';
+  try {
+    const hash = window.location.hash.replace(/^#/, '');
+    const fromHash = hash.startsWith('cat-') ? hash.slice(4) : '';
+    const fromQuery = new URLSearchParams(window.location.search).get('tag') || '';
+    const candidate = fromHash || fromQuery;
+    return NAV_CATEGORIES.some((cat) => cat.id === candidate) ? (candidate as NavFilter) : 'all';
+  } catch {
+    return 'all';
+  }
+}
+
 export function UsefulSitesView({ locale, showHero = true }: { locale: Locale; showHero?: boolean }) {
   const c = copyFor(locale);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<NavFilter>('all');
+
+  // The sidebar links straight to a category with /navigation/#cat-<tag>, so the
+  // filter is restored on load and whenever the hash changes (e.g. clicking a
+  // sidebar entry while already on the navigation page).
+  useEffect(() => {
+    const sync = () => setFilter(filterFromLocation());
+    sync();
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, []);
+
+  const chooseFilter = (next: NavFilter) => {
+    setFilter(next);
+    try {
+      const url = new URL(window.location.href);
+      url.hash = next === 'all' ? '' : 'cat-' + next;
+      url.searchParams.delete('tag');
+      window.history.replaceState(null, '', url.toString());
+    } catch { /* history can be restricted */ }
+  };
 
   const tagCounts = useMemo(() => {
     const counts: Record<string, number> = { all: NAV_SITES.length };
@@ -98,7 +131,7 @@ export function UsefulSitesView({ locale, showHero = true }: { locale: Locale; s
   }, [query, filter]);
 
   const filtered = filter !== 'all' || query.trim() !== '';
-  const reset = () => { setQuery(''); setFilter('all'); };
+  const reset = () => { setQuery(''); chooseFilter('all'); };
 
   return (
     <div className="nav-page">
@@ -132,7 +165,7 @@ export function UsefulSitesView({ locale, showHero = true }: { locale: Locale; s
               data-on={on}
               data-cat={cat.id}
               style={{ ['--site-accent' as string]: cat.accent }}
-              onClick={() => setFilter(cat.id)}
+              onClick={() => chooseFilter(cat.id)}
             >
               <span className="nav-cat-icon" aria-hidden><Icon name={cat.icon} size={17} /></span>
               <span className="nav-cat-body">
