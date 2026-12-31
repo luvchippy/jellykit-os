@@ -919,7 +919,7 @@ export function PhotoEditor({ locale }: { locale: Locale }) {
         <div className={styles.modalBackdrop} onMouseDown={(e) => { if (e.target === e.currentTarget) setExportOpen(false); }}>
           <div className={styles.modal} role="dialog" aria-modal="true" aria-label={L('导出图片', 'Export image')}>
             <div className={styles.modalHead}>
-              <div><span className={styles.kicker}>JELLYKIT</span><h2>{L('导出图片', 'Export image')}</h2></div>
+              <div><span className={styles.kicker}>LUV'S HUB</span><h2>{L('导出图片', 'Export image')}</h2></div>
               <button type="button" className={styles.miniBtn} aria-label={L('关闭', 'Close')} onClick={() => setExportOpen(false)}><Trash2 size={0} /><span aria-hidden>×</span></button>
             </div>
             <p className={styles.hintText}>{L('按完整分辨率导出，不包含 EXIF / GPS 元数据。', 'Rendered at full resolution. Metadata such as EXIF and GPS is not included.')}</p>

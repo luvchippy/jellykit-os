@@ -11,9 +11,9 @@ import './navigation.css';
 import './plantuml.css';
 
 export const metadata: Metadata = {
-  title: 'Jellykit — 552 个浏览器工具，全部在本地运行',
+  title: 'Luv\'s Hub — 552 个浏览器工具，全部在本地运行',
   description:
-    'Jellykit 是一个开源浏览器工具箱：552 个图片、PDF、数据、代码、文本与文件工具，绝大多数在浏览器本地运行。',
+    'Luv\'s Hub 是一个开源浏览器工具箱：552 个图片、PDF、数据、代码、文本与文件工具，绝大多数在浏览器本地运行。',
   applicationName: 'jellykit-os',
   manifest: '/manifest.webmanifest',
   icons: [{ url: '/icon.svg', type: 'image/svg+xml' }],
