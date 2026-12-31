@@ -7,6 +7,7 @@ import { wsCopy } from '@/lib/ws-copy';
 import { uiText } from '@/lib/custom-i18n';
 import { PLATFORMS, parsePlatformLinks, platformDisplay, type ParsedLink } from '@/lib/platforms';
 import { resolveUrl, type ResolvedResult } from '@/lib/resolver-client';
+import { botForPlatform, botLinkWithText } from '@/lib/platform-bots';
 import { copyText, downloadBlob } from '@/lib/format';
 import { Icon } from '@/components/icons';
 import { WorkspaceActions, WorkspaceStatus, WsAside, WsEmpty, WsPanel, WsSection } from '@/components/Workspace';
@@ -16,16 +17,27 @@ interface HistoryItem { url: string; platform: string; title: string; at: number
 const SAMPLE = '复制打开抖音，看看【示例】的作品 https://v.douyin.com/iRNBho6/ 还有小红书 https://www.xiaohongshu.com/explore/65f0a1b2c3d4e5f6a7b8c9d0?utm_source=copy&xsec_token=abc';
 
 const SERVER_COPY: Record<string, Record<string, string>> = {
-  zh: { notice: '解析与下载会经过 Jellykit 的 Cloudflare Worker 服务端，仅用于获取公开内容。', resolver: '解析服务', parse: '解析并获取下载链接', busy: '正在通过服务端解析…', hint: '点击“解析”，由服务端获取标题、封面和直链下载地址。', files: '可下载文件', download: '下载', copyLink: '复制直链', notConfigured: '服务端尚未配置，请先按文档部署 Cloudflare Worker。', guide: '查看服务端配置教程', result: '服务端解析结果', statusLinks: '条链接', statusFiles: '个文件' },
-  en: { notice: 'Parsing and downloading go through Jellykit’s Cloudflare Worker server, only for public content.', resolver: 'Resolver', parse: 'Parse & get download link', busy: 'Parsing via server…', hint: 'Press Resolve to fetch the title, cover and direct download links from the server.', files: 'Downloadable files', download: 'Download', copyLink: 'Copy direct URL', notConfigured: 'The server is not configured yet. Deploy the Cloudflare Worker following the docs.', guide: 'Open the server setup guide', result: 'Server result', statusLinks: 'link(s)', statusFiles: 'file(s)' },
-  ja: { notice: '解析とダウンロードは Jellykit の Cloudflare Worker サーバーを経由します（公開コンテンツの取得のみ）。', resolver: '解析サーバー', parse: '解析してダウンロードリンクを取得', busy: 'サーバーで解析中…', hint: '「解析」を押すと、サーバーからタイトル・カバー・直接ダウンロードリンクを取得します。', files: 'ダウンロード可能なファイル', download: 'ダウンロード', copyLink: '直リンクをコピー', notConfigured: 'サーバーが未設定です。ドキュメントに従って Cloudflare Worker をデプロイしてください。', guide: 'サーバー設定ガイドを見る', result: 'サーバー解析結果', statusLinks: '件のリンク', statusFiles: '件のファイル' },
-  ko: { notice: '파싱과 다운로드는 Jellykit의 Cloudflare Worker 서버를 거치며, 공개 콘텐츠 조회에만 사용됩니다.', resolver: '파싱 서버', parse: '파싱하고 다운로드 링크 받기', busy: '서버에서 파싱 중…', hint: '파싱을 누르면 서버에서 제목, 커버, 직접 다운로드 링크를 가져옵니다.', files: '다운로드 가능한 파일', download: '다운로드', copyLink: '직접 링크 복사', notConfigured: '서버가 아직 설정되지 않았습니다. 문서에 따라 Cloudflare Worker를 배포하세요.', guide: '서버 설정 가이드 보기', result: '서버 파싱 결과', statusLinks: '개 링크', statusFiles: '개 파일' },
-  ru: { notice: 'Разбор и скачивание проходят через сервер Jellykit Cloudflare Worker — только для публичного контента.', resolver: 'Сервер разбора', parse: 'Разобрать и получить ссылку', busy: 'Разбор через сервер…', hint: 'Нажмите «Разобрать», чтобы сервер получил название, обложку и прямые ссылки для скачивания.', files: 'Файлы для скачивания', download: 'Скачать', copyLink: 'Копировать прямую ссылку', notConfigured: 'Сервер ещё не настроен. Разверните Cloudflare Worker по инструкции в документации.', guide: 'Открыть инструкцию по настройке сервера', result: 'Результат сервера', statusLinks: 'ссылок', statusFiles: 'файлов' },
+  zh: { notice: '解析与下载会经过 Luv\'s Hub 的 Cloudflare Worker 服务端，仅用于获取公开内容。', resolver: '解析服务', parse: '解析并获取下载链接', busy: '正在通过服务端解析…', hint: '点击“解析”，由服务端获取标题、封面和直链下载地址。', files: '可下载文件', download: '下载', copyLink: '复制直链', notConfigured: '服务端尚未配置，请先按文档部署 Cloudflare Worker。', guide: '查看服务端配置教程', result: '服务端解析结果', statusLinks: '条链接', statusFiles: '个文件' },
+  en: { notice: 'Parsing and downloading go through Luv\'s Hub’s Cloudflare Worker server, only for public content.', resolver: 'Resolver', parse: 'Parse & get download link', busy: 'Parsing via server…', hint: 'Press Resolve to fetch the title, cover and direct download links from the server.', files: 'Downloadable files', download: 'Download', copyLink: 'Copy direct URL', notConfigured: 'The server is not configured yet. Deploy the Cloudflare Worker following the docs.', guide: 'Open the server setup guide', result: 'Server result', statusLinks: 'link(s)', statusFiles: 'file(s)' },
+  ja: { notice: '解析とダウンロードは Luv\'s Hub の Cloudflare Worker サーバーを経由します（公開コンテンツの取得のみ）。', resolver: '解析サーバー', parse: '解析してダウンロードリンクを取得', busy: 'サーバーで解析中…', hint: '「解析」を押すと、サーバーからタイトル・カバー・直接ダウンロードリンクを取得します。', files: 'ダウンロード可能なファイル', download: 'ダウンロード', copyLink: '直リンクをコピー', notConfigured: 'サーバーが未設定です。ドキュメントに従って Cloudflare Worker をデプロイしてください。', guide: 'サーバー設定ガイドを見る', result: 'サーバー解析結果', statusLinks: '件のリンク', statusFiles: '件のファイル' },
+  ko: { notice: '파싱과 다운로드는 Luv\'s Hub의 Cloudflare Worker 서버를 거치며, 공개 콘텐츠 조회에만 사용됩니다.', resolver: '파싱 서버', parse: '파싱하고 다운로드 링크 받기', busy: '서버에서 파싱 중…', hint: '파싱을 누르면 서버에서 제목, 커버, 직접 다운로드 링크를 가져옵니다.', files: '다운로드 가능한 파일', download: '다운로드', copyLink: '직접 링크 복사', notConfigured: '서버가 아직 설정되지 않았습니다. 문서에 따라 Cloudflare Worker를 배포하세요.', guide: '서버 설정 가이드 보기', result: '서버 파싱 결과', statusLinks: '개 링크', statusFiles: '개 파일' },
+  ru: { notice: 'Разбор и скачивание проходят через сервер Luv\'s Hub Cloudflare Worker — только для публичного контента.', resolver: 'Сервер разбора', parse: 'Разобрать и получить ссылку', busy: 'Разбор через сервер…', hint: 'Нажмите «Разобрать», чтобы сервер получил название, обложку и прямые ссылки для скачивания.', files: 'Файлы для скачивания', download: 'Скачать', copyLink: 'Копировать прямую ссылку', notConfigured: 'Сервер ещё не настроен. Разверните Cloudflare Worker по инструкции в документации.', guide: 'Открыть инструкцию по настройке сервера', result: 'Результат сервера', statusLinks: 'ссылок', statusFiles: 'файлов' },
+};
+
+const BOT_COPY: Record<string, {
+  title: string; openWeb: string; send: string; copyLink: string; steps: string; note: string; copied: string;
+}> = {
+  zh: { title: 'Telegram 机器人解析', openWeb: '在 Telegram 中打开机器人', send: '带链接直接发给机器人', copyLink: '复制链接', steps: '复制帖子链接 → 打开机器人 → 发送给机器人，等待它回复可下载文件。', note: '机器人是第三方公开服务，需要登录 Telegram；解析结果以机器人回复为准。', copied: '链接已复制，请粘贴发送给机器人' },
+  en: { title: 'Parse with a Telegram bot', openWeb: 'Open the bot in Telegram', send: 'Send the link to the bot', copyLink: 'Copy link', steps: 'Copy the post link → open the bot → send it the link and wait for the downloadable file.', note: 'The bot is a third-party public service and requires a Telegram login; the bot reply is the final result.', copied: 'Link copied — paste it to the bot' },
+  ja: { title: 'Telegram Bot で解析', openWeb: 'Telegram で Bot を開く', send: 'リンクを Bot に送る', copyLink: 'リンクをコピー', steps: '投稿リンクをコピー → Bot を開く → リンクを送信し、ダウンロード可能なファイルの返信を待ちます。', note: 'Bot は第三者の公開サービスで Telegram へのログインが必要です。結果は Bot の返信が基準です。', copied: 'リンクをコピーしました。Bot に貼り付けて送信してください' },
+  ko: { title: 'Telegram 봇으로 파싱', openWeb: 'Telegram에서 봇 열기', send: '링크를 봇에게 보내기', copyLink: '링크 복사', steps: '게시물 링크를 복사 → 봇 열기 → 링크 전송 후 내려받을 수 있는 파일 회신을 기다립니다.', note: '봇은 제3자 공개 서비스이며 Telegram 로그인이 필요합니다. 결과는 봇의 회신을 기준으로 합니다.', copied: '링크를 복사했습니다. 봇에 붙여 넣어 보내세요' },
+  ru: { title: 'Разбор через Telegram-бота', openWeb: 'Открыть бота в Telegram', send: 'Отправить ссылку боту', copyLink: 'Копировать ссылку', steps: 'Скопируйте ссылку на пост → откройте бота → отправьте ему ссылку и дождитесь файла.', note: 'Бот — сторонний публичный сервис, нужен вход в Telegram; итоговый результат — ответ бота.', copied: 'Ссылка скопирована — вставьте её боту' },
 };
 
 export function HotPlatformParser({ locale }: { locale: Locale }) {
   const c = wsCopy(locale);
   const sc = SERVER_COPY[locale] ?? SERVER_COPY.en;
+  const bc = BOT_COPY[locale] ?? BOT_COPY.en;
   const [input, setInput] = useState(SAMPLE);
   const [selected, setSelected] = useState(0);
   const [result, setResult] = useState<ResolvedResult | null>(null);
@@ -45,6 +57,7 @@ export function HotPlatformParser({ locale }: { locale: Locale }) {
 
   const parsed = useMemo(() => parsePlatformLinks(input), [input]);
   const current: ParsedLink | null = parsed[selected] ?? parsed[0] ?? null;
+  const currentBot = current ? botForPlatform(current.platform.id) : null;
 
   useEffect(() => {
     setSelected(0);
@@ -101,7 +114,7 @@ export function HotPlatformParser({ locale }: { locale: Locale }) {
       links: parsed.map((item) => ({ platform: item.platform.id, platformName: item.platform.name, contentId: item.contentId, url: item.url, cleanUrl: item.cleanUrl })),
       selected: { platform: current.platform.id, contentId: current.contentId, cleanUrl: current.cleanUrl },
       result,
-      note: '解析与下载经由 Jellykit Cloudflare Worker 服务端完成。',
+      note: '解析与下载经由 Luv\'s Hub Cloudflare Worker 服务端完成。',
     };
     downloadBlob(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }), 'platform-links.json');
   };
@@ -198,6 +211,34 @@ export function HotPlatformParser({ locale }: { locale: Locale }) {
                   <a className="btn ws-plat-open" href={current.url} target="_blank" rel="noreferrer"><Icon name="external" size={14} />{uiText(locale, '打开原链接', 'Open original')}</a>
                   <button className="btn" type="button" onClick={() => copy(current.contentId || current.cleanUrl, 'id')}><Icon name={copied === 'id' ? 'check' : 'copy'} size={14} />{uiText(locale, '复制内容 ID', 'Copy content ID')}</button>
                 </div>
+
+                {currentBot && (
+                  <div className="ws-bot-card" data-testid="platform-bot">
+                    <div className="ws-bot-head">
+                      <span className="ws-bot-badge"><Icon name="message" size={15} /></span>
+                      <div className="ws-bot-title">
+                        <strong>{bc.title}</strong>
+                        <span>{currentBot.handle} · {currentBot.name[locale as keyof typeof currentBot.name] ?? currentBot.name.en}</span>
+                      </div>
+                    </div>
+                    <p className="ws-bot-desc">{currentBot.desc[locale as keyof typeof currentBot.desc] ?? currentBot.desc.en}</p>
+                    <p className="ws-bot-steps">{bc.steps}</p>
+                    <div className="ws-bot-actions">
+                      <a className="btn btn-primary" href={botLinkWithText(currentBot, current.cleanUrl)} target="_blank" rel="noreferrer" onClick={() => void copy(current.cleanUrl, 'bot')}>
+                        <Icon name="arrow-up-right" size={14} />{bc.send}
+                      </a>
+                      <a className="btn" href={currentBot.webUrl} target="_blank" rel="noreferrer">
+                        <Icon name="external" size={14} />{bc.openWeb}
+                      </a>
+                    </div>
+                    <div className="ws-bot-foot">
+                      <button type="button" className="btn" onClick={() => void copy(current.cleanUrl, 'bot')}>
+                        <Icon name={copied === 'bot' ? 'check' : 'copy'} size={14} />{copied === 'bot' ? bc.copied : bc.copyLink}
+                      </button>
+                      <span>{bc.note}</span>
+                    </div>
+                  </div>
+                )}
 
                 <div className="ws-server-note"><Icon name="shield" size={14} /><span>{sc.notice}</span></div>
 
