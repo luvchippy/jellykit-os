@@ -287,7 +287,7 @@ input, textarea, select { font: inherit; color: inherit; }
   font-size:18.4px;
   font-weight: 900;
   letter-spacing: -.04em;
-  text-transform: uppercase;
+  text-transform: none;
 }
 .side-search { position: relative; padding: 12px 12px 8px; }
 .side-search input {
